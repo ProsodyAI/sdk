@@ -175,9 +175,11 @@ describe('audioFormData inputs & filename preservation', () => {
   });
 
   it('preserves File.name and accepts ReadableStream<Uint8Array>', async () => {
-    const file = new File([new Uint8Array([1, 2, 3])], 'meeting.m4a', { type: 'audio/mp4' });
-    const fileForm = await audioFormData(file);
-    expect((fileForm.get('file') as File).name).toBe('meeting.m4a');
+    const fileLike = typeof globalThis.File === 'function'
+      ? new globalThis.File([new Uint8Array([1, 2, 3])], 'meeting.m4a', { type: 'audio/mp4' })
+      : Object.assign(new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/mp4' }), { name: 'meeting.m4a' });
+    const fileForm = await audioFormData(fileLike);
+    expect((fileForm.get('file') as { name: string }).name).toBe('meeting.m4a');
 
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
