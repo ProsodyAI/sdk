@@ -255,6 +255,29 @@ for (const moment of recall.memories) {
 }
 ```
 
+## Voice agent rooms and phone calls
+
+Open a scoped LiveKit room from your server and hand the credentials to the caller:
+
+```typescript
+const session = await prosody.realtime.createSession({
+  participant_name: 'Caller',
+});
+
+// session.server_url, session.participant_token, session.event_topic
+```
+
+Dial an outbound phone call with a configured agent and end it by `session_id`:
+
+```typescript
+const call = await prosody.realtime.createCall({
+  to_number: '+14155550100',
+  agent: { account_id: 'front-desk', agent_id: 'agent_1' },
+});
+
+await prosody.realtime.endCall(call.session_id);
+```
+
 ## Agents
 
 An agent is configuration in an account, written through `prosody.control`.
@@ -343,15 +366,26 @@ const prosody = new ProsodyClient({
 ## Error handling
 
 ```typescript
-import { ProsodyClient, AuthenticationError, RateLimitError } from '@prosodyai/sdk';
+import {
+  ProsodyClient,
+  AuthenticationError,
+  InsufficientCreditsError,
+  RateLimitError,
+  ValidationError,
+} from '@prosodyai/sdk';
 
 try {
   await prosody.transcribe('./call.wav');
 } catch (error) {
   if (error instanceof AuthenticationError) {
-    // 401: the API key is missing or invalid
+    // 401 or 403: key is missing, invalid, or lacks access
+  } else if (error instanceof InsufficientCreditsError) {
+    // 402: wallet balance cannot cover the charge; enable auto-reload in Billing
+    console.error(error.balanceCents, error.requiredCents, error.billingUrl);
   } else if (error instanceof RateLimitError) {
-    // 429: retry with backoff
+    // 429: back off for error.retryAfterMs
+  } else if (error instanceof ValidationError) {
+    // 422: inspect error.details
   }
 }
 ```
@@ -377,7 +411,8 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Run the suite from the package root:
 ```bash
 npm run build      # tsc into dist/
 npm run typecheck  # tsc --noEmit
-npm test           # vitest run
+npm test           # vitest unit suite
+npm run test:e2e   # live E2E suite against https://api.prosodyai.app
 ```
 
 ## License

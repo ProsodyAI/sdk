@@ -6,6 +6,15 @@ export const DEFAULT_RETRY = {
     backoffMultiplier: 2,
     retryableStatuses: [408, 429, 500, 502, 503, 504],
 };
+function envApiKey() {
+    if (typeof process === 'undefined' || !process.env)
+        return '';
+    return (process.env.PROSODY_API_KEY || process.env.PROSODYAI_API_KEY || '').trim();
+}
+function normalizeBaseUrl(raw) {
+    const url = (raw || DEFAULT_BASE_URL).trim();
+    return url.replace(/\/+$/, '');
+}
 export function resolveConfig(input) {
     if (typeof input === 'string') {
         const apiKey = input.trim();
@@ -21,18 +30,19 @@ export function resolveConfig(input) {
             debug: false,
         };
     }
-    const apiKey = (input.apiKey ?? '').trim();
+    const explicit = input && 'apiKey' in input && input.apiKey !== undefined;
+    const apiKey = explicit ? (input.apiKey ?? '').trim() : envApiKey();
     if (!apiKey) {
-        throw new Error('ProsodyClient requires a non-empty apiKey');
+        throw new Error('ProsodyClient requires a non-empty apiKey (pass apiKey or set PROSODY_API_KEY)');
     }
     return {
         apiKey,
-        baseUrl: input.baseUrl || DEFAULT_BASE_URL,
-        timeoutMs: input.timeoutMs ?? 30_000,
-        retry: { ...DEFAULT_RETRY, ...input.retry },
-        headers: input.headers ?? {},
-        debug: input.debug ?? false,
-        onRequest: input.onRequest,
-        onResponse: input.onResponse,
+        baseUrl: normalizeBaseUrl(input?.baseUrl),
+        timeoutMs: input?.timeoutMs ?? 30_000,
+        retry: { ...DEFAULT_RETRY, ...input?.retry },
+        headers: input?.headers ?? {},
+        debug: input?.debug ?? false,
+        onRequest: input?.onRequest,
+        onResponse: input?.onResponse,
     };
 }

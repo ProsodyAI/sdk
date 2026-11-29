@@ -47,6 +47,7 @@ export type {
   TranscriptWord,
   TranscriptUpdateSegment,
   TranscriptUpdateEvent,
+  TranscriptRevisionEvent,
   SpeakerUpdateEvent,
   SpeakerProfilesEvent,
   StateDeltaEvent,
@@ -105,6 +106,7 @@ export type { paths as ControlPaths, components as ControlComponents } from './t
 export {
   ProsodyError,
   AuthenticationError,
+  InsufficientCreditsError,
   RateLimitError,
   ValidationError,
   TimeoutError,
@@ -138,7 +140,18 @@ export {
   type ProsodyDelta,
   type ProsodyState,
 } from './conversation.js';
-export { ProsodyClient } from './client.js';
+export {
+  ProsodyClient,
+  type RealtimeSessionCreateRequest,
+  type RealtimeSessionCreateResponse,
+  type RealtimeCallCreateRequest,
+  type RealtimeCallCreateResponse,
+  type RealtimeCallAgent,
+  type RenameSpeakerResponse,
+  type DeleteSpeakerResponse,
+  type SpeakerTranscriptResponse,
+} from './client.js';
+export type { AudioInput } from './forms.js';
 export {
   LiveSession,
   type LiveSessionOptions,

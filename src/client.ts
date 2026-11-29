@@ -16,12 +16,21 @@ import type { ProsodyClientConfig } from './config.js';
 import type { RequestOptions } from './http.js';
 import type { RecallResult } from './types/memory.js';
 import type { IpaTranscription } from './types/phonetics.js';
+import type { components } from './types/control.js';
 import { parseAnalysisResult } from './analysis.js';
 import { Conversation } from './conversation.js';
 import { resolveConfig } from './config.js';
-import { callForm, callJSON, callQuery, endpoints } from './endpoints.js';
+import {
+  callDelete,
+  callDeleteVoid,
+  callForm,
+  callJSON,
+  callPatch,
+  callQuery,
+  endpoints,
+} from './endpoints.js';
 import { ControlClient } from './control.js';
-import { audioFormData, isAudioUrl } from './forms.js';
+import { audioFormData, isAudioUrl, type AudioInput } from './forms.js';
 import {
   ProsodyRealtimeStream,
   type ProsodyRealtimeHandlers,
@@ -35,6 +44,17 @@ import {
   type Transcription,
   type TranscribeOptions,
 } from './transcription.js';
+
+type Schemas = components['schemas'];
+
+export type RealtimeSessionCreateRequest = Schemas['RealtimeSessionCreateRequest'];
+export type RealtimeSessionCreateResponse = Schemas['RealtimeSessionCreateResponse'];
+export type RealtimeCallCreateRequest = Schemas['RealtimeCallCreateRequest'];
+export type RealtimeCallCreateResponse = Schemas['RealtimeCallCreateResponse'];
+export type RealtimeCallAgent = Schemas['RealtimeCallAgent'];
+export type RenameSpeakerResponse = Schemas['RenameSpeakerResponse'];
+export type DeleteSpeakerResponse = Schemas['DeleteSpeakerResponse'];
+export type SpeakerTranscriptResponse = Schemas['SpeakerTranscriptResponse'];
 
 type RealtimeSessionOpts = LiveSessionStartOptions & Pick<
   LiveSessionOptions,
@@ -55,9 +75,10 @@ type RealtimeConnectOpts = {
 };
 
 /**
- * Developer client authenticated with a `psk_*` API key. Two modes:
- * {@link ProsodyClient.transcribe} for REST batch analysis of a recording, and
- * {@link ProsodyClient.stream} for live analysis over the WebSocket.
+ * Developer client authenticated with a `psk_*` API key. Covers recorded
+ * analysis (`transcribe`, `analyze`, `ipa`), live WebSocket analysis (`stream`),
+ * voice agent rooms and phone calls (`realtime`), persistent speaker identity
+ * (`speakers`, `memory`), and agent configuration (`control`).
  */
 export class ProsodyClient {
   private readonly opts: RequestOptions;
@@ -75,31 +96,62 @@ export class ProsodyClient {
     ) => ProsodyRealtimeStream;
   };
 
+  /** Voice agent LiveKit rooms and outbound phone calls (`/v1/realtime/*`). */
+  readonly realtime: {
+    /** Open a LiveKit room (or join an existing one) and mint one participant token. */
+    createSession: (
+      request?: RealtimeSessionCreateRequest,
+      signal?: AbortSignal,
+    ) => Promise<RealtimeSessionCreateResponse>;
+    /** Dial an E.164 phone number and dispatch the configured agent into the call. */
+    createCall: (
+      request: RealtimeCallCreateRequest,
+      signal?: AbortSignal,
+    ) => Promise<RealtimeCallCreateResponse>;
+    /** End an active outbound call by its `session_id`. */
+    endCall: (sessionId: string, signal?: AbortSignal) => Promise<void>;
+  };
+
   /** Batch analysis: analyze one recording into a `Conversation`. */
   readonly conversations: {
     /** Analyze one recording into a diarized conversation with vocal measurements. */
     analyze: (
-      audio: string | Buffer,
+      audio: AudioInput,
       options?: AnalysisOptions,
       signal?: AbortSignal,
     ) => Promise<Conversation>;
   };
-  /** Speaker identity: list resolved people and enroll voices (preview, then confirm). */
+
+  /** Speaker identity: list, enroll, rename, inspect, and forget resolved people. */
   readonly speakers: {
     /** People resolved from stored speaker profiles within this API key's data scope. */
     list: (limit?: number, signal?: AbortSignal) => Promise<SpeakerDirectoryResult>;
     /** Diarize an enrollment recording without persisting any identity yet. */
     previewEnrollment: (
-      audio: string | Buffer,
+      audio: AudioInput,
       signal?: AbortSignal,
     ) => Promise<VoiceEnrollmentPreview>;
     /** Persist an operator-confirmed mapping from every previewed lane to a person. */
     confirmEnrollment: (
-      audio: string | Buffer,
+      audio: AudioInput,
       previewSha256: string,
       mappings: VoiceEnrollmentMapping[],
       signal?: AbortSignal,
     ) => Promise<VoiceEnrollmentResult>;
+    /** Set the display name carried on this person's enrolled profile. */
+    rename: (
+      personId: string,
+      displayName: string,
+      signal?: AbortSignal,
+    ) => Promise<RenameSpeakerResponse>;
+    /** Forget a person: their enrollment and every moment attributed to them. */
+    delete: (personId: string, signal?: AbortSignal) => Promise<DeleteSpeakerResponse>;
+    /** Turns attributed to this person across stored sessions. */
+    transcript: (
+      personId: string,
+      maxTurns?: number,
+      signal?: AbortSignal,
+    ) => Promise<SpeakerTranscriptResponse>;
   };
 
   /** Operator surface: a saved person's persisted significant moments. */
@@ -112,7 +164,7 @@ export class ProsodyClient {
 
   readonly control: ControlClient;
 
-  constructor(config: ProsodyClientConfig | string) {
+  constructor(config?: ProsodyClientConfig | string) {
     const resolved = resolveConfig(config);
     this.apiKey = resolved.apiKey;
     this.baseUrl = resolved.baseUrl;
@@ -125,9 +177,17 @@ export class ProsodyClient {
       list: this.listSpeakers.bind(this),
       previewEnrollment: this.previewSpeakerEnrollment.bind(this),
       confirmEnrollment: this.confirmSpeakerEnrollment.bind(this),
+      rename: this.renameSpeaker.bind(this),
+      delete: this.deleteSpeaker.bind(this),
+      transcript: this.speakerTranscript.bind(this),
     });
     this.memory = Object.freeze({
       recall: Object.freeze({ post: this.recallMemory.bind(this) }),
+    });
+    this.realtime = Object.freeze({
+      createSession: this.createRealtimeSession.bind(this),
+      createCall: this.createRealtimeCall.bind(this),
+      endCall: this.endRealtimeCall.bind(this),
     });
     this.stream = Object.freeze({
       session: (options?: RealtimeSessionOpts) => this.openRealtimeSession(options),
@@ -142,7 +202,7 @@ export class ProsodyClient {
 
   /** Transcribe a recording over REST; diarization and vocal measurement are options. */
   async transcribe(
-    audio: string | Buffer,
+    audio: AudioInput,
     options?: TranscribeOptions,
     signal?: AbortSignal,
   ): Promise<Transcription> {
@@ -157,7 +217,7 @@ export class ProsodyClient {
    * timed IPA segments, read off the audio itself. "nope" versus "mope" is
    * decided by the word-initial nasal's spectrum, not by parsing text.
    */
-  async ipa(audio: string | Buffer, signal?: AbortSignal): Promise<IpaTranscription> {
+  async ipa(audio: AudioInput, signal?: AbortSignal): Promise<IpaTranscription> {
     const formData = await audioFormData(audio);
     return callForm(endpoints.phoneticsIpa, this.opts, formData, signal);
   }
@@ -165,11 +225,11 @@ export class ProsodyClient {
   // ──────────────────────────── Analysis ────────────────────────────
 
   /**
-   * Raw batch analysis result, parsed as `AnalysisResult`. A local path or a
-   * Buffer is uploaded (`POST /v1/analyze/audio`); an `http(s)` URL is fetched
-   * by the API (`POST /v1/analyze/url`).
+   * Raw batch analysis result, parsed as `AnalysisResult`. A local path,
+   * Buffer, Uint8Array, or Blob is uploaded (`POST /v1/analyze/audio`); an
+   * `http(s)` URL is fetched by the API (`POST /v1/analyze/url`).
    */
-  async analyze(audio: string | Buffer, options?: AnalysisOptions, signal?: AbortSignal): Promise<AnalysisResult> {
+  async analyze(audio: AudioInput, options?: AnalysisOptions, signal?: AbortSignal): Promise<AnalysisResult> {
     if (isAudioUrl(audio)) {
       const fetched = await callJSON(endpoints.analyzeUrl, this.opts, {
         audio_url: audio,
@@ -190,7 +250,7 @@ export class ProsodyClient {
 
   /** Analyze one recording into a diarized conversation with vocal measurements. */
   async analyzeConversation(
-    audio: string | Buffer,
+    audio: AudioInput,
     options?: AnalysisOptions,
     signal?: AbortSignal,
   ): Promise<Conversation> {
@@ -201,7 +261,7 @@ export class ProsodyClient {
 
   /** Diarized turns with text: who said what, and when. */
   async getTurns(
-    audio: string | Buffer,
+    audio: AudioInput,
     options?: AnalysisOptions,
     signal?: AbortSignal,
   ) {
@@ -210,7 +270,7 @@ export class ProsodyClient {
 
   /** Turn timing on the model's 80ms frame clock: `{speaker_id, start_ms, end_ms}`, no text. */
   async getTurnBoundaries(
-    audio: string | Buffer,
+    audio: AudioInput,
     options?: AnalysisOptions,
     signal?: AbortSignal,
   ): Promise<TurnBoundary[]> {
@@ -232,7 +292,7 @@ export class ProsodyClient {
 
   /** Committed conversation events in commit order, each with its retrodictive `frame_ms`. */
   async getEvents(
-    audio: string | Buffer,
+    audio: AudioInput,
     options?: AnalysisOptions,
     signal?: AbortSignal,
   ): Promise<AnalysisEvent[]> {
@@ -242,7 +302,7 @@ export class ProsodyClient {
 
   /** The recording-local speakers with talk time and turn counts. */
   async getSpeakers(
-    audio: string | Buffer,
+    audio: AudioInput,
     options?: AnalysisOptions,
     signal?: AbortSignal,
   ): Promise<DiarizedSpeaker[]> {
@@ -298,7 +358,7 @@ export class ProsodyClient {
 
   /** Diarize an enrollment recording without persisting any identity yet. */
   async previewSpeakerEnrollment(
-    audio: string | Buffer,
+    audio: AudioInput,
     signal?: AbortSignal,
   ): Promise<VoiceEnrollmentPreview> {
     const formData = await enrollmentForm(audio);
@@ -307,7 +367,7 @@ export class ProsodyClient {
 
   /** Persist an operator-confirmed mapping from every previewed lane to a person. */
   async confirmSpeakerEnrollment(
-    audio: string | Buffer,
+    audio: AudioInput,
     previewSha256: string,
     mappings: VoiceEnrollmentMapping[],
     signal?: AbortSignal,
@@ -318,6 +378,78 @@ export class ProsodyClient {
     formData.append('preview_sha256', previewSha256);
     formData.append('mapping_json', JSON.stringify(mappings));
     return callForm(endpoints.confirmEnrollment, this.opts, formData, signal);
+  }
+
+  /** Rename an enrolled person (`PATCH /v1/voice/speakers/{person_id}`). */
+  private async renameSpeaker(
+    personId: string,
+    displayName: string,
+    signal?: AbortSignal,
+  ): Promise<RenameSpeakerResponse> {
+    if (!personId) throw new Error('speakers.rename requires personId');
+    if (!displayName.trim()) throw new Error('speakers.rename requires a non-empty displayName');
+    return callPatch(
+      endpoints.renameSpeaker,
+      this.opts,
+      { person_id: personId },
+      { display_name: displayName },
+      signal,
+    );
+  }
+
+  /** Forget an enrolled person and their stored moments (`DELETE /v1/voice/speakers/{person_id}`). */
+  private async deleteSpeaker(
+    personId: string,
+    signal?: AbortSignal,
+  ): Promise<DeleteSpeakerResponse> {
+    if (!personId) throw new Error('speakers.delete requires personId');
+    return callDelete(endpoints.deleteSpeaker, this.opts, { person_id: personId }, signal);
+  }
+
+  /** Turns attributed to one enrolled person across stored sessions. */
+  private async speakerTranscript(
+    personId: string,
+    maxTurns = 200,
+    signal?: AbortSignal,
+  ): Promise<SpeakerTranscriptResponse> {
+    if (!personId) throw new Error('speakers.transcript requires personId');
+    if (!Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 1000) {
+      throw new Error('speakers.transcript maxTurns must be an integer from 1 to 1000');
+    }
+    return callQuery(
+      endpoints.speakerTranscript,
+      this.opts,
+      { max_turns: maxTurns },
+      signal,
+      { person_id: personId },
+    );
+  }
+
+  // ────────────────────── Realtime rooms & calls ───────────────────
+
+  private async createRealtimeSession(
+    request: RealtimeSessionCreateRequest = {},
+    signal?: AbortSignal,
+  ): Promise<RealtimeSessionCreateResponse> {
+    return callJSON(endpoints.createRealtimeSession, this.opts, request, signal);
+  }
+
+  private async createRealtimeCall(
+    request: RealtimeCallCreateRequest,
+    signal?: AbortSignal,
+  ): Promise<RealtimeCallCreateResponse> {
+    if (!request.to_number) {
+      throw new Error('realtime.createCall requires to_number in E.164 format');
+    }
+    return callJSON(endpoints.createRealtimeCall, this.opts, request, signal);
+  }
+
+  private async endRealtimeCall(
+    sessionId: string,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    if (!sessionId) throw new Error('realtime.endCall requires sessionId');
+    return callDeleteVoid(endpoints.endRealtimeCall, this.opts, { session_id: sessionId }, signal);
   }
 
   // ───────────────────────────── Memory ────────────────────────────
@@ -373,7 +505,7 @@ export class ProsodyClient {
     }, signal);
   }
 
-  /** Service health check (`GET /v1/health`). */
+  /** Service health check (`GET /health`). */
   async health(signal?: AbortSignal): Promise<{ status: string }> {
     return callQuery(endpoints.health, this.opts, undefined, signal);
   }
@@ -437,9 +569,11 @@ function assertFeedbackRange(
   }
 }
 
-async function enrollmentForm(audio: string | Buffer): Promise<FormData> {
-  if (typeof audio === 'string' && audio.startsWith('http')) {
+async function enrollmentForm(audio: AudioInput): Promise<FormData> {
+  if (isAudioUrl(audio)) {
     throw new Error('Speaker enrollment requires an uploaded audio file');
   }
-  return audioFormData(audio, { filename: 'enrollment.wav' });
+  return audioFormData(audio, {
+    filename: typeof audio === 'string' ? undefined : 'enrollment.wav',
+  });
 }

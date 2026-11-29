@@ -45,6 +45,7 @@ export declare class VoiceFrame {
         timestampMs: number;
         acousticState: AcousticState | null;
         acousticChange?: AcousticChange | null;
+        affect?: AffectVad | null;
     }): VoiceFrame;
     /** Conversation-local lane this frame was attributed to. */
     getSpeakerId(): string;

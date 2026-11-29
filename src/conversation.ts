@@ -116,11 +116,18 @@ export class Conversation {
     const type = String((event as { type?: string }).type ?? '');
     if (type === 'directive') {
       const directive = event as DirectiveEvent;
+      const valence = directive.valence ?? directive.prosody?.valence ?? null;
+      const arousal = directive.arousal ?? directive.prosody?.arousal ?? null;
+      const dominance = directive.dominance ?? directive.prosody?.dominance ?? null;
+      const affect = valence == null && arousal == null && dominance == null
+        ? null
+        : { valence, arousal, dominance };
       this.steps.push({
         speaker_id: normalizeSpeakerId(directive.speaker_id),
         timestamp_ms: directive.timestamp_ms,
         acoustic_state: directive.acoustic_state ?? null,
         acoustic_change: directive.acoustic_change ?? null,
+        affect,
       });
       return this;
     }
@@ -203,11 +210,17 @@ export class Conversation {
       if (timeline?.length && this.steps.length === 0) {
         for (const point of timeline) {
           if (!point.acoustic_state) continue;
+          const valence = point.valence ?? null;
+          const arousal = point.arousal ?? null;
+          const dominance = point.dominance ?? null;
           this.steps.push({
             speaker_id: normalizeSpeakerId(point.speaker_id),
             timestamp_ms: point.start_ms,
             acoustic_state: point.acoustic_state,
             acoustic_change: point.acoustic_change ?? null,
+            affect: valence == null && arousal == null && dominance == null
+              ? null
+              : { valence, arousal, dominance },
           });
         }
       }
@@ -288,6 +301,7 @@ export class Conversation {
         timestampMs: step.timestamp_ms,
         acousticState: step.acoustic_state,
         acousticChange: step.acoustic_change,
+        affect: step.affect ?? null,
       }),
     ).filter((frame) => speakerId === undefined || frame.speakerId === speakerId);
   }
