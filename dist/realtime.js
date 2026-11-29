@@ -1,4 +1,5 @@
 import { parseProsodyEvent } from './events.js';
+import { errorFromRealtimeClose, errorFromRealtimeEvent } from './errors.js';
 import { VoiceFrame } from './step.js';
 /**
  * Lower-level live analysis client for `WS /v1/stream/realtime`. Requires a
@@ -87,7 +88,7 @@ export class ProsodyRealtimeStream {
                         const parsed = parseProsodyEvent(payload);
                         this.dispatch(parsed);
                         if (payload.type === 'error' && !settled) {
-                            fail(new Error(String(payload.message ?? 'Realtime stream error')));
+                            fail(errorFromRealtimeEvent(payload));
                         }
                     }
                 }
@@ -106,7 +107,7 @@ export class ProsodyRealtimeStream {
                 this.opened = false;
                 this.handlers.onClose?.(event.code, event.reason);
                 if (!settled) {
-                    fail(new Error(`ProsodyRealtimeStream closed before config_ack (${event.code})`));
+                    fail(errorFromRealtimeClose(event.code, event.reason));
                 }
             };
         });
@@ -115,6 +116,10 @@ export class ProsodyRealtimeStream {
     sendAudio(chunk) {
         if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
             throw new Error('ProsodyRealtimeStream is not open');
+        }
+        if (chunk instanceof Int16Array) {
+            this.socket.send(new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength));
+            return;
         }
         if (chunk instanceof Uint8Array) {
             this.socket.send(chunk);
