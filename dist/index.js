@@ -1,10 +1,10 @@
 export { ControlClient, } from './control.js';
 export { endpoints, callControl, } from './endpoints.js';
-export { ProsodyError, AuthenticationError, RateLimitError, ValidationError, TimeoutError, ConnectionError, } from './errors.js';
+export { ProsodyError, AuthenticationError, InsufficientCreditsError, RateLimitError, ValidationError, TimeoutError, ConnectionError, } from './errors.js';
 export { parseAnalysisResult, ConversationAnalysis, voiceFrames, measurementSeries, } from './analysis.js';
 export { VoiceFrame, } from './step.js';
 export { Conversation, prosodyFromState, prosodyFromFrame, mergeTranscriptUpdateSegments, buildTurnsFromSegments, byMagnitude, } from './conversation.js';
-export { ProsodyClient } from './client.js';
+export { ProsodyClient, } from './client.js';
 export { LiveSession, } from './live-session.js';
 export { transcriptionFromConversation, Speaker, } from './transcription.js';
 export { applyCommittedSpans, applySpeakerUpdateToSegments, applyTranscriptRevisionToSegments, } from './conversation.js';

@@ -1,4 +1,5 @@
 import type { AcousticChange, AcousticState, TranscriptUpdateSegment } from '../types.js';
+import type { AffectVad } from '../step.js';
 import type { Prosody } from './prosody.js';
 /** One diarized transcript turn with the covering acoustic measurement. */
 export interface ConversationTurn {
@@ -21,6 +22,7 @@ export type StepAnchor = {
     timestamp_ms: number;
     acoustic_state: AcousticState | null;
     acoustic_change: AcousticChange | null;
+    affect?: AffectVad | null;
 };
 export declare function normalizeSpeakerId(id: string | undefined | null): string;
 export declare function isKnownSpeaker(id: string | undefined | null): boolean;

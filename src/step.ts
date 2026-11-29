@@ -75,6 +75,9 @@ export class VoiceFrame {
 
   /** Build a frame from a live `directive` event off `/v1/stream/realtime`. */
   static fromDirective(event: DirectiveEvent): VoiceFrame {
+    const valence = event.valence ?? event.prosody?.valence ?? null;
+    const arousal = event.arousal ?? event.prosody?.arousal ?? null;
+    const dominance = event.dominance ?? event.prosody?.dominance ?? null;
     return new VoiceFrame({
       speakerId: event.speaker_id,
       timestampMs: event.timestamp_ms,
@@ -82,7 +85,7 @@ export class VoiceFrame {
       endMs: event.timestamp_ms,
       state: event.acoustic_state ?? null,
       change: event.acoustic_change ?? null,
-      affect: affectVadFrom(event.valence, event.arousal, event.dominance),
+      affect: affectVadFrom(valence, arousal, dominance),
     });
   }
 
@@ -105,6 +108,7 @@ export class VoiceFrame {
     timestampMs: number;
     acousticState: AcousticState | null;
     acousticChange?: AcousticChange | null;
+    affect?: AffectVad | null;
   }): VoiceFrame {
     return new VoiceFrame({
       speakerId: args.speakerId,
@@ -113,7 +117,7 @@ export class VoiceFrame {
       endMs: args.timestampMs,
       state: args.acousticState,
       change: args.acousticChange ?? null,
-      affect: null,
+      affect: args.affect ?? null,
     });
   }
 

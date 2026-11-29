@@ -69,7 +69,7 @@ export declare class ProsodyRealtimeStream {
     /** Open the socket and send the config frame. Resolves on `config_ack`. */
     connect(): Promise<Record<string, unknown>>;
     /** Send mono PCM16 (or Opus container) audio bytes. */
-    sendAudio(chunk: ArrayBuffer | Uint8Array | Buffer): void;
+    sendAudio(chunk: ArrayBuffer | Uint8Array | Buffer | Int16Array): void;
     /** Ask the server for `session_end` and close after. */
     end(): void;
     /** Send one JSON control frame as a text message (e.g. `voice_profile_update`). */
