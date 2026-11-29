@@ -1,4 +1,5 @@
 import { Conversation } from './conversation.js';
+import { errorFromRealtimeEvent } from './errors.js';
 import {
   ProsodyRealtimeStream,
   type ProsodyRealtimeConfig,
@@ -48,7 +49,7 @@ export interface LiveSessionOptions {
  * Live analysis over `WS /v1/stream/realtime`: sends PCM or Opus bytes and
  * builds a {@link Conversation} from wire events.
  */
-export class LiveSession {
+export class LiveSession implements AsyncIterable<ProsodyEvent> {
   private _conversation = new Conversation();
   private readonly options: LiveSessionOptions;
   private stream: ProsodyRealtimeStream | null = null;
@@ -59,6 +60,11 @@ export class LiveSession {
   private _started = false;
   private frameWaiters: Array<() => void> = [];
   private sessionEndWaiters: Array<(event: SessionEndEvent | null) => void> = [];
+  private iterators: Set<{
+    queue: ProsodyEvent[];
+    waiter: ((result: IteratorResult<ProsodyEvent>) => void) | null;
+    done: boolean;
+  }> = new Set();
 
   constructor(options: LiveSessionOptions) {
     if (!options.apiKey) throw new Error('LiveSession requires apiKey');
@@ -135,24 +141,47 @@ export class LiveSession {
       onDirective: (event) => {
         this._latestDirective = event;
         this.releaseFrameWaiters();
+        this.pushIteratorEvent(event);
         this.emitUpdate();
       },
       onFrameAck: () => {
         this.releaseFrameWaiters();
       },
-      onTranscriptUpdate: () => this.emitUpdate(),
-      onTranscriptRevision: () => this.emitUpdate(),
-      onTurnBoundary: () => this.emitUpdate(),
-      onSpeakerUpdate: () => this.emitUpdate(),
+      onTranscriptUpdate: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onTranscriptRevision: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onTurnBoundary: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onBargeIn: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onSpeakerUpdate: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
       // A committed delta changes what `snapshot().moments` reports.
-      onStateDelta: () => this.emitUpdate(),
+      onStateDelta: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
       onSpeakerProfiles: (event) => {
         if (event.profiles?.length) this._speakerProfiles = event.profiles;
+        this.pushIteratorEvent(event);
         this.emitUpdate();
       },
       onSessionEnd: (event) => {
         this._sessionEnd = event;
         conversation.apply(event);
+        this.pushIteratorEvent(event);
+        this.closeIterators();
         this.resolveSessionEnd(event);
         this.emitUpdate();
       },
@@ -165,12 +194,14 @@ export class LiveSession {
       onClose: (code, reason) => {
         this._started = false;
         this.releaseFrameWaiters();
+        this.closeIterators();
         this.resolveSessionEnd(this._sessionEnd);
         this.options.onClose?.(code, reason);
         this.emitUpdate();
       },
       onServerError: (event) => {
-        this.options.onError?.(new Error(event.message || 'Realtime stream error'));
+        this.pushIteratorEvent(event);
+        this.options.onError?.(errorFromRealtimeEvent(event));
       },
     });
 
@@ -264,13 +295,77 @@ export class LiveSession {
     this.stream = null;
     this._started = false;
     this.clearFrameWaiters();
+    this.closeIterators();
     this.resolveSessionEnd(this._sessionEnd);
     this.emitUpdate();
+  }
+
+  /**
+   * Iterate over parsed live wire events (`transcript_update`, `speaker_update`,
+   * `directive`, `state_delta`, `turn_boundary`, `barge_in`, `session_end`, etc.)
+   * until the session ends or closes.
+   */
+  [Symbol.asyncIterator](): AsyncIterator<ProsodyEvent> {
+    const sub: {
+      queue: ProsodyEvent[];
+      waiter: ((result: IteratorResult<ProsodyEvent>) => void) | null;
+      done: boolean;
+    } = { queue: [], waiter: null, done: false };
+    this.iterators.add(sub);
+
+    return {
+      next: (): Promise<IteratorResult<ProsodyEvent>> => {
+        if (sub.queue.length > 0) {
+          return Promise.resolve({ value: sub.queue.shift()!, done: false });
+        }
+        if (sub.done) {
+          return Promise.resolve({ value: undefined, done: true });
+        }
+        return new Promise<IteratorResult<ProsodyEvent>>((resolve) => {
+          sub.waiter = resolve;
+        });
+      },
+      return: (): Promise<IteratorResult<ProsodyEvent>> => {
+        sub.done = true;
+        this.iterators.delete(sub);
+        if (sub.waiter) {
+          const w = sub.waiter;
+          sub.waiter = null;
+          w({ value: undefined, done: true });
+        }
+        return Promise.resolve({ value: undefined, done: true });
+      },
+    };
   }
 
   /** Current turns with the same optional prosody shape as batch transcription. */
   snapshot(options?: TranscribeOptions): Transcription {
     return transcriptionFromConversation(this._conversation, options);
+  }
+
+  private pushIteratorEvent(event: ProsodyEvent): void {
+    for (const sub of this.iterators) {
+      if (sub.done) continue;
+      if (sub.waiter) {
+        const w = sub.waiter;
+        sub.waiter = null;
+        w({ value: event, done: false });
+      } else {
+        sub.queue.push(event);
+      }
+    }
+  }
+
+  private closeIterators(): void {
+    for (const sub of this.iterators) {
+      sub.done = true;
+      if (sub.waiter) {
+        const w = sub.waiter;
+        sub.waiter = null;
+        w({ value: undefined, done: true });
+      }
+    }
+    this.iterators.clear();
   }
 
   private emitUpdate(): void {

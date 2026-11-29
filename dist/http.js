@@ -1,6 +1,49 @@
-import { errorFromResponse, TimeoutError, ConnectionError, RateLimitError } from './errors.js';
+import { errorFromResponse, ProsodyError, TimeoutError, ConnectionError } from './errors.js';
 function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function combineSignals(external, internal) {
+    if (!external) {
+        return { signal: internal, cleanup: () => { } };
+    }
+    if (typeof AbortSignal.any === 'function') {
+        return { signal: AbortSignal.any([external, internal]), cleanup: () => { } };
+    }
+    // Node 18 fallback: forward either signal into a combined AbortController.
+    const combined = new AbortController();
+    const forward = (src) => () => combined.abort(src.reason);
+    if (external.aborted) {
+        combined.abort(external.reason);
+        return { signal: combined.signal, cleanup: () => { } };
+    }
+    if (internal.aborted) {
+        combined.abort(internal.reason);
+        return { signal: combined.signal, cleanup: () => { } };
+    }
+    const onExternal = forward(external);
+    const onInternal = forward(internal);
+    external.addEventListener('abort', onExternal, { once: true });
+    internal.addEventListener('abort', onInternal, { once: true });
+    return {
+        signal: combined.signal,
+        cleanup: () => {
+            external.removeEventListener('abort', onExternal);
+            internal.removeEventListener('abort', onInternal);
+        },
+    };
+}
+function parseRetryAfterMs(header) {
+    if (!header)
+        return null;
+    const seconds = Number(header.trim());
+    if (Number.isFinite(seconds) && seconds >= 0) {
+        return Math.round(seconds * 1000);
+    }
+    const dateMs = Date.parse(header);
+    if (Number.isFinite(dateMs)) {
+        return Math.max(0, dateMs - Date.now());
+    }
+    return null;
 }
 export async function request(method, path, opts, body, extraHeaders, signal) {
     const url = `${opts.baseUrl}${path}`;
@@ -13,9 +56,7 @@ export async function request(method, path, opts, body, extraHeaders, signal) {
     let lastError = null;
     for (let attempt = 0; attempt <= opts.retry.maxRetries; attempt++) {
         const controller = new AbortController();
-        const combinedSignal = signal
-            ? AbortSignal.any([signal, controller.signal])
-            : controller.signal;
+        const { signal: combinedSignal, cleanup } = combineSignals(signal, controller.signal);
         const timeout = setTimeout(() => controller.abort(), opts.timeoutMs);
         try {
             if (opts.debug) {
@@ -24,6 +65,7 @@ export async function request(method, path, opts, body, extraHeaders, signal) {
             opts.onRequest?.(url, init);
             const response = await fetch(url, { ...init, signal: combinedSignal });
             clearTimeout(timeout);
+            cleanup();
             opts.onResponse?.(url, response);
             if (response.ok)
                 return response;
@@ -33,23 +75,24 @@ export async function request(method, path, opts, body, extraHeaders, signal) {
             }
             lastError = errorFromResponse(response.status, responseBody);
             if (response.status === 429) {
-                const headerMs = parseInt(response.headers.get('retry-after') || '0', 10) * 1000;
-                const retryAfter = responseBody?.retry_after_ms ?? (headerMs || lastError.retryAfterMs);
+                const headerMs = parseRetryAfterMs(response.headers.get('retry-after'));
+                const bodyRetryMs = typeof responseBody?.retry_after_ms === 'number' && Number.isFinite(responseBody.retry_after_ms)
+                    ? responseBody.retry_after_ms
+                    : null;
+                const retryAfter = bodyRetryMs ?? headerMs ?? lastError.retryAfterMs;
                 await sleep(retryAfter);
                 continue;
             }
         }
         catch (err) {
             clearTimeout(timeout);
+            cleanup();
             if (err?.name === 'AbortError') {
                 if (signal?.aborted)
                     throw err;
                 throw new TimeoutError(`Request timed out after ${opts.timeoutMs}ms`);
             }
-            if (err instanceof RateLimitError || err instanceof TimeoutError) {
-                throw err;
-            }
-            if (err?.name === 'ProsodyError' || err?.name === 'AuthenticationError' || err?.name === 'ValidationError') {
+            if (err instanceof ProsodyError) {
                 throw err;
             }
             if (attempt === opts.retry.maxRetries) {
@@ -67,10 +110,19 @@ export async function request(method, path, opts, body, extraHeaders, signal) {
 }
 export async function requestJSON(method, path, opts, body, extraHeaders, signal) {
     const response = await request(method, path, opts, body, extraHeaders, signal);
+    if (response.status === 204) {
+        return undefined;
+    }
     return response.json();
+}
+export async function requestVoid(method, path, opts, body, extraHeaders, signal) {
+    await request(method, path, opts, body, extraHeaders, signal);
 }
 export async function postJSON(path, opts, payload, signal) {
     return requestJSON('POST', path, opts, JSON.stringify(payload), { 'Content-Type': 'application/json' }, signal);
+}
+export async function patchJSON(path, opts, payload, signal) {
+    return requestJSON('PATCH', path, opts, JSON.stringify(payload), { 'Content-Type': 'application/json' }, signal);
 }
 export async function postForm(path, opts, formData, signal) {
     return requestJSON('POST', path, opts, formData, undefined, signal);

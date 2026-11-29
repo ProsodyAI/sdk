@@ -1,6 +1,6 @@
 import type { RequestOptions } from './http.js';
-import { postForm, postJSON, request, requestJSON } from './http.js';
-import type { paths } from './types/control.js';
+import { patchJSON, postForm, postJSON, request, requestJSON, requestVoid } from './http.js';
+import type { components, paths } from './types/control.js';
 import type { RecallResult } from './types/memory.js';
 import type { IpaTranscription } from './types/phonetics.js';
 import type {
@@ -9,21 +9,23 @@ import type {
   VoiceEnrollmentResult,
 } from './types.js';
 
+type Schemas = components['schemas'];
+
 /**
  * One REST endpoint: method, path, and response type. The response type rides
  * along as a phantom so call sites stay typed from the table alone.
  */
 export interface Endpoint<Response> {
-  readonly method: 'GET' | 'POST';
+  readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   readonly path: string;
   readonly response?: Response;
 }
 
-function endpoint<Response>(method: 'GET' | 'POST', path: string): Endpoint<Response> {
+function endpoint<Response>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string): Endpoint<Response> {
   return { method, path };
 }
 
-export type ControlMethod = 'get' | 'put' | 'post' | 'patch';
+export type ControlMethod = 'get' | 'put' | 'post' | 'patch' | 'delete';
 
 type Operation<P extends keyof paths, M extends ControlMethod> = NonNullable<paths[P][M]>;
 
@@ -84,10 +86,16 @@ export const endpoints = {
   submitCorrection: endpoint<{ status: string }>('POST', '/v1/feedback/correction'),
   submitSessionOutcome: endpoint<{ status: string }>('POST', '/v1/feedback/session_outcome'),
   listSpeakers: endpoint<SpeakerDirectoryResult>('GET', '/v1/voice/speakers'),
+  renameSpeaker: endpoint<Schemas['RenameSpeakerResponse']>('PATCH', '/v1/voice/speakers/{person_id}'),
+  deleteSpeaker: endpoint<Schemas['DeleteSpeakerResponse']>('DELETE', '/v1/voice/speakers/{person_id}'),
+  speakerTranscript: endpoint<Schemas['SpeakerTranscriptResponse']>('GET', '/v1/voice/speakers/{person_id}/transcript'),
   previewEnrollment: endpoint<VoiceEnrollmentPreview>('POST', '/v1/voice/enrollments/preview'),
   confirmEnrollment: endpoint<VoiceEnrollmentResult>('POST', '/v1/voice/enrollments/confirm'),
   memoryRecall: endpoint<RecallResult>('POST', '/v1/memory/recall'),
   phoneticsIpa: endpoint<IpaTranscription>('POST', '/v1/phonetics/ipa'),
+  createRealtimeSession: endpoint<Schemas['RealtimeSessionCreateResponse']>('POST', '/v1/realtime/sessions'),
+  createRealtimeCall: endpoint<Schemas['RealtimeCallCreateResponse']>('POST', '/v1/realtime/calls'),
+  endRealtimeCall: endpoint<void>('DELETE', '/v1/realtime/calls/{session_id}'),
   health: endpoint<{ status: string }>('GET', '/health'),
   putDirective: control('/v1/accounts/{account}/directives/{directive}', 'put'),
   listDirectives: control('/v1/accounts/{account}/directives', 'get'),
@@ -106,10 +114,10 @@ export const endpoints = {
   setAccountLimits: control('/v1/accounts/{account}/limits', 'put'),
 } as const;
 
-function filled(route: ControlRoute, params: Record<string, string>): string {
-  return route.path.replace(/\{([a-z]+)\}/g, (_, name: string) => {
+function fillTemplate(template: string, params: Record<string, string>): string {
+  return template.replace(/\{([a-z_]+)\}/g, (_, name: string) => {
     const value = params[name];
-    if (!value) throw new Error(`${route.path} needs ${name}`);
+    if (!value) throw new Error(`${template} needs ${name}`);
     return encodeURIComponent(value);
   });
 }
@@ -133,7 +141,7 @@ export async function callControl<R extends ControlRoute>(
           .map(([key, value]) => [key, String(value)]),
       ).toString()
     : '';
-  const path = `${filled(route, call.path as Record<string, string>)}${query ? `?${query}` : ''}`;
+  const path = `${fillTemplate(route.path, call.path as Record<string, string>)}${query ? `?${query}` : ''}`;
   const headers: Record<string, string> = {};
   if (call.body !== undefined) headers['Content-Type'] = 'application/json';
   if (call.ifMatch !== undefined) headers['If-Match'] = `"${call.ifMatch}"`;
@@ -164,6 +172,34 @@ export function callJSON<Response>(
   return postJSON<Response>(target.path, opts, payload, signal);
 }
 
+export function callPatch<Response>(
+  target: Endpoint<Response>,
+  opts: RequestOptions,
+  params: Record<string, string>,
+  payload: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
+  return patchJSON<Response>(fillTemplate(target.path, params), opts, payload, signal);
+}
+
+export function callDelete<Response>(
+  target: Endpoint<Response>,
+  opts: RequestOptions,
+  params: Record<string, string>,
+  signal?: AbortSignal,
+): Promise<Response> {
+  return requestJSON<Response>('DELETE', fillTemplate(target.path, params), opts, null, undefined, signal);
+}
+
+export function callDeleteVoid(
+  target: Endpoint<void>,
+  opts: RequestOptions,
+  params: Record<string, string>,
+  signal?: AbortSignal,
+): Promise<void> {
+  return requestVoid('DELETE', fillTemplate(target.path, params), opts, null, undefined, signal);
+}
+
 export function callForm<Response>(
   target: Endpoint<Response>,
   opts: RequestOptions,
@@ -178,10 +214,12 @@ export function callQuery<Response>(
   opts: RequestOptions,
   query?: Record<string, string | number>,
   signal?: AbortSignal,
+  params?: Record<string, string>,
 ): Promise<Response> {
+  const basePath = params ? fillTemplate(target.path, params) : target.path;
   const search = query ? new URLSearchParams(
     Object.entries(query).map(([key, value]) => [key, String(value)]),
   ).toString() : '';
-  const path = search ? `${target.path}?${search}` : target.path;
+  const path = search ? `${basePath}?${search}` : basePath;
   return requestJSON<Response>(target.method, path, opts, null, undefined, signal);
 }

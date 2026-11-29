@@ -31,7 +31,7 @@ export interface LiveSessionOptions {
  * Live analysis over `WS /v1/stream/realtime`: sends PCM or Opus bytes and
  * builds a {@link Conversation} from wire events.
  */
-export declare class LiveSession {
+export declare class LiveSession implements AsyncIterable<ProsodyEvent> {
     private _conversation;
     private readonly options;
     private stream;
@@ -42,6 +42,7 @@ export declare class LiveSession {
     private _started;
     private frameWaiters;
     private sessionEndWaiters;
+    private iterators;
     constructor(options: LiveSessionOptions);
     get conversation(): Conversation;
     get sessionId(): string | null;
@@ -64,8 +65,16 @@ export declare class LiveSession {
     }): Promise<SessionEndEvent | null>;
     /** Immediate close without waiting for session_end. */
     close(): void;
+    /**
+     * Iterate over parsed live wire events (`transcript_update`, `speaker_update`,
+     * `directive`, `state_delta`, `turn_boundary`, `barge_in`, `session_end`, etc.)
+     * until the session ends or closes.
+     */
+    [Symbol.asyncIterator](): AsyncIterator<ProsodyEvent>;
     /** Current turns with the same optional prosody shape as batch transcription. */
     snapshot(options?: TranscribeOptions): Transcription;
+    private pushIteratorEvent;
+    private closeIterators;
     private emitUpdate;
     private releaseFrameWaiters;
     private clearFrameWaiters;
