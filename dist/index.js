@@ -13,4 +13,5 @@ export { ROOM_TOOLS_METHOD, ROOM_TOOL_METHOD_PREFIX, parseRoomToolArguments, par
 export { parseProsodyEvent } from './events.js';
 export { ProsodyRealtimeStream, realtimeWsUrl, } from './realtime.js';
 export { createWavBuffer } from './wav.js';
+export { SemanticToolDispatcher, parseToolDerivations, resolvedToolArguments, describeBlockedDerivation, semanticToolAsRoomTool, } from './semantics.js';
 export { ProsodyClient as default } from './client.js';

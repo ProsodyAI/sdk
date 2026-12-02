@@ -211,6 +211,31 @@ export {
   type RealtimeEncoding,
 } from './realtime.js';
 export { createWavBuffer } from './wav.js';
+export {
+  SemanticToolDispatcher,
+  parseToolDerivations,
+  resolvedToolArguments,
+  describeBlockedDerivation,
+  semanticToolAsRoomTool,
+  type SemanticToolEffect,
+  type BoundArgument,
+  type ReadyToolDerivation,
+  type NeedsArgumentDerivation,
+  type NeedsGroundingDerivation,
+  type BlockedByRequirementDerivation,
+  type BlockedByMonitorDerivation,
+  type ToolDerivation,
+  type BlockedToolDerivation,
+  type SemanticFact,
+  type SemanticEngine,
+  type SemanticToolContext,
+  type SemanticTool,
+  type SemanticEffectStore,
+  type SemanticToolWrapper,
+  type ExecutedSemanticTool,
+  type SemanticDispatchReport,
+  type SemanticDispatchOptions,
+} from './semantics.js';
 
 export type {
   IpaTranscription,
