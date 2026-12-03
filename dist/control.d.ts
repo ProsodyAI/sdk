@@ -25,11 +25,18 @@ export type FlowStage = Schemas['PolicyState'];
 export type Limits = Schemas['Limits-Input'];
 export type Account = Schemas['Account'];
 export type ErrorEnvelope = Schemas['ErrorEnvelope'];
+export type SimulationDeck = Schemas['SimulationDeck'];
+export type SimulationScenario = Schemas['SimulationScenario'];
+export type CreateSimulationRunRequest = Schemas['CreateSimulationRunRequest'];
+export type SimulationRun = Schemas['SimulationRun'];
+export type SimulationRunList = Schemas['SimulationRunList'];
+export type SimulationSample = Schemas['SimulationSample'];
+export type SimulationRunStatus = Schemas['SimulationRunStatus'];
 export interface Precondition {
     ifMatch?: number;
     ifNoneMatch?: boolean;
 }
-type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getAccount' | 'setAccountLimits';
+type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getSimulationDeck' | 'putSimulationDeck' | 'listSimulationRuns' | 'createSimulationRun' | 'getSimulationRun' | 'getAccount' | 'setAccountLimits';
 type Result<Name extends Named> = Promise<ControlResult<ControlResponse<(typeof endpoints)[Name]>>>;
 export declare class ControlClient {
     private readonly opts;
@@ -47,6 +54,11 @@ export declare class ControlClient {
     updateAgent(account: string, request: UpdateAgentRequest, signal?: AbortSignal): Result<'updateAgent'>;
     getAgent(account: string, agent: string, version?: number, signal?: AbortSignal): Result<'getAgent'>;
     listAgents(account: string, query?: ControlQuery<typeof endpoints.listAgents>, signal?: AbortSignal): Result<'listAgents'>;
+    getSimulationDeck(accountId: string, agentId: string, signal?: AbortSignal): Result<'getSimulationDeck'>;
+    putSimulationDeck(accountId: string, agentId: string, deck: SimulationDeck, signal?: AbortSignal): Result<'putSimulationDeck'>;
+    listSimulationRuns(accountId: string, agentId: string, query?: ControlQuery<typeof endpoints.listSimulationRuns>, signal?: AbortSignal): Result<'listSimulationRuns'>;
+    createSimulationRun(accountId: string, agentId: string, request?: CreateSimulationRunRequest, signal?: AbortSignal): Result<'createSimulationRun'>;
+    getSimulationRun(accountId: string, agentId: string, runId: string, signal?: AbortSignal): Result<'getSimulationRun'>;
     getAccount(account: string, signal?: AbortSignal): Result<'getAccount'>;
     setAccountLimits(account: string, limits: Limits, signal?: AbortSignal): Result<'setAccountLimits'>;
 }

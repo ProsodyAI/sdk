@@ -1,4 +1,4 @@
-import type { BargeInEvent, DirectiveEvent, ProsodyEvent, ServerErrorEvent, SessionEndEvent, SpeakerProfilesEvent, SpeakerUpdateEvent, StateDeltaEvent, TranscriptRevisionEvent, TranscriptUpdateEvent, TurnBoundaryEvent, WarningEvent } from './types.js';
+import type { BargeInEvent, ConfigAckEvent, DirectiveEvent, FrameAckEvent, IdentityResolvedEvent, MomentRecordEvent, ProsodyEvent, ServerErrorEvent, SessionEndEvent, SpeakerProfilesEvent, SpeakerUpdateEvent, StateDeltaEvent, SynthesisReferenceConsentAckEvent, SynthesisReferenceStatusEvent, TranscriptRevisionEvent, TranscriptUpdateEvent, TurnBoundaryEvent, VoiceProfileUpdateAckEvent, WarningEvent } from './types.js';
 import { VoiceFrame } from './step.js';
 import type { Conversation } from './conversation.js';
 export type RealtimeEncoding = 'pcm16' | 'linear16' | 'opus';
@@ -29,7 +29,7 @@ export interface ProsodyRealtimeConfig {
     WebSocketImpl?: typeof WebSocket;
 }
 export interface ProsodyRealtimeHandlers {
-    onConfigAck?: (event: Record<string, unknown>) => void;
+    onConfigAck?: (event: ConfigAckEvent) => void;
     onDirective?: (event: DirectiveEvent) => void;
     onVoiceFrame?: (frame: VoiceFrame) => void;
     conversation?: Conversation;
@@ -38,15 +38,25 @@ export interface ProsodyRealtimeHandlers {
     onTranscriptRevision?: (event: TranscriptRevisionEvent) => void;
     onSpeakerUpdate?: (event: SpeakerUpdateEvent) => void;
     onSpeakerProfiles?: (event: SpeakerProfilesEvent) => void;
+    /** Committed person resolution, with recalled δ_t moments attached. */
+    onIdentityResolved?: (event: IdentityResolvedEvent) => void;
     /** The lane's state moved decisively against its own baseline. */
     onStateDelta?: (event: StateDeltaEvent) => void;
+    /** One committed turn joined to the state movement over its span. */
+    onMomentRecord?: (event: MomentRecordEvent) => void;
     /** The model committed the floor passing between voices. */
     onTurnBoundary?: (event: TurnBoundaryEvent) => void;
     /** A second voice entered against held speech. */
     onBargeIn?: (event: BargeInEvent) => void;
+    /** Voice-reference capture progress for one speaker, and its consent state. */
+    onSynthesisReferenceStatus?: (event: SynthesisReferenceStatusEvent) => void;
+    /** Reply to a synthesis-reference consent update control frame. */
+    onSynthesisReferenceConsentAck?: (event: SynthesisReferenceConsentAckEvent) => void;
+    /** Reply to a `voice_profile_update` control frame. */
+    onVoiceProfileUpdateAck?: (event: VoiceProfileUpdateAckEvent) => void;
     onSessionEnd?: (event: SessionEndEvent) => void;
     /** Fired on `frame_ack` (and after directives) for paced file replay. */
-    onFrameAck?: (event: Record<string, unknown>) => void;
+    onFrameAck?: (event: FrameAckEvent) => void;
     onWarning?: (event: WarningEvent) => void;
     onServerError?: (event: ServerErrorEvent) => void;
     onEvent?: (event: ProsodyEvent | Record<string, unknown>) => void;
@@ -67,14 +77,26 @@ export declare class ProsodyRealtimeStream {
     get sessionId(): string | undefined;
     get readyState(): number;
     /** Open the socket and send the config frame. Resolves on `config_ack`. */
-    connect(): Promise<Record<string, unknown>>;
+    connect(signal?: AbortSignal): Promise<ConfigAckEvent>;
     /** Send mono PCM16 (or Opus container) audio bytes. */
     sendAudio(chunk: ArrayBuffer | Uint8Array | Buffer | Int16Array): void;
     /** Ask the server for `session_end` and close after. */
     end(): void;
     /** Send one JSON control frame as a text message (e.g. `voice_profile_update`). */
     sendControl(message: Record<string, unknown>): void;
+    /** Label a committed speaker lane on this live session. */
+    sendVoiceProfileUpdate(speakerId: string, displayName: string): void;
+    /** Grant or withdraw synthesis-reference capture consent on this live session. */
+    sendSynthesisReferenceConsent(params: {
+        action: 'grant' | 'withdraw';
+        speakerId: string;
+        consentGrantId?: string;
+        version?: string;
+        purpose?: string;
+        retentionSeconds?: number;
+    }): void;
     close(code?: number, reason?: string): void;
+    [Symbol.asyncDispose](): Promise<void>;
     private buildConfig;
     private dispatch;
 }

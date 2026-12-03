@@ -5,6 +5,27 @@
  * Wire shapes mirror `prosody_semantics::graph::{BoundArgument, ToolDerivation, SemanticFact}`
  * verbatim; raw JSON is parsed once at the boundary (`parseToolDerivations`).
  */
+/**
+ * Bind a strongly typed `SemanticTool<TArgs, TOutput>` into a `RegisteredSemanticTool`
+ * for `SemanticToolDispatcher` without leaking `any` across the public SDK boundary.
+ */
+export function defineSemanticTool(tool) {
+    const registered = {
+        name: tool.name,
+        description: tool.description,
+        parameters: tool.parameters,
+        effect: tool.effect,
+        execute: (args, ctx) => tool.execute(args, ctx),
+    };
+    if (tool.toSemanticFacts !== undefined) {
+        const project = tool.toSemanticFacts.bind(tool);
+        return {
+            ...registered,
+            toSemanticFacts: (output, ctx) => project(output, ctx),
+        };
+    }
+    return registered;
+}
 function isRecord(value) {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -230,7 +251,7 @@ export class SemanticToolDispatcher {
         };
     }
 }
-/** Adapt a `SemanticTool` to the LiveKit `RoomTool` RPC surface. */
+/** Adapt a `SemanticTool` or `RegisteredSemanticTool` to the LiveKit `RoomTool` RPC surface. */
 export function semanticToolAsRoomTool(tool, resolveContext) {
     return {
         definition: {

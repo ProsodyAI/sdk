@@ -94,6 +94,23 @@ export interface SemanticTool<TArgs extends Record<string, unknown> = Record<str
     /** Optional projection of typed tool output back into `DynamicState` referents for downstream chaining. */
     toSemanticFacts?(output: TOutput, ctx: SemanticToolContext): readonly SemanticFact[];
 }
+/**
+ * Type-erased `SemanticTool` safe to store in a heterogeneous `SemanticToolDispatcher`
+ * registry without `any`. Construct with {@link defineSemanticTool}.
+ */
+export interface RegisteredSemanticTool {
+    readonly name: string;
+    readonly description: string;
+    readonly parameters: Record<string, unknown>;
+    readonly effect: SemanticToolEffect;
+    execute(args: Record<string, unknown>, ctx: SemanticToolContext): Promise<unknown> | unknown;
+    toSemanticFacts?(output: unknown, ctx: SemanticToolContext): readonly SemanticFact[];
+}
+/**
+ * Bind a strongly typed `SemanticTool<TArgs, TOutput>` into a `RegisteredSemanticTool`
+ * for `SemanticToolDispatcher` without leaking `any` across the public SDK boundary.
+ */
+export declare function defineSemanticTool<TArgs extends Record<string, unknown> = Record<string, unknown>, TOutput = unknown>(tool: SemanticTool<TArgs, TOutput>): RegisteredSemanticTool;
 export interface SemanticEffectStore {
     has(effectId: string): boolean | Promise<boolean>;
     mark(effectId: string): void | Promise<void>;
@@ -146,11 +163,11 @@ export declare class SemanticToolDispatcher {
     #private;
     constructor(options: {
         readonly engine: SemanticEngine;
-        readonly tools: readonly SemanticTool<any, any>[];
+        readonly tools: readonly (RegisteredSemanticTool | SemanticTool<Record<string, unknown>, unknown>)[];
         readonly effectStore?: SemanticEffectStore;
         readonly wrapExecute?: SemanticToolWrapper;
     });
     dispatch(options?: SemanticDispatchOptions): Promise<SemanticDispatchReport>;
 }
-/** Adapt a `SemanticTool` to the LiveKit `RoomTool` RPC surface. */
-export declare function semanticToolAsRoomTool<TArgs extends Record<string, unknown>, TOutput>(tool: SemanticTool<TArgs, TOutput>, resolveContext: (args: RoomToolArguments) => SemanticToolContext): RoomTool;
+/** Adapt a `SemanticTool` or `RegisteredSemanticTool` to the LiveKit `RoomTool` RPC surface. */
+export declare function semanticToolAsRoomTool<TArgs extends Record<string, unknown> = Record<string, unknown>, TOutput = unknown>(tool: SemanticTool<TArgs, TOutput> | RegisteredSemanticTool, resolveContext: (args: RoomToolArguments) => SemanticToolContext): RoomTool;

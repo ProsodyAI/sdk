@@ -1,7 +1,7 @@
 import { Conversation } from './conversation.js';
 import { type ListeningCapability, type RealtimeEncoding } from './realtime.js';
 import { type Transcription, type TranscribeOptions } from './transcription.js';
-import type { DirectiveEvent, ProsodyEvent, SessionEndEvent, SpeakerProfile } from './types.js';
+import type { DirectiveEvent, IdentityResolvedEvent, MomentRecordEvent, ProsodyEvent, SessionEndEvent, SpeakerProfile, SynthesisReferenceStatusEvent } from './types.js';
 export interface LiveSessionStartOptions {
     source?: string;
     sourceOffsetMs?: number;
@@ -38,6 +38,9 @@ export declare class LiveSession implements AsyncIterable<ProsodyEvent> {
     private _sessionId;
     private _latestDirective;
     private _speakerProfiles;
+    private _identities;
+    private _momentRecords;
+    private _synthesisReferences;
     private _sessionEnd;
     private _started;
     private frameWaiters;
@@ -49,6 +52,12 @@ export declare class LiveSession implements AsyncIterable<ProsodyEvent> {
     get started(): boolean;
     get latestDirective(): DirectiveEvent | null;
     get speakerProfiles(): SpeakerProfile[];
+    /** Resolved durable speaker identities keyed by session-local `speaker_id`. */
+    get identities(): ReadonlyMap<string, IdentityResolvedEvent>;
+    /** Committed turn-level moment records observed during this session. */
+    get momentRecords(): readonly MomentRecordEvent[];
+    /** Latest synthesis-reference capture status keyed by `speaker_id`. */
+    get synthesisReferences(): ReadonlyMap<string, SynthesisReferenceStatusEvent>;
     get sessionEnd(): SessionEndEvent | null;
     get readyState(): number;
     /** Open the socket and send the config frame. Resolves on `config_ack`. */
@@ -57,6 +66,17 @@ export declare class LiveSession implements AsyncIterable<ProsodyEvent> {
     send(chunk: ArrayBuffer | Uint8Array | Buffer | Int16Array): void;
     /** Send one JSON control frame (e.g. `voice_profile_update`) as a text message. */
     sendControl(message: Record<string, unknown>): void;
+    /** Label a committed speaker lane on this live session. */
+    updateVoiceProfile(speakerId: string, displayName: string): void;
+    /** Grant or withdraw synthesis-reference capture consent on this live session. */
+    updateSynthesisReferenceConsent(params: {
+        action: 'grant' | 'withdraw';
+        speakerId: string;
+        consentGrantId?: string;
+        version?: string;
+        purpose?: string;
+        retentionSeconds?: number;
+    }): void;
     /** Wait until the server acks the current analysis second. Used for paced file replay. */
     waitForFrame(timeoutMs?: number): Promise<void>;
     /** Ask for `session_end`, wait for it (optional), then close the socket. */
@@ -65,6 +85,7 @@ export declare class LiveSession implements AsyncIterable<ProsodyEvent> {
     }): Promise<SessionEndEvent | null>;
     /** Immediate close without waiting for session_end. */
     close(): void;
+    [Symbol.asyncDispose](): Promise<void>;
     /**
      * Iterate over parsed live wire events (`transcript_update`, `speaker_update`,
      * `directive`, `state_delta`, `turn_boundary`, `barge_in`, `session_end`, etc.)

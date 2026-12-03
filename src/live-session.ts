@@ -13,9 +13,12 @@ import {
 } from './transcription.js';
 import type {
   DirectiveEvent,
+  IdentityResolvedEvent,
+  MomentRecordEvent,
   ProsodyEvent,
   SessionEndEvent,
   SpeakerProfile,
+  SynthesisReferenceStatusEvent,
 } from './types.js';
 
 export interface LiveSessionStartOptions {
@@ -56,6 +59,9 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
   private _sessionId: string | null = null;
   private _latestDirective: DirectiveEvent | null = null;
   private _speakerProfiles: SpeakerProfile[] = [];
+  private _identities = new Map<string, IdentityResolvedEvent>();
+  private _momentRecords: MomentRecordEvent[] = [];
+  private _synthesisReferences = new Map<string, SynthesisReferenceStatusEvent>();
   private _sessionEnd: SessionEndEvent | null = null;
   private _started = false;
   private frameWaiters: Array<() => void> = [];
@@ -91,6 +97,21 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
     return this._speakerProfiles;
   }
 
+  /** Resolved durable speaker identities keyed by session-local `speaker_id`. */
+  get identities(): ReadonlyMap<string, IdentityResolvedEvent> {
+    return this._identities;
+  }
+
+  /** Committed turn-level moment records observed during this session. */
+  get momentRecords(): readonly MomentRecordEvent[] {
+    return this._momentRecords;
+  }
+
+  /** Latest synthesis-reference capture status keyed by `speaker_id`. */
+  get synthesisReferences(): ReadonlyMap<string, SynthesisReferenceStatusEvent> {
+    return this._synthesisReferences;
+  }
+
   get sessionEnd(): SessionEndEvent | null {
     return this._sessionEnd;
   }
@@ -113,6 +134,9 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
     this._sessionId = null;
     this._latestDirective = null;
     this._speakerProfiles = [];
+    this._identities = new Map();
+    this._momentRecords = [];
+    this._synthesisReferences = new Map();
     this._sessionEnd = null;
     this.clearFrameWaiters();
 
@@ -177,6 +201,39 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
         this.pushIteratorEvent(event);
         this.emitUpdate();
       },
+      onIdentityResolved: (event) => {
+        this._identities.set(event.speaker_id, event);
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onMomentRecord: (event) => {
+        this._momentRecords.push(event);
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onSynthesisReferenceStatus: (event) => {
+        this._synthesisReferences.set(event.speaker_id, event);
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onSynthesisReferenceConsentAck: (event) => {
+        if (event.status?.speaker_id) {
+          this._synthesisReferences.set(event.status.speaker_id, {
+            ...event.status,
+            type: 'synthesis_reference_status',
+          });
+        }
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onVoiceProfileUpdateAck: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onWarning: (event) => {
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
       onSessionEnd: (event) => {
         this._sessionEnd = event;
         conversation.apply(event);
@@ -230,6 +287,25 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
   sendControl(message: Record<string, unknown>): void {
     if (!this.stream) throw new Error('LiveSession is not started');
     this.stream.sendControl(message);
+  }
+
+  /** Label a committed speaker lane on this live session. */
+  updateVoiceProfile(speakerId: string, displayName: string): void {
+    if (!this.stream) throw new Error('LiveSession is not started');
+    this.stream.sendVoiceProfileUpdate(speakerId, displayName);
+  }
+
+  /** Grant or withdraw synthesis-reference capture consent on this live session. */
+  updateSynthesisReferenceConsent(params: {
+    action: 'grant' | 'withdraw';
+    speakerId: string;
+    consentGrantId?: string;
+    version?: string;
+    purpose?: string;
+    retentionSeconds?: number;
+  }): void {
+    if (!this.stream) throw new Error('LiveSession is not started');
+    this.stream.sendSynthesisReferenceConsent(params);
   }
 
   /** Wait until the server acks the current analysis second. Used for paced file replay. */
@@ -298,6 +374,10 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
     this.closeIterators();
     this.resolveSessionEnd(this._sessionEnd);
     this.emitUpdate();
+  }
+
+  async [Symbol.asyncDispose](): Promise<void> {
+    await this.stop({ waitForSessionEndMs: 0 });
   }
 
   /**

@@ -124,6 +124,9 @@ export async function postJSON(path, opts, payload, signal) {
 export async function patchJSON(path, opts, payload, signal) {
     return requestJSON('PATCH', path, opts, JSON.stringify(payload), { 'Content-Type': 'application/json' }, signal);
 }
+export async function putJSON(path, opts, payload, signal) {
+    return requestJSON('PUT', path, opts, JSON.stringify(payload), { 'Content-Type': 'application/json' }, signal);
+}
 export async function postForm(path, opts, formData, signal) {
     return requestJSON('POST', path, opts, formData, undefined, signal);
 }

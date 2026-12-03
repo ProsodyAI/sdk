@@ -26,8 +26,14 @@ import {
   callForm,
   callJSON,
   callPatch,
+  callPostVoid,
+  callPut,
   callQuery,
   endpoints,
+  type ActiveStreamSession,
+  type ActiveStreamSessionsResponse,
+  type StreamHealthResponse,
+  type SynthesisReferenceConsentResponse,
 } from './endpoints.js';
 import { ControlClient } from './control.js';
 import { audioFormData, isAudioUrl, type AudioInput } from './forms.js';
@@ -55,6 +61,46 @@ export type RealtimeCallAgent = Schemas['RealtimeCallAgent'];
 export type RenameSpeakerResponse = Schemas['RenameSpeakerResponse'];
 export type DeleteSpeakerResponse = Schemas['DeleteSpeakerResponse'];
 export type SpeakerTranscriptResponse = Schemas['SpeakerTranscriptResponse'];
+export type VoiceAuthenticationNotice = Schemas['VoiceAuthenticationNotice'];
+export type VoiceAuthenticationReleaseCreate = Schemas['VoiceAuthenticationReleaseCreate'];
+export type VoiceAuthenticationRelease = Schemas['VoiceAuthenticationRelease'];
+export type ConnectorListResponse = Schemas['ConnectorListResponse'];
+export type ConnectorCatalogItem = Schemas['ConnectorCatalogItem'];
+export type ConnectorStatus = Schemas['ConnectorStatus'];
+export type ConnectorCredentialKind = Schemas['ConnectorCredentialKind'];
+export type ConnectorOAuthStartRequest = Schemas['ConnectorOAuthStartRequest'];
+export type ConnectorOAuthStartResponse = Schemas['ConnectorOAuthStartResponse'];
+export type ConnectorOAuthCompleteRequest = Schemas['ConnectorOAuthCompleteRequest'];
+export type ConnectorOAuthCompleteResponse = Schemas['ConnectorOAuthCompleteResponse'];
+export type ConnectorCredentialRequest = Schemas['ConnectorCredentialRequest'];
+export type ConnectorTestRequest = Schemas['ConnectorTestRequest'];
+export type ConnectorTestResponse = Schemas['ConnectorTestResponse'];
+export type ConnectorToolInfo = Schemas['ConnectorToolInfo'];
+export type KpiSchemaListOut = Schemas['KpiSchemaListOut'];
+export type KpiSchemaOut = Schemas['KpiSchemaOut'];
+export type KpiSchemaCreate = Schemas['KpiSchemaCreate'];
+export type KpiSchemaRevise = Schemas['KpiSchemaRevise'];
+export type KpiAdapterListOut = Schemas['KpiAdapterListOut'];
+export type KpiAdapterOut = Schemas['KpiAdapterOut'];
+export type KpiAdapterFitRequest = Schemas['KpiAdapterFitRequest'];
+export type KpiSessionLabelsOut = Schemas['KpiSessionLabelsOut'];
+export type KpiLabelWrite = Schemas['KpiLabelWrite'];
+export type KpiLabelOut = Schemas['KpiLabelOut'];
+export type KpiPredictionRunOut = Schemas['KpiPredictionRunOut'];
+export type ListSessionsResponse = Schemas['ListSessionsResponse'];
+export type CreateSessionResponse = Schemas['CreateSessionResponse'];
+export type SessionAnalysisResponse = Schemas['SessionAnalysisResponse'];
+export type AudioRequest = Schemas['AudioRequest'];
+export type TranscriptRequest = Schemas['TranscriptRequest'];
+export type StoredSessionList = Schemas['StoredSessionList'];
+export type StoredTranscript = Schemas['StoredTranscript'];
+export type SynthesisReferenceConsentCommand = Schemas['SynthesisReferenceConsentCommand'];
+export type {
+  ActiveStreamSession,
+  ActiveStreamSessionsResponse,
+  StreamHealthResponse,
+  SynthesisReferenceConsentResponse,
+};
 
 type RealtimeSessionOpts = LiveSessionStartOptions & Pick<
   LiveSessionOptions,
@@ -85,7 +131,7 @@ export class ProsodyClient {
   readonly apiKey: string;
   readonly baseUrl: string;
 
-  /** The analysis WebSocket transport (`WS /v1/stream/realtime`). */
+  /** The analysis WebSocket transport (`WS /v1/stream/realtime`) and stream history. */
   readonly stream: {
     /** Session with Conversation: `start` → `send` → `stop`. */
     session: (options?: RealtimeSessionOpts) => LiveSession;
@@ -94,6 +140,20 @@ export class ProsodyClient {
       handlers?: ProsodyRealtimeHandlers,
       options?: RealtimeConnectOpts,
     ) => ProsodyRealtimeStream;
+    /** `GET /v1/stream/health`: streaming service status and active session count. */
+    health: (signal?: AbortSignal) => Promise<StreamHealthResponse>;
+    /** `GET /v1/stream/sessions`: active live sessions for this organization. */
+    sessions: (signal?: AbortSignal) => Promise<ActiveStreamSessionsResponse>;
+    /** `GET /v1/stream/history/{org_slug}`: stored session history for an organization. */
+    history: (orgSlug: string, limit?: number, signal?: AbortSignal) => Promise<StoredSessionList>;
+    /** `GET /v1/stream/history/{org_slug}/{session_id}`: stored session transcript. */
+    transcript: (orgSlug: string, sessionId: string, signal?: AbortSignal) => Promise<StoredTranscript>;
+    /** `POST /v1/stream/sessions/{session_id}/synthesis-reference/consent`. */
+    updateSynthesisReferenceConsent: (
+      sessionId: string,
+      command: SynthesisReferenceConsentCommand,
+      signal?: AbortSignal,
+    ) => Promise<SynthesisReferenceConsentResponse>;
   };
 
   /** Voice agent LiveKit rooms and outbound phone calls (`/v1/realtime/*`). */
@@ -130,6 +190,7 @@ export class ProsodyClient {
     previewEnrollment: (
       audio: AudioInput,
       signal?: AbortSignal,
+      releaseId?: string,
     ) => Promise<VoiceEnrollmentPreview>;
     /** Persist an operator-confirmed mapping from every previewed lane to a person. */
     confirmEnrollment: (
@@ -137,7 +198,15 @@ export class ProsodyClient {
       previewSha256: string,
       mappings: VoiceEnrollmentMapping[],
       signal?: AbortSignal,
+      releaseId?: string,
     ) => Promise<VoiceEnrollmentResult>;
+    /** Current biometric / voice authentication release notice (`GET /v1/voice/authentication-release-notice`). */
+    authenticationReleaseNotice: (signal?: AbortSignal) => Promise<VoiceAuthenticationNotice>;
+    /** Record a person's signed voice authentication release (`POST /v1/voice/authentication-releases`). */
+    createAuthenticationRelease: (
+      request: VoiceAuthenticationReleaseCreate,
+      signal?: AbortSignal,
+    ) => Promise<VoiceAuthenticationRelease>;
     /** Set the display name carried on this person's enrolled profile. */
     rename: (
       personId: string,
@@ -162,6 +231,39 @@ export class ProsodyClient {
     };
   };
 
+  /** Managed MCP connectors: catalog, OAuth 2.1, API-key credentials, and live tool probes (`/v1/connectors/*`). */
+  readonly connectors: {
+    list: (secretRefs?: readonly string[], signal?: AbortSignal) => Promise<ConnectorListResponse>;
+    startOAuth: (request: ConnectorOAuthStartRequest, signal?: AbortSignal) => Promise<ConnectorOAuthStartResponse>;
+    completeOAuth: (request: ConnectorOAuthCompleteRequest, signal?: AbortSignal) => Promise<ConnectorOAuthCompleteResponse>;
+    putCredential: (secretRef: string, request: ConnectorCredentialRequest, signal?: AbortSignal) => Promise<ConnectorStatus>;
+    delete: (secretRef: string, signal?: AbortSignal) => Promise<ConnectorStatus>;
+    test: (secretRef: string, request?: ConnectorTestRequest, signal?: AbortSignal) => Promise<ConnectorTestResponse>;
+  };
+
+  /** Tenant KPI schemas, adapters, session labels, and predictions (`/v1/kpi/*`). */
+  readonly kpi: {
+    listSchemas: (signal?: AbortSignal) => Promise<KpiSchemaListOut>;
+    createSchema: (request: KpiSchemaCreate, signal?: AbortSignal) => Promise<KpiSchemaOut>;
+    getSchema: (schemaId: string, signal?: AbortSignal) => Promise<KpiSchemaOut>;
+    reviseSchema: (schemaId: string, request: KpiSchemaRevise, signal?: AbortSignal) => Promise<KpiSchemaOut>;
+    archiveSchema: (schemaId: string, signal?: AbortSignal) => Promise<void>;
+    listAdapters: (signal?: AbortSignal) => Promise<KpiAdapterListOut>;
+    fitAdapter: (request: KpiAdapterFitRequest, signal?: AbortSignal) => Promise<KpiAdapterOut>;
+    getSessionLabels: (sessionId: string, signal?: AbortSignal) => Promise<KpiSessionLabelsOut>;
+    writeSessionLabel: (sessionId: string, request: KpiLabelWrite, signal?: AbortSignal) => Promise<KpiLabelOut>;
+    predictSession: (sessionId: string, signal?: AbortSignal) => Promise<KpiPredictionRunOut>;
+  };
+
+  /** Stored sessions, audio metadata, transcripts, and post-call analysis (`/v1/sessions/*`). */
+  readonly sessions: {
+    list: (limit?: number, signal?: AbortSignal) => Promise<ListSessionsResponse>;
+    create: (signal?: AbortSignal) => Promise<CreateSessionResponse>;
+    getAnalysis: (sessionId: string, signal?: AbortSignal) => Promise<SessionAnalysisResponse>;
+    registerAudio: (sessionId: string, request: AudioRequest, signal?: AbortSignal) => Promise<void>;
+    addTranscript: (sessionId: string, request: TranscriptRequest, signal?: AbortSignal) => Promise<void>;
+  };
+
   readonly control: ControlClient;
 
   constructor(config?: ProsodyClientConfig | string) {
@@ -177,12 +279,69 @@ export class ProsodyClient {
       list: this.listSpeakers.bind(this),
       previewEnrollment: this.previewSpeakerEnrollment.bind(this),
       confirmEnrollment: this.confirmSpeakerEnrollment.bind(this),
+      authenticationReleaseNotice: (signal?: AbortSignal) =>
+        callQuery(endpoints.voiceAuthenticationReleaseNotice, this.opts, undefined, signal),
+      createAuthenticationRelease: (request: VoiceAuthenticationReleaseCreate, signal?: AbortSignal) =>
+        callJSON(endpoints.createVoiceAuthenticationRelease, this.opts, request, signal),
       rename: this.renameSpeaker.bind(this),
       delete: this.deleteSpeaker.bind(this),
       transcript: this.speakerTranscript.bind(this),
     });
     this.memory = Object.freeze({
       recall: Object.freeze({ post: this.recallMemory.bind(this) }),
+    });
+    this.connectors = Object.freeze({
+      list: (secretRefs?: readonly string[], signal?: AbortSignal) =>
+        callQuery(
+          endpoints.listConnectors,
+          this.opts,
+          secretRefs?.length ? { secret_refs: secretRefs } : undefined,
+          signal,
+        ),
+      startOAuth: (request: ConnectorOAuthStartRequest, signal?: AbortSignal) =>
+        callJSON(endpoints.startConnectorOAuth, this.opts, request, signal),
+      completeOAuth: (request: ConnectorOAuthCompleteRequest, signal?: AbortSignal) =>
+        callJSON(endpoints.completeConnectorOAuth, this.opts, request, signal),
+      putCredential: (secretRef: string, request: ConnectorCredentialRequest, signal?: AbortSignal) =>
+        callPut(endpoints.putConnectorCredential, this.opts, { secret_ref: secretRef }, request, signal),
+      delete: (secretRef: string, signal?: AbortSignal) =>
+        callDelete(endpoints.deleteConnector, this.opts, { secret_ref: secretRef }, signal),
+      test: (secretRef: string, request?: ConnectorTestRequest, signal?: AbortSignal) =>
+        callJSON(endpoints.testConnector, this.opts, request ?? {}, signal, { secret_ref: secretRef }),
+    });
+    this.kpi = Object.freeze({
+      listSchemas: (signal?: AbortSignal) =>
+        callQuery(endpoints.listKpiSchemas, this.opts, undefined, signal),
+      createSchema: (request: KpiSchemaCreate, signal?: AbortSignal) =>
+        callJSON(endpoints.createKpiSchema, this.opts, request, signal),
+      getSchema: (schemaId: string, signal?: AbortSignal) =>
+        callQuery(endpoints.getKpiSchema, this.opts, undefined, signal, { schema_id: schemaId }),
+      reviseSchema: (schemaId: string, request: KpiSchemaRevise, signal?: AbortSignal) =>
+        callPut(endpoints.reviseKpiSchema, this.opts, { schema_id: schemaId }, request, signal),
+      archiveSchema: (schemaId: string, signal?: AbortSignal) =>
+        callDeleteVoid(endpoints.archiveKpiSchema, this.opts, { schema_id: schemaId }, signal),
+      listAdapters: (signal?: AbortSignal) =>
+        callQuery(endpoints.listKpiAdapters, this.opts, undefined, signal),
+      fitAdapter: (request: KpiAdapterFitRequest, signal?: AbortSignal) =>
+        callJSON(endpoints.fitKpiAdapter, this.opts, request, signal),
+      getSessionLabels: (sessionId: string, signal?: AbortSignal) =>
+        callQuery(endpoints.getSessionKpiLabels, this.opts, undefined, signal, { session_id: sessionId }),
+      writeSessionLabel: (sessionId: string, request: KpiLabelWrite, signal?: AbortSignal) =>
+        callPut(endpoints.writeSessionKpiLabel, this.opts, { session_id: sessionId }, request, signal),
+      predictSession: (sessionId: string, signal?: AbortSignal) =>
+        callJSON(endpoints.predictSessionKpi, this.opts, {}, signal, { session_id: sessionId }),
+    });
+    this.sessions = Object.freeze({
+      list: (limit?: number, signal?: AbortSignal) =>
+        callQuery(endpoints.listSessions, this.opts, limit !== undefined ? { limit } : undefined, signal),
+      create: (signal?: AbortSignal) =>
+        callJSON(endpoints.createSession, this.opts, {}, signal),
+      getAnalysis: (sessionId: string, signal?: AbortSignal) =>
+        callQuery(endpoints.getSessionAnalysis, this.opts, undefined, signal, { session_id: sessionId }),
+      registerAudio: (sessionId: string, request: AudioRequest, signal?: AbortSignal) =>
+        callPostVoid(endpoints.registerSessionAudio, this.opts, { session_id: sessionId }, request, signal),
+      addTranscript: (sessionId: string, request: TranscriptRequest, signal?: AbortSignal) =>
+        callPostVoid(endpoints.addSessionTranscript, this.opts, { session_id: sessionId }, request, signal),
     });
     this.realtime = Object.freeze({
       createSession: this.createRealtimeSession.bind(this),
@@ -195,6 +354,38 @@ export class ProsodyClient {
         handlers?: ProsodyRealtimeHandlers,
         options?: RealtimeConnectOpts,
       ) => this.openRealtimeStream(handlers, options),
+      health: (signal?: AbortSignal) =>
+        callQuery(endpoints.streamHealth, this.opts, undefined, signal),
+      sessions: (signal?: AbortSignal) =>
+        callQuery(endpoints.listStreamSessions, this.opts, undefined, signal),
+      history: (orgSlug: string, limit?: number, signal?: AbortSignal) =>
+        callQuery(
+          endpoints.listStreamHistory,
+          this.opts,
+          limit !== undefined ? { limit } : undefined,
+          signal,
+          { org_slug: orgSlug },
+        ),
+      transcript: (orgSlug: string, sessionId: string, signal?: AbortSignal) =>
+        callQuery(
+          endpoints.getStreamTranscript,
+          this.opts,
+          undefined,
+          signal,
+          { org_slug: orgSlug, session_id: sessionId },
+        ),
+      updateSynthesisReferenceConsent: (
+        sessionId: string,
+        command: SynthesisReferenceConsentCommand,
+        signal?: AbortSignal,
+      ) =>
+        callJSON(
+          endpoints.updateSynthesisReferenceConsent,
+          this.opts,
+          command,
+          signal,
+          { session_id: sessionId },
+        ),
     });
   }
 
@@ -360,8 +551,10 @@ export class ProsodyClient {
   async previewSpeakerEnrollment(
     audio: AudioInput,
     signal?: AbortSignal,
+    releaseId?: string,
   ): Promise<VoiceEnrollmentPreview> {
     const formData = await enrollmentForm(audio);
+    if (releaseId) formData.append('release_id', releaseId);
     return callForm(endpoints.previewEnrollment, this.opts, formData, signal);
   }
 
@@ -371,12 +564,14 @@ export class ProsodyClient {
     previewSha256: string,
     mappings: VoiceEnrollmentMapping[],
     signal?: AbortSignal,
+    releaseId?: string,
   ): Promise<VoiceEnrollmentResult> {
     if (!previewSha256) throw new Error('confirmSpeakerEnrollment requires previewSha256');
     if (mappings.length === 0) throw new Error('confirmSpeakerEnrollment requires mappings');
     const formData = await enrollmentForm(audio);
     formData.append('preview_sha256', previewSha256);
     formData.append('mapping_json', JSON.stringify(mappings));
+    if (releaseId) formData.append('release_id', releaseId);
     return callForm(endpoints.confirmEnrollment, this.opts, formData, signal);
   }
 
@@ -508,6 +703,11 @@ export class ProsodyClient {
   /** Service health check (`GET /health`). */
   async health(signal?: AbortSignal): Promise<{ status: string }> {
     return callQuery(endpoints.health, this.opts, undefined, signal);
+  }
+
+  /** Deep model reachability health check (`GET /health/model`). */
+  async modelHealth(signal?: AbortSignal): Promise<Record<string, unknown>> {
+    return callQuery(endpoints.modelHealth, this.opts, undefined, signal);
   }
 
   // ─────────────────────── Realtime construction ───────────────────

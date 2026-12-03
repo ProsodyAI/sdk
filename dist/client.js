@@ -1,7 +1,7 @@
 import { parseAnalysisResult } from './analysis.js';
 import { Conversation } from './conversation.js';
 import { resolveConfig } from './config.js';
-import { callDelete, callDeleteVoid, callForm, callJSON, callPatch, callQuery, endpoints, } from './endpoints.js';
+import { callDelete, callDeleteVoid, callForm, callJSON, callPatch, callPostVoid, callPut, callQuery, endpoints, } from './endpoints.js';
 import { ControlClient } from './control.js';
 import { audioFormData, isAudioUrl } from './forms.js';
 import { ProsodyRealtimeStream, } from './realtime.js';
@@ -18,7 +18,7 @@ export class ProsodyClient {
     opts;
     apiKey;
     baseUrl;
-    /** The analysis WebSocket transport (`WS /v1/stream/realtime`). */
+    /** The analysis WebSocket transport (`WS /v1/stream/realtime`) and stream history. */
     stream;
     /** Voice agent LiveKit rooms and outbound phone calls (`/v1/realtime/*`). */
     realtime;
@@ -28,6 +28,12 @@ export class ProsodyClient {
     speakers;
     /** Operator surface: a saved person's persisted significant moments. */
     memory;
+    /** Managed MCP connectors: catalog, OAuth 2.1, API-key credentials, and live tool probes (`/v1/connectors/*`). */
+    connectors;
+    /** Tenant KPI schemas, adapters, session labels, and predictions (`/v1/kpi/*`). */
+    kpi;
+    /** Stored sessions, audio metadata, transcripts, and post-call analysis (`/v1/sessions/*`). */
+    sessions;
     control;
     constructor(config) {
         const resolved = resolveConfig(config);
@@ -42,12 +48,41 @@ export class ProsodyClient {
             list: this.listSpeakers.bind(this),
             previewEnrollment: this.previewSpeakerEnrollment.bind(this),
             confirmEnrollment: this.confirmSpeakerEnrollment.bind(this),
+            authenticationReleaseNotice: (signal) => callQuery(endpoints.voiceAuthenticationReleaseNotice, this.opts, undefined, signal),
+            createAuthenticationRelease: (request, signal) => callJSON(endpoints.createVoiceAuthenticationRelease, this.opts, request, signal),
             rename: this.renameSpeaker.bind(this),
             delete: this.deleteSpeaker.bind(this),
             transcript: this.speakerTranscript.bind(this),
         });
         this.memory = Object.freeze({
             recall: Object.freeze({ post: this.recallMemory.bind(this) }),
+        });
+        this.connectors = Object.freeze({
+            list: (secretRefs, signal) => callQuery(endpoints.listConnectors, this.opts, secretRefs?.length ? { secret_refs: secretRefs } : undefined, signal),
+            startOAuth: (request, signal) => callJSON(endpoints.startConnectorOAuth, this.opts, request, signal),
+            completeOAuth: (request, signal) => callJSON(endpoints.completeConnectorOAuth, this.opts, request, signal),
+            putCredential: (secretRef, request, signal) => callPut(endpoints.putConnectorCredential, this.opts, { secret_ref: secretRef }, request, signal),
+            delete: (secretRef, signal) => callDelete(endpoints.deleteConnector, this.opts, { secret_ref: secretRef }, signal),
+            test: (secretRef, request, signal) => callJSON(endpoints.testConnector, this.opts, request ?? {}, signal, { secret_ref: secretRef }),
+        });
+        this.kpi = Object.freeze({
+            listSchemas: (signal) => callQuery(endpoints.listKpiSchemas, this.opts, undefined, signal),
+            createSchema: (request, signal) => callJSON(endpoints.createKpiSchema, this.opts, request, signal),
+            getSchema: (schemaId, signal) => callQuery(endpoints.getKpiSchema, this.opts, undefined, signal, { schema_id: schemaId }),
+            reviseSchema: (schemaId, request, signal) => callPut(endpoints.reviseKpiSchema, this.opts, { schema_id: schemaId }, request, signal),
+            archiveSchema: (schemaId, signal) => callDeleteVoid(endpoints.archiveKpiSchema, this.opts, { schema_id: schemaId }, signal),
+            listAdapters: (signal) => callQuery(endpoints.listKpiAdapters, this.opts, undefined, signal),
+            fitAdapter: (request, signal) => callJSON(endpoints.fitKpiAdapter, this.opts, request, signal),
+            getSessionLabels: (sessionId, signal) => callQuery(endpoints.getSessionKpiLabels, this.opts, undefined, signal, { session_id: sessionId }),
+            writeSessionLabel: (sessionId, request, signal) => callPut(endpoints.writeSessionKpiLabel, this.opts, { session_id: sessionId }, request, signal),
+            predictSession: (sessionId, signal) => callJSON(endpoints.predictSessionKpi, this.opts, {}, signal, { session_id: sessionId }),
+        });
+        this.sessions = Object.freeze({
+            list: (limit, signal) => callQuery(endpoints.listSessions, this.opts, limit !== undefined ? { limit } : undefined, signal),
+            create: (signal) => callJSON(endpoints.createSession, this.opts, {}, signal),
+            getAnalysis: (sessionId, signal) => callQuery(endpoints.getSessionAnalysis, this.opts, undefined, signal, { session_id: sessionId }),
+            registerAudio: (sessionId, request, signal) => callPostVoid(endpoints.registerSessionAudio, this.opts, { session_id: sessionId }, request, signal),
+            addTranscript: (sessionId, request, signal) => callPostVoid(endpoints.addSessionTranscript, this.opts, { session_id: sessionId }, request, signal),
         });
         this.realtime = Object.freeze({
             createSession: this.createRealtimeSession.bind(this),
@@ -57,6 +92,11 @@ export class ProsodyClient {
         this.stream = Object.freeze({
             session: (options) => this.openRealtimeSession(options),
             connect: (handlers, options) => this.openRealtimeStream(handlers, options),
+            health: (signal) => callQuery(endpoints.streamHealth, this.opts, undefined, signal),
+            sessions: (signal) => callQuery(endpoints.listStreamSessions, this.opts, undefined, signal),
+            history: (orgSlug, limit, signal) => callQuery(endpoints.listStreamHistory, this.opts, limit !== undefined ? { limit } : undefined, signal, { org_slug: orgSlug }),
+            transcript: (orgSlug, sessionId, signal) => callQuery(endpoints.getStreamTranscript, this.opts, undefined, signal, { org_slug: orgSlug, session_id: sessionId }),
+            updateSynthesisReferenceConsent: (sessionId, command, signal) => callJSON(endpoints.updateSynthesisReferenceConsent, this.opts, command, signal, { session_id: sessionId }),
         });
     }
     // ──────────────────────── Transcription (REST) ────────────────────
@@ -175,12 +215,14 @@ export class ProsodyClient {
         return callQuery(endpoints.listSpeakers, this.opts, { limit }, signal);
     }
     /** Diarize an enrollment recording without persisting any identity yet. */
-    async previewSpeakerEnrollment(audio, signal) {
+    async previewSpeakerEnrollment(audio, signal, releaseId) {
         const formData = await enrollmentForm(audio);
+        if (releaseId)
+            formData.append('release_id', releaseId);
         return callForm(endpoints.previewEnrollment, this.opts, formData, signal);
     }
     /** Persist an operator-confirmed mapping from every previewed lane to a person. */
-    async confirmSpeakerEnrollment(audio, previewSha256, mappings, signal) {
+    async confirmSpeakerEnrollment(audio, previewSha256, mappings, signal, releaseId) {
         if (!previewSha256)
             throw new Error('confirmSpeakerEnrollment requires previewSha256');
         if (mappings.length === 0)
@@ -188,6 +230,8 @@ export class ProsodyClient {
         const formData = await enrollmentForm(audio);
         formData.append('preview_sha256', previewSha256);
         formData.append('mapping_json', JSON.stringify(mappings));
+        if (releaseId)
+            formData.append('release_id', releaseId);
         return callForm(endpoints.confirmEnrollment, this.opts, formData, signal);
     }
     /** Rename an enrolled person (`PATCH /v1/voice/speakers/{person_id}`). */
@@ -276,6 +320,10 @@ export class ProsodyClient {
     /** Service health check (`GET /health`). */
     async health(signal) {
         return callQuery(endpoints.health, this.opts, undefined, signal);
+    }
+    /** Deep model reachability health check (`GET /health/model`). */
+    async modelHealth(signal) {
+        return callQuery(endpoints.modelHealth, this.opts, undefined, signal);
     }
     // ─────────────────────── Realtime construction ───────────────────
     openRealtimeStream(handlers, options) {
