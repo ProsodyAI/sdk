@@ -11,7 +11,7 @@ identity, per-speaker prosody measurements, and memory recall from one client.
 
 [![npm version](https://img.shields.io/npm/v/@prosodyai/sdk?color=cb77df&label=npm)](https://www.npmjs.com/package/@prosodyai/sdk)
 [![CI](https://github.com/ProsodyAI/sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/ProsodyAI/sdk/actions/workflows/ci.yml)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D18-3c3c3c?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-3c3c3c?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
@@ -50,8 +50,11 @@ simulations.
 - **Memory recall** of a saved person's significant moments
 - **Voice agents** configured from tool calls, a knowledge base, connectors, roles and a conversational flow
 - **Acoustic IPA transcription**: timed phoneme segments read off the audio itself
-- **Typed readouts**: `state` (what was measured) and `change` (what it moved), in family shape
-- **Strict TypeScript**, zero runtime dependencies, ESM, tree-shakeable
+- **Connectors & Simulations**: OAuth 2.1 / API-key MCP connector management (`prosody.connectors`) and tenant QA simulation decks/runs (`prosody.control`)
+- **KPIs & Sessions**: KPI schemas, adapters, session labels/predictions (`prosody.kpi`) and stored session records (`prosody.sessions`)
+- **Semantic Tool Dispatch**: `SemanticToolDispatcher` and `defineSemanticTool` over Rust `DynamicState` / `UuidHamt` tool derivations
+- **Typed readouts & generated contracts**: OpenAPI (`types:control`) and stream (`types:stream`) codegen, `AbortSignal`, `Symbol.asyncDispose`, and `isRetryable` error hierarchy
+- **Strict TypeScript**, zero runtime dependencies, ESM, tree-shakeable (CI and release on Node 26 LTS; `engines.node >= 20`)
 
 ## Installation
 
@@ -395,7 +398,7 @@ try {
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 20 or newer (CI and release run on Node 26 LTS)
 - A ProsodyAI API key (`psk_*`)
 
 ## Documentation
