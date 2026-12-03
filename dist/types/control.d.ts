@@ -63,6 +63,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Simulation Deck */
+        get: operations["get_simulation_deck_v1_accounts__account_id__agents__agent_id__simulations_deck_get"];
+        /** Put Simulation Deck */
+        put: operations["put_simulation_deck_v1_accounts__account_id__agents__agent_id__simulations_deck_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Simulation Runs */
+        get: operations["list_simulation_runs_v1_accounts__account_id__agents__agent_id__simulations_runs_get"];
+        put?: never;
+        /** Create Simulation Run */
+        post: operations["create_simulation_run_v1_accounts__account_id__agents__agent_id__simulations_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Simulation Run */
+        get: operations["get_simulation_run_v1_accounts__account_id__agents__agent_id__simulations_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts/{account}": {
         parameters: {
             query?: never;
@@ -1724,6 +1777,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/connectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connectors */
+        get: operations["list_connectors_v1_connectors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/oauth/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Connector Oauth */
+        post: operations["complete_connector_oauth_v1_connectors_oauth_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/oauth/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Connector Oauth */
+        post: operations["start_connector_oauth_v1_connectors_oauth_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/{secret_ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Connector */
+        delete: operations["delete_connector_v1_connectors__secret_ref__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/{secret_ref}/credential": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Connector Credential */
+        put: operations["put_connector_credential_v1_connectors__secret_ref__credential_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/{secret_ref}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Connector */
+        post: operations["test_connector_v1_connectors__secret_ref__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/feedback/correction": {
         parameters: {
             query?: never;
@@ -3076,6 +3231,11 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * CallDirection
+         * @enum {string}
+         */
+        CallDirection: "inbound" | "outbound";
         /** Candidate */
         Candidate: {
             action?: components["schemas"]["Action-Output"] | null;
@@ -3092,6 +3252,11 @@ export interface components {
         };
         /** Cede */
         Cede: Record<string, never>;
+        /**
+         * Channel
+         * @enum {string}
+         */
+        Channel: "web" | "sip";
         /**
          * Check
          * @description One health verdict: ``observed comparator bound``, or a reason code.
@@ -3239,6 +3404,8 @@ export interface components {
          * @description Provider-neutral compute request for remote training / evaluation jobs.
          */
         ComputeSpec: {
+            /** Availability Model */
+            availability_model?: ("dedicated" | "spot" | "standard") | null;
             /**
              * Cpu Count
              * @default 8
@@ -3304,6 +3471,110 @@ export interface components {
              */
             conditions: components["schemas"]["Condition-Output"][];
         };
+        /** ConnectorCatalogItem */
+        ConnectorCatalogItem: {
+            /** Default Secret Ref */
+            default_secret_ref: string;
+            /** Display Name */
+            display_name: string;
+            /** Id */
+            id: string;
+            /** Summary */
+            summary: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * ConnectorCredentialKind
+         * @enum {string}
+         */
+        ConnectorCredentialKind: "mcp_oauth" | "api_key";
+        /** ConnectorCredentialRequest */
+        ConnectorCredentialRequest: {
+            /**
+             * Api Key
+             * Format: password
+             */
+            api_key: string;
+        };
+        /** ConnectorListResponse */
+        ConnectorListResponse: {
+            /**
+             * Catalog
+             * @default []
+             */
+            catalog: components["schemas"]["ConnectorCatalogItem"][];
+            /**
+             * Connectors
+             * @default []
+             */
+            connectors: components["schemas"]["ConnectorStatus"][];
+        };
+        /** ConnectorOAuthCompleteRequest */
+        ConnectorOAuthCompleteRequest: {
+            /** Code */
+            code: string;
+            /** State */
+            state: string;
+        };
+        /** ConnectorOAuthCompleteResponse */
+        ConnectorOAuthCompleteResponse: {
+            /**
+             * Connected
+             * @default false
+             */
+            connected: boolean;
+            /** Connector Id */
+            connector_id?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+            /** Return To */
+            return_to?: string | null;
+            /**
+             * Scopes
+             * @default []
+             */
+            scopes: string[];
+            /** Secret Ref */
+            secret_ref: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** ConnectorOAuthStartRequest */
+        ConnectorOAuthStartRequest: {
+            /** Connector Id */
+            connector_id?: string | null;
+            /** Redirect Uri */
+            redirect_uri: string;
+            /** Return To */
+            return_to?: string | null;
+            /**
+             * Scopes
+             * @default []
+             */
+            scopes: string[];
+            /** Secret Ref */
+            secret_ref?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** ConnectorOAuthStartResponse */
+        ConnectorOAuthStartResponse: {
+            /** Authorize Url */
+            authorize_url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Secret Ref */
+            secret_ref: string;
+            /** State */
+            state: string;
+        };
         /** ConnectorSelection */
         ConnectorSelection: {
             /**
@@ -3338,6 +3609,64 @@ export interface components {
              * @default
              */
             url: string;
+        };
+        /** ConnectorStatus */
+        ConnectorStatus: {
+            /**
+             * Connected
+             * @default false
+             */
+            connected: boolean;
+            /** Connector Id */
+            connector_id?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+            /**
+             * Scopes
+             * @default []
+             */
+            scopes: string[];
+            /** Secret Ref */
+            secret_ref: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** ConnectorTestRequest */
+        ConnectorTestRequest: {
+            /** Connector Id */
+            connector_id?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** ConnectorTestResponse */
+        ConnectorTestResponse: {
+            /** Error */
+            error?: string | null;
+            /** Ok */
+            ok: boolean;
+            /**
+             * Tools
+             * @default []
+             */
+            tools: components["schemas"]["ConnectorToolInfo"][];
+        };
+        /** ConnectorToolInfo */
+        ConnectorToolInfo: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Name */
+            name: string;
+            /**
+             * Read Only
+             * @default false
+             */
+            read_only: boolean;
         };
         /** ConstTerm */
         "ConstTerm-Input": {
@@ -3510,6 +3839,30 @@ export interface components {
              * @description ID of the created session
              */
             session_id: string;
+        };
+        /** CreateSimulationRunRequest */
+        CreateSimulationRunRequest: {
+            /** Agent Name */
+            agent_name?: string | null;
+            /** Agent Version */
+            agent_version?: number | null;
+            /**
+             * Concurrency
+             * @default 1
+             */
+            concurrency: number;
+            /**
+             * Pstn Smoke
+             * @default false
+             */
+            pstn_smoke: boolean;
+            /**
+             * Scenario Ids
+             * @default []
+             */
+            scenario_ids: string[];
+            /** To Number */
+            to_number?: string | null;
         };
         /** CreateStorageObjectRequest */
         CreateStorageObjectRequest: {
@@ -3970,17 +4323,12 @@ export interface components {
             /** Speaker Id */
             speaker_id: string;
         };
-        /**
-         * EnrollmentLane
-         * @description One model-committed speaker lane from a previewed recording.
-         */
-        EnrollmentLane: {
-            /** Duration Ms */
-            duration_ms?: number | null;
-            /** Speaker Id */
-            speaker_id: string;
-        } & {
-            [key: string]: unknown;
+        /** EnrollmentConfirmResponse */
+        EnrollmentConfirmResponse: {
+            /** Enrolled */
+            enrolled: components["schemas"]["EnrolledSpeaker"][];
+            /** Preview Sha256 */
+            preview_sha256: string;
         };
         /**
          * EnrollmentLanePublic
@@ -3993,6 +4341,15 @@ export interface components {
             segments: components["schemas"]["SpeakerTurn"][];
             /** Speaker Id */
             speaker_id: string;
+        };
+        /** EnrollmentPreviewResponse */
+        EnrollmentPreviewResponse: {
+            /** Lanes */
+            lanes: components["schemas"]["EnrollmentLanePublic"][];
+            /** Preview Sha256 */
+            preview_sha256: string;
+            /** Requires Explicit Mapping */
+            requires_explicit_mapping: boolean;
         };
         /** Entails */
         "Entails-Input": {
@@ -6805,6 +7162,8 @@ export interface components {
          * @description Create a realtime analysis room, or join one that already exists.
          */
         RealtimeSessionCreateRequest: {
+            /** @description The configured agent that takes the room, on the agent server registered as `agent_name`. Omitted: the platform's own voice. */
+            agent?: components["schemas"]["RealtimeCallAgent"] | null;
             /**
              * Agent Name
              * @description The worker this room dispatches. LiveKit starts only a worker whose registered name matches, so a caller running its own worker names it here. Omitted, the deployment's configured agent serves.
@@ -7779,6 +8138,233 @@ export interface components {
         SetAccountLimitsResponse: {
             account?: components["schemas"]["Account"] | null;
         };
+        /** SimulationDeck */
+        SimulationDeck: {
+            /**
+             * Scenarios
+             * @default []
+             */
+            scenarios: components["schemas"]["SimulationScenario"][];
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** SimulationExpectation */
+        SimulationExpectation: {
+            /** Id */
+            id: string;
+            /** Statement */
+            statement: string;
+        };
+        /**
+         * SimulationProsodyReadouts
+         * @description Acoustic state readouts tapped from ProsodySSM during a simulated call.
+         */
+        SimulationProsodyReadouts: {
+            /**
+             * Barge Ins
+             * @default 0
+             */
+            barge_ins: number;
+            /**
+             * Connected
+             * @default false
+             */
+            connected: boolean;
+            /**
+             * Events
+             * @default 0
+             */
+            events: number;
+            /**
+             * Identities Resolved
+             * @default 0
+             */
+            identities_resolved: number;
+            /** Max State Delta Magnitude */
+            max_state_delta_magnitude?: number | null;
+            /**
+             * New Speakers
+             * @default 0
+             */
+            new_speakers: number;
+            /**
+             * Person Ids
+             * @default []
+             */
+            person_ids: string[];
+            /**
+             * Speaker Changes
+             * @default 0
+             */
+            speaker_changes: number;
+            /**
+             * Speakers
+             * @default []
+             */
+            speakers: string[];
+            /**
+             * State Deltas
+             * @default 0
+             */
+            state_deltas: number;
+            /**
+             * Turn Boundaries
+             * @default 0
+             */
+            turn_boundaries: number;
+        };
+        /** SimulationRun */
+        SimulationRun: {
+            /** Agent Id */
+            agent_id: string;
+            /** Agent Version */
+            agent_version: number;
+            /** Concurrency */
+            concurrency: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            eval_summary?: components["schemas"]["EvalSummary-Output"] | null;
+            /**
+             * Pstn Smoke
+             * @default false
+             */
+            pstn_smoke: boolean;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Samples
+             * @default []
+             */
+            samples: components["schemas"]["SimulationSample"][];
+            status: components["schemas"]["SimulationRunStatus"];
+        };
+        /** SimulationRunList */
+        SimulationRunList: {
+            /**
+             * Next Page Token
+             * @default
+             */
+            next_page_token: string;
+            /**
+             * Runs
+             * @default []
+             */
+            runs: components["schemas"]["SimulationRun"][];
+        };
+        /**
+         * SimulationRunStatus
+         * @enum {string}
+         */
+        SimulationRunStatus: "queued" | "running" | "completed" | "failed";
+        /** SimulationSample */
+        SimulationSample: {
+            channel: components["schemas"]["Channel"];
+            direction: components["schemas"]["CallDirection"];
+            /**
+             * Failures
+             * @default []
+             */
+            failures: string[];
+            /** Model */
+            model?: string | null;
+            /** Passed */
+            passed?: boolean | null;
+            prosody?: components["schemas"]["SimulationProsodyReadouts"] | null;
+            /** Room */
+            room: string;
+            /** Sample */
+            sample: number;
+            /** Scenario Id */
+            scenario_id: string;
+            /** @default idle */
+            state: components["schemas"]["SimulationSampleState"];
+            /**
+             * Turns
+             * @default []
+             */
+            turns: components["schemas"]["SimulationTurn"][];
+            /**
+             * Verdicts
+             * @default []
+             */
+            verdicts: components["schemas"]["SimulationVerdict"][];
+            /** Voice Name */
+            voice_name?: string | null;
+        };
+        /**
+         * SimulationSampleState
+         * @description Mirrors `@prosodyai/agents/lifecycle` `OutboundState`.
+         * @enum {string}
+         */
+        SimulationSampleState: "idle" | "dialing" | "ringing" | "running" | "ending" | "ended" | "failed";
+        /** SimulationScenario */
+        SimulationScenario: {
+            /** @default web */
+            channel: components["schemas"]["Channel"];
+            /** @default inbound */
+            direction: components["schemas"]["CallDirection"];
+            /**
+             * Expectations
+             * @default []
+             */
+            expectations: components["schemas"]["SimulationExpectation"][];
+            /**
+             * Goal
+             * @default
+             */
+            goal: string;
+            /** Id */
+            id: string;
+            /**
+             * Max Seconds
+             * @default 60
+             */
+            max_seconds: number;
+            /** Model */
+            model?: string | null;
+            /**
+             * Pass Rate
+             * @default 1
+             */
+            pass_rate: number;
+            /** Persona */
+            persona: string;
+            /**
+             * Samples
+             * @default 1
+             */
+            samples: number;
+            /** Voice Name */
+            voice_name?: string | null;
+        };
+        /** SimulationTurn */
+        SimulationTurn: {
+            /** At Ms */
+            at_ms: number;
+            role: components["schemas"]["SimulationTurnRole"];
+            /** Text */
+            text: string;
+        };
+        /**
+         * SimulationTurnRole
+         * @enum {string}
+         */
+        SimulationTurnRole: "caller" | "agent";
+        /** SimulationVerdict */
+        SimulationVerdict: {
+            /** Id */
+            id: string;
+            /** Passed */
+            passed: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
         /** SipTransfer */
         SipTransfer: {
             /**
@@ -8047,7 +8633,7 @@ export interface components {
          * @description The speech services this gateway can bridge to.
          * @enum {string}
          */
-        SpeechKind: "personaplex" | "gpt-live";
+        SpeechKind: "personaplex" | "gpt-live" | "phonic";
         /**
          * SpeechPresenceCurve
          * @description Per-epoch frame-level speech presence: ranking plus both error rates.
@@ -8970,22 +9556,6 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** EnrollmentConfirmResponse */
-        admin__voice__EnrollmentConfirmResponse: {
-            /** Enrolled */
-            enrolled: components["schemas"]["EnrolledSpeaker"][];
-            /** Preview Sha256 */
-            preview_sha256: string;
-        };
-        /** EnrollmentPreviewResponse */
-        admin__voice__EnrollmentPreviewResponse: {
-            /** Lanes */
-            lanes: components["schemas"]["EnrollmentLanePublic"][];
-            /** Preview Sha256 */
-            preview_sha256: string;
-            /** Requires Explicit Mapping */
-            requires_explicit_mapping: boolean;
-        };
         /**
          * MetricRow
          * @description One scalar measurement emitted by any Eval or Benchmark.
@@ -9008,25 +9578,6 @@ export interface components {
             unit: string;
             /** Value */
             value?: number | null;
-        };
-        /** EnrollmentConfirmResponse */
-        routes__voice__EnrollmentConfirmResponse: {
-            /** Enrolled */
-            enrolled?: components["schemas"]["EnrolledSpeaker"][];
-            /** Preview Sha256 */
-            preview_sha256: string;
-        };
-        /** EnrollmentPreviewResponse */
-        routes__voice__EnrollmentPreviewResponse: {
-            /** Lanes */
-            lanes?: components["schemas"]["EnrollmentLane"][];
-            /** Preview Sha256 */
-            preview_sha256: string;
-            /**
-             * Requires Explicit Mapping
-             * @default true
-             */
-            requires_explicit_mapping: boolean;
         };
     };
     responses: never;
@@ -9093,6 +9644,223 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_simulation_deck_v1_accounts__account_id__agents__agent_id__simulations_deck_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationDeck"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_simulation_deck_v1_accounts__account_id__agents__agent_id__simulations_deck_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationDeck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationDeck"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_simulation_runs_v1_accounts__account_id__agents__agent_id__simulations_runs_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationRunList"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_simulation_run_v1_accounts__account_id__agents__agent_id__simulations_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateSimulationRunRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationRun"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_simulation_run_v1_accounts__account_id__agents__agent_id__simulations_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationRun"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -12077,7 +12845,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["admin__voice__EnrollmentConfirmResponse"];
+                    "application/json": components["schemas"]["EnrollmentConfirmResponse"];
                 };
             };
             /** @description Validation Error */
@@ -12115,7 +12883,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["admin__voice__EnrollmentPreviewResponse"];
+                    "application/json": components["schemas"]["EnrollmentPreviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -12642,6 +13410,258 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListTransitionsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_connectors_v1_connectors_get: {
+        parameters: {
+            query?: {
+                secret_refs?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorListResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    complete_connector_oauth_v1_connectors_oauth_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectorOAuthCompleteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorOAuthCompleteResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    start_connector_oauth_v1_connectors_oauth_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectorOAuthStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorOAuthStartResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_connector_v1_connectors__secret_ref__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secret_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorStatus"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_connector_credential_v1_connectors__secret_ref__credential_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secret_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectorCredentialRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorStatus"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    test_connector_v1_connectors__secret_ref__test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secret_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConnectorTestRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorTestResponse"];
                 };
             };
             /** @description The request was refused. */
@@ -13549,7 +14569,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["routes__voice__EnrollmentConfirmResponse"];
+                    "application/json": components["schemas"]["EnrollmentConfirmResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13582,7 +14602,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["routes__voice__EnrollmentPreviewResponse"];
+                    "application/json": components["schemas"]["EnrollmentPreviewResponse"];
                 };
             };
             /** @description Validation Error */

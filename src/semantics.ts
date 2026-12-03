@@ -122,6 +122,44 @@ export interface SemanticTool<
   toSemanticFacts?(output: TOutput, ctx: SemanticToolContext): readonly SemanticFact[];
 }
 
+/**
+ * Type-erased `SemanticTool` safe to store in a heterogeneous `SemanticToolDispatcher`
+ * registry without `any`. Construct with {@link defineSemanticTool}.
+ */
+export interface RegisteredSemanticTool {
+  readonly name: string;
+  readonly description: string;
+  readonly parameters: Record<string, unknown>;
+  readonly effect: SemanticToolEffect;
+  execute(args: Record<string, unknown>, ctx: SemanticToolContext): Promise<unknown> | unknown;
+  toSemanticFacts?(output: unknown, ctx: SemanticToolContext): readonly SemanticFact[];
+}
+
+/**
+ * Bind a strongly typed `SemanticTool<TArgs, TOutput>` into a `RegisteredSemanticTool`
+ * for `SemanticToolDispatcher` without leaking `any` across the public SDK boundary.
+ */
+export function defineSemanticTool<
+  TArgs extends Record<string, unknown> = Record<string, unknown>,
+  TOutput = unknown,
+>(tool: SemanticTool<TArgs, TOutput>): RegisteredSemanticTool {
+  const registered: RegisteredSemanticTool = {
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.parameters,
+    effect: tool.effect,
+    execute: (args, ctx) => tool.execute(args as TArgs, ctx),
+  };
+  if (tool.toSemanticFacts !== undefined) {
+    const project = tool.toSemanticFacts.bind(tool);
+    return {
+      ...registered,
+      toSemanticFacts: (output, ctx) => project(output as TOutput, ctx),
+    };
+  }
+  return registered;
+}
+
 export interface SemanticEffectStore {
   has(effectId: string): boolean | Promise<boolean>;
   mark(effectId: string): void | Promise<void>;
@@ -292,19 +330,19 @@ export function describeBlockedDerivation(derivation: BlockedToolDerivation): st
  */
 export class SemanticToolDispatcher {
   readonly #engine: SemanticEngine;
-  readonly #tools = new Map<string, SemanticTool<Record<string, unknown>, unknown>>();
+  readonly #tools = new Map<string, RegisteredSemanticTool>();
   readonly #effects: SemanticEffectStore;
   readonly #wrap?: SemanticToolWrapper;
 
   constructor(options: {
     readonly engine: SemanticEngine;
-    readonly tools: readonly SemanticTool<any, any>[];
+    readonly tools: readonly (RegisteredSemanticTool | SemanticTool<Record<string, unknown>, unknown>)[];
     readonly effectStore?: SemanticEffectStore;
     readonly wrapExecute?: SemanticToolWrapper;
   }) {
     this.#engine = options.engine;
     for (const tool of options.tools) {
-      this.#tools.set(tool.name, tool as SemanticTool<Record<string, unknown>, unknown>);
+      this.#tools.set(tool.name, tool);
     }
     const seen = new Set<string>();
     this.#effects = options.effectStore ?? {
@@ -405,12 +443,12 @@ export class SemanticToolDispatcher {
   }
 }
 
-/** Adapt a `SemanticTool` to the LiveKit `RoomTool` RPC surface. */
+/** Adapt a `SemanticTool` or `RegisteredSemanticTool` to the LiveKit `RoomTool` RPC surface. */
 export function semanticToolAsRoomTool<
-  TArgs extends Record<string, unknown>,
-  TOutput,
+  TArgs extends Record<string, unknown> = Record<string, unknown>,
+  TOutput = unknown,
 >(
-  tool: SemanticTool<TArgs, TOutput>,
+  tool: SemanticTool<TArgs, TOutput> | RegisteredSemanticTool,
   resolveContext: (args: RoomToolArguments) => SemanticToolContext,
 ): RoomTool {
   return {

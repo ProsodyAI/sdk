@@ -197,6 +197,15 @@ export async function patchJSON<T>(
   return requestJSON<T>('PATCH', path, opts, JSON.stringify(payload), { 'Content-Type': 'application/json' }, signal);
 }
 
+export async function putJSON<T>(
+  path: string,
+  opts: RequestOptions,
+  payload: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  return requestJSON<T>('PUT', path, opts, JSON.stringify(payload), { 'Content-Type': 'application/json' }, signal);
+}
+
 export async function postForm<T>(
   path: string,
   opts: RequestOptions,

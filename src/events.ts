@@ -6,13 +6,22 @@ const PROSODY_EVENT_TYPES: ReadonlySet<ProsodyEventType> = new Set([
   'transcript_revision',
   'speaker_update',
   'speaker_profiles',
+  'identity_resolved',
   'state_delta',
+  'moment_record',
   'turn_boundary',
   'barge_in',
+  'synthesis_reference_status',
+  'synthesis_reference.consent_ack',
+  'voice_profile_update_ack',
   'session_end',
   'warning',
   'error',
 ]);
+
+export function isProsodyEventType(type: string): type is ProsodyEventType {
+  return PROSODY_EVENT_TYPES.has(type as ProsodyEventType);
+}
 
 type EventInput = string | Uint8Array | ArrayBuffer | Record<string, unknown>;
 

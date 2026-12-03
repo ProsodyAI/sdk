@@ -1,18 +1,25 @@
 import type {
   BargeInEvent,
+  ConfigAckEvent,
   DirectiveEvent,
+  FrameAckEvent,
+  IdentityResolvedEvent,
+  MomentRecordEvent,
   ProsodyEvent,
   ServerErrorEvent,
   SessionEndEvent,
   SpeakerProfilesEvent,
   SpeakerUpdateEvent,
   StateDeltaEvent,
+  SynthesisReferenceConsentAckEvent,
+  SynthesisReferenceStatusEvent,
   TranscriptRevisionEvent,
   TranscriptUpdateEvent,
   TurnBoundaryEvent,
+  VoiceProfileUpdateAckEvent,
   WarningEvent,
 } from './types.js';
-import { parseProsodyEvent } from './events.js';
+import { isProsodyEventType, parseProsodyEvent } from './events.js';
 import { errorFromRealtimeClose, errorFromRealtimeEvent } from './errors.js';
 import { VoiceFrame } from './step.js';
 import type { Conversation } from './conversation.js';
@@ -48,7 +55,7 @@ export interface ProsodyRealtimeConfig {
 }
 
 export interface ProsodyRealtimeHandlers {
-  onConfigAck?: (event: Record<string, unknown>) => void;
+  onConfigAck?: (event: ConfigAckEvent) => void;
   onDirective?: (event: DirectiveEvent) => void;
   onVoiceFrame?: (frame: VoiceFrame) => void;
   conversation?: Conversation;
@@ -57,15 +64,25 @@ export interface ProsodyRealtimeHandlers {
   onTranscriptRevision?: (event: TranscriptRevisionEvent) => void;
   onSpeakerUpdate?: (event: SpeakerUpdateEvent) => void;
   onSpeakerProfiles?: (event: SpeakerProfilesEvent) => void;
+  /** Committed person resolution, with recalled δ_t moments attached. */
+  onIdentityResolved?: (event: IdentityResolvedEvent) => void;
   /** The lane's state moved decisively against its own baseline. */
   onStateDelta?: (event: StateDeltaEvent) => void;
+  /** One committed turn joined to the state movement over its span. */
+  onMomentRecord?: (event: MomentRecordEvent) => void;
   /** The model committed the floor passing between voices. */
   onTurnBoundary?: (event: TurnBoundaryEvent) => void;
   /** A second voice entered against held speech. */
   onBargeIn?: (event: BargeInEvent) => void;
+  /** Voice-reference capture progress for one speaker, and its consent state. */
+  onSynthesisReferenceStatus?: (event: SynthesisReferenceStatusEvent) => void;
+  /** Reply to a synthesis-reference consent update control frame. */
+  onSynthesisReferenceConsentAck?: (event: SynthesisReferenceConsentAckEvent) => void;
+  /** Reply to a `voice_profile_update` control frame. */
+  onVoiceProfileUpdateAck?: (event: VoiceProfileUpdateAckEvent) => void;
   onSessionEnd?: (event: SessionEndEvent) => void;
   /** Fired on `frame_ack` (and after directives) for paced file replay. */
-  onFrameAck?: (event: Record<string, unknown>) => void;
+  onFrameAck?: (event: FrameAckEvent) => void;
   onWarning?: (event: WarningEvent) => void;
   onServerError?: (event: ServerErrorEvent) => void;
   onEvent?: (event: ProsodyEvent | Record<string, unknown>) => void;
@@ -101,9 +118,12 @@ export class ProsodyRealtimeStream {
   }
 
   /** Open the socket and send the config frame. Resolves on `config_ack`. */
-  connect(): Promise<Record<string, unknown>> {
+  connect(signal?: AbortSignal): Promise<ConfigAckEvent> {
     if (this.socket) {
       return Promise.reject(new Error('ProsodyRealtimeStream already connected'));
+    }
+    if (signal?.aborted) {
+      return Promise.reject(signal.reason instanceof Error ? signal.reason : new Error('Connection aborted'));
     }
     const WS = this.config.WebSocketImpl ?? WebSocket;
     if (!WS) {
@@ -118,11 +138,23 @@ export class ProsodyRealtimeStream {
     return new Promise((resolve, reject) => {
       let settled = false;
 
+      const onAbort = () => {
+        this.close(1000, 'aborted');
+        fail(signal?.reason instanceof Error ? signal.reason : new Error('Connection aborted'));
+      };
+
+      const cleanupAbort = () => {
+        signal?.removeEventListener('abort', onAbort);
+      };
+
       const fail = (error: Error) => {
         if (settled) return;
         settled = true;
+        cleanupAbort();
         reject(error);
       };
+
+      signal?.addEventListener('abort', onAbort, { once: true });
 
       socket.onopen = () => {
         this.opened = true;
@@ -142,32 +174,22 @@ export class ProsodyRealtimeStream {
           this.handlers.onEvent?.(payload as ProsodyEvent | Record<string, unknown>);
 
           if (payload.type === 'config_ack') {
+            const ack = payload as unknown as ConfigAckEvent;
             if (!settled) {
               settled = true;
-              resolve(payload);
+              cleanupAbort();
+              resolve(ack);
             }
-            this.handlers.onConfigAck?.(payload);
+            this.handlers.onConfigAck?.(ack);
             return;
           }
 
           if (payload.type === 'frame_ack') {
-            this.handlers.onFrameAck?.(payload);
+            this.handlers.onFrameAck?.(payload as unknown as FrameAckEvent);
             return;
           }
 
-          if (
-            payload.type === 'error'
-            || payload.type === 'warning'
-            || payload.type === 'directive'
-            || payload.type === 'transcript_update'
-            || payload.type === 'transcript_revision'
-            || payload.type === 'speaker_update'
-            || payload.type === 'speaker_profiles'
-            || payload.type === 'state_delta'
-            || payload.type === 'turn_boundary'
-            || payload.type === 'barge_in'
-            || payload.type === 'session_end'
-          ) {
+          if (isProsodyEventType(payload.type)) {
             // Wire events may omit generation/seq; parseProsodyEvent allows that.
             const parsed = parseProsodyEvent(payload);
             this.dispatch(parsed);
@@ -189,6 +211,7 @@ export class ProsodyRealtimeStream {
       socket.onclose = (event) => {
         this.closed = true;
         this.opened = false;
+        cleanupAbort();
         this.handlers.onClose?.(event.code, event.reason);
         if (!settled) {
           fail(errorFromRealtimeClose(event.code, event.reason));
@@ -229,6 +252,35 @@ export class ProsodyRealtimeStream {
     this.socket.send(JSON.stringify(message));
   }
 
+  /** Label a committed speaker lane on this live session. */
+  sendVoiceProfileUpdate(speakerId: string, displayName: string): void {
+    this.sendControl({
+      type: 'voice_profile_update',
+      speaker_id: speakerId,
+      display_name: displayName,
+    });
+  }
+
+  /** Grant or withdraw synthesis-reference capture consent on this live session. */
+  sendSynthesisReferenceConsent(params: {
+    action: 'grant' | 'withdraw';
+    speakerId: string;
+    consentGrantId?: string;
+    version?: string;
+    purpose?: string;
+    retentionSeconds?: number;
+  }): void {
+    this.sendControl({
+      type: 'synthesis_reference.consent',
+      action: params.action,
+      speaker_id: params.speakerId,
+      ...(params.consentGrantId !== undefined ? { consent_grant_id: params.consentGrantId } : {}),
+      ...(params.version !== undefined ? { version: params.version } : {}),
+      ...(params.purpose !== undefined ? { purpose: params.purpose } : {}),
+      ...(params.retentionSeconds !== undefined ? { retention_seconds: params.retentionSeconds } : {}),
+    });
+  }
+
   close(code = 1000, reason = 'client_close'): void {
     if (this.closed || !this.socket) return;
     this.closed = true;
@@ -238,6 +290,10 @@ export class ProsodyRealtimeStream {
       // ignore
     }
     this.socket = null;
+  }
+
+  async [Symbol.asyncDispose](): Promise<void> {
+    this.close();
   }
 
   private buildConfig(): Record<string, unknown> {
@@ -292,9 +348,15 @@ export class ProsodyRealtimeStream {
         this.handlers.onSpeakerProfiles?.(event);
         this.handlers.conversation?.apply(event);
         break;
+      case 'identity_resolved':
+        this.handlers.onIdentityResolved?.(event);
+        break;
       case 'state_delta':
         this.handlers.onStateDelta?.(event);
         this.handlers.conversation?.apply(event);
+        break;
+      case 'moment_record':
+        this.handlers.onMomentRecord?.(event);
         break;
       case 'turn_boundary':
         this.handlers.onTurnBoundary?.(event);
@@ -302,6 +364,15 @@ export class ProsodyRealtimeStream {
         break;
       case 'barge_in':
         this.handlers.onBargeIn?.(event);
+        break;
+      case 'synthesis_reference_status':
+        this.handlers.onSynthesisReferenceStatus?.(event);
+        break;
+      case 'synthesis_reference.consent_ack':
+        this.handlers.onSynthesisReferenceConsentAck?.(event);
+        break;
+      case 'voice_profile_update_ack':
+        this.handlers.onVoiceProfileUpdateAck?.(event);
         break;
       case 'session_end':
         this.handlers.onSessionEnd?.(event);
