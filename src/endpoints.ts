@@ -1,5 +1,5 @@
 import type { RequestOptions } from './http.js';
-import { patchJSON, postForm, postJSON, request, requestJSON, requestVoid } from './http.js';
+import { patchJSON, postForm, postJSON, putJSON, request, requestJSON, requestVoid } from './http.js';
 import type { components, paths } from './types/control.js';
 import type { RecallResult } from './types/memory.js';
 import type { IpaTranscription } from './types/phonetics.js';
@@ -16,12 +16,12 @@ type Schemas = components['schemas'];
  * along as a phantom so call sites stay typed from the table alone.
  */
 export interface Endpoint<Response> {
-  readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   readonly path: string;
   readonly response?: Response;
 }
 
-function endpoint<Response>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string): Endpoint<Response> {
+function endpoint<Response>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string): Endpoint<Response> {
   return { method, path };
 }
 
@@ -54,7 +54,7 @@ export type ControlResponse<R extends ControlRoute> =
   Operation<R['path'], R['method']> extends { responses: infer Responses } ? Success<Responses> : never;
 
 export type ControlBody<R extends ControlRoute> =
-  Operation<R['path'], R['method']> extends { requestBody: { content: { 'application/json': infer Body } } } ? Body : never;
+  Operation<R['path'], R['method']> extends { requestBody?: infer Req } ? Json<NonNullable<Req>> : never;
 
 export type ControlPath<R extends ControlRoute> =
   Operation<R['path'], R['method']> extends { parameters: { path: infer Params } } ? Params : never;
@@ -78,6 +78,36 @@ export interface ControlResult<Body> {
   requestId: string | null;
 }
 
+export interface StreamHealthResponse {
+  status: string;
+  active_sessions: number;
+}
+
+export interface ActiveStreamSession {
+  session_id: string;
+  org_id: string | null;
+  org_slug: string | null;
+  created_at: number;
+  updated_at: number;
+  frames_processed: number;
+  last_text: string;
+  duration_seconds: number;
+}
+
+export interface ActiveStreamSessionsResponse {
+  sessions: ActiveStreamSession[];
+}
+
+export interface SynthesisReferenceConsentResponse {
+  type: 'synthesis_reference.consent_ack';
+  version: string;
+  ok: boolean;
+  action: 'grant' | 'withdraw';
+  session_id: string;
+  speaker_id: string;
+  status: Record<string, unknown>;
+}
+
 /** The whole REST surface. Adding an endpoint is one entry here. */
 export const endpoints = {
   analyzeAudio: endpoint<Record<string, unknown>>('POST', '/v1/analyze/audio'),
@@ -91,12 +121,41 @@ export const endpoints = {
   speakerTranscript: endpoint<Schemas['SpeakerTranscriptResponse']>('GET', '/v1/voice/speakers/{person_id}/transcript'),
   previewEnrollment: endpoint<VoiceEnrollmentPreview>('POST', '/v1/voice/enrollments/preview'),
   confirmEnrollment: endpoint<VoiceEnrollmentResult>('POST', '/v1/voice/enrollments/confirm'),
+  voiceAuthenticationReleaseNotice: endpoint<Schemas['VoiceAuthenticationNotice']>('GET', '/v1/voice/authentication-release-notice'),
+  createVoiceAuthenticationRelease: endpoint<Schemas['VoiceAuthenticationRelease']>('POST', '/v1/voice/authentication-releases'),
   memoryRecall: endpoint<RecallResult>('POST', '/v1/memory/recall'),
   phoneticsIpa: endpoint<IpaTranscription>('POST', '/v1/phonetics/ipa'),
   createRealtimeSession: endpoint<Schemas['RealtimeSessionCreateResponse']>('POST', '/v1/realtime/sessions'),
   createRealtimeCall: endpoint<Schemas['RealtimeCallCreateResponse']>('POST', '/v1/realtime/calls'),
   endRealtimeCall: endpoint<void>('DELETE', '/v1/realtime/calls/{session_id}'),
+  streamHealth: endpoint<StreamHealthResponse>('GET', '/v1/stream/health'),
+  listStreamSessions: endpoint<ActiveStreamSessionsResponse>('GET', '/v1/stream/sessions'),
+  listStreamHistory: endpoint<Schemas['StoredSessionList']>('GET', '/v1/stream/history/{org_slug}'),
+  getStreamTranscript: endpoint<Schemas['StoredTranscript']>('GET', '/v1/stream/history/{org_slug}/{session_id}'),
+  updateSynthesisReferenceConsent: endpoint<SynthesisReferenceConsentResponse>('POST', '/v1/stream/sessions/{session_id}/synthesis-reference/consent'),
+  listConnectors: endpoint<Schemas['ConnectorListResponse']>('GET', '/v1/connectors'),
+  startConnectorOAuth: endpoint<Schemas['ConnectorOAuthStartResponse']>('POST', '/v1/connectors/oauth/start'),
+  completeConnectorOAuth: endpoint<Schemas['ConnectorOAuthCompleteResponse']>('POST', '/v1/connectors/oauth/complete'),
+  putConnectorCredential: endpoint<Schemas['ConnectorStatus']>('PUT', '/v1/connectors/{secret_ref}/credential'),
+  deleteConnector: endpoint<Schemas['ConnectorStatus']>('DELETE', '/v1/connectors/{secret_ref}'),
+  testConnector: endpoint<Schemas['ConnectorTestResponse']>('POST', '/v1/connectors/{secret_ref}/test'),
+  listKpiSchemas: endpoint<Schemas['KpiSchemaListOut']>('GET', '/v1/kpi/schemas'),
+  createKpiSchema: endpoint<Schemas['KpiSchemaOut']>('POST', '/v1/kpi/schemas'),
+  getKpiSchema: endpoint<Schemas['KpiSchemaOut']>('GET', '/v1/kpi/schemas/{schema_id}'),
+  reviseKpiSchema: endpoint<Schemas['KpiSchemaOut']>('PUT', '/v1/kpi/schemas/{schema_id}'),
+  archiveKpiSchema: endpoint<void>('DELETE', '/v1/kpi/schemas/{schema_id}'),
+  listKpiAdapters: endpoint<Schemas['KpiAdapterListOut']>('GET', '/v1/kpi/adapters'),
+  fitKpiAdapter: endpoint<Schemas['KpiAdapterOut']>('POST', '/v1/kpi/adapters'),
+  getSessionKpiLabels: endpoint<Schemas['KpiSessionLabelsOut']>('GET', '/v1/kpi/sessions/{session_id}/labels'),
+  writeSessionKpiLabel: endpoint<Schemas['KpiLabelOut']>('PUT', '/v1/kpi/sessions/{session_id}/labels'),
+  predictSessionKpi: endpoint<Schemas['KpiPredictionRunOut']>('POST', '/v1/kpi/sessions/{session_id}/predictions'),
+  listSessions: endpoint<Schemas['ListSessionsResponse']>('GET', '/v1/sessions'),
+  createSession: endpoint<Schemas['CreateSessionResponse']>('POST', '/v1/sessions'),
+  getSessionAnalysis: endpoint<Schemas['SessionAnalysisResponse']>('GET', '/v1/sessions/{session_id}/analysis'),
+  registerSessionAudio: endpoint<void>('POST', '/v1/sessions/{session_id}/audio'),
+  addSessionTranscript: endpoint<void>('POST', '/v1/sessions/{session_id}/transcript'),
   health: endpoint<{ status: string }>('GET', '/health'),
+  modelHealth: endpoint<Record<string, unknown>>('GET', '/health/model'),
   putDirective: control('/v1/accounts/{account}/directives/{directive}', 'put'),
   listDirectives: control('/v1/accounts/{account}/directives', 'get'),
   putLexicon: control('/v1/accounts/{account}/lexicon', 'put'),
@@ -110,6 +169,11 @@ export const endpoints = {
   updateAgent: control('/v1/accounts/{account}/agents/{agent}', 'patch'),
   getAgent: control('/v1/accounts/{account}/agents/{agent}', 'get'),
   listAgents: control('/v1/accounts/{account}/agents', 'get'),
+  getSimulationDeck: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck', 'get'),
+  putSimulationDeck: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck', 'put'),
+  listSimulationRuns: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs', 'get'),
+  createSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs', 'post'),
+  getSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}', 'get'),
   getAccount: control('/v1/accounts/{account}', 'get'),
   setAccountLimits: control('/v1/accounts/{account}/limits', 'put'),
 } as const;
@@ -168,8 +232,37 @@ export function callJSON<Response>(
   opts: RequestOptions,
   payload: unknown,
   signal?: AbortSignal,
+  params?: Record<string, string>,
 ): Promise<Response> {
-  return postJSON<Response>(target.path, opts, payload, signal);
+  const path = params ? fillTemplate(target.path, params) : target.path;
+  return postJSON<Response>(path, opts, payload, signal);
+}
+
+export function callPostVoid(
+  target: Endpoint<void>,
+  opts: RequestOptions,
+  params: Record<string, string>,
+  payload: unknown,
+  signal?: AbortSignal,
+): Promise<void> {
+  return requestVoid(
+    'POST',
+    fillTemplate(target.path, params),
+    opts,
+    JSON.stringify(payload),
+    { 'Content-Type': 'application/json' },
+    signal,
+  );
+}
+
+export function callPut<Response>(
+  target: Endpoint<Response>,
+  opts: RequestOptions,
+  params: Record<string, string>,
+  payload: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
+  return putJSON<Response>(fillTemplate(target.path, params), opts, payload, signal);
 }
 
 export function callPatch<Response>(
@@ -212,14 +305,23 @@ export function callForm<Response>(
 export function callQuery<Response>(
   target: Endpoint<Response>,
   opts: RequestOptions,
-  query?: Record<string, string | number>,
+  query?: Record<string, string | number | readonly string[] | undefined | null>,
   signal?: AbortSignal,
   params?: Record<string, string>,
 ): Promise<Response> {
   const basePath = params ? fillTemplate(target.path, params) : target.path;
-  const search = query ? new URLSearchParams(
-    Object.entries(query).map(([key, value]) => [key, String(value)]),
-  ).toString() : '';
+  const searchParams = new URLSearchParams();
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value === undefined || value === null) continue;
+      if (Array.isArray(value)) {
+        for (const item of value) searchParams.append(key, item);
+      } else {
+        searchParams.append(key, String(value));
+      }
+    }
+  }
+  const search = searchParams.toString();
   const path = search ? `${basePath}?${search}` : basePath;
   return requestJSON<Response>(target.method, path, opts, null, undefined, signal);
 }

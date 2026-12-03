@@ -4,6 +4,7 @@ import type { RecallResult } from './types/memory.js';
 import type { IpaTranscription } from './types/phonetics.js';
 import type { components } from './types/control.js';
 import { Conversation } from './conversation.js';
+import { type ActiveStreamSession, type ActiveStreamSessionsResponse, type StreamHealthResponse, type SynthesisReferenceConsentResponse } from './endpoints.js';
 import { ControlClient } from './control.js';
 import { type AudioInput } from './forms.js';
 import { ProsodyRealtimeStream, type ProsodyRealtimeHandlers, type ListeningCapability, type RealtimeEncoding } from './realtime.js';
@@ -18,6 +19,41 @@ export type RealtimeCallAgent = Schemas['RealtimeCallAgent'];
 export type RenameSpeakerResponse = Schemas['RenameSpeakerResponse'];
 export type DeleteSpeakerResponse = Schemas['DeleteSpeakerResponse'];
 export type SpeakerTranscriptResponse = Schemas['SpeakerTranscriptResponse'];
+export type VoiceAuthenticationNotice = Schemas['VoiceAuthenticationNotice'];
+export type VoiceAuthenticationReleaseCreate = Schemas['VoiceAuthenticationReleaseCreate'];
+export type VoiceAuthenticationRelease = Schemas['VoiceAuthenticationRelease'];
+export type ConnectorListResponse = Schemas['ConnectorListResponse'];
+export type ConnectorCatalogItem = Schemas['ConnectorCatalogItem'];
+export type ConnectorStatus = Schemas['ConnectorStatus'];
+export type ConnectorCredentialKind = Schemas['ConnectorCredentialKind'];
+export type ConnectorOAuthStartRequest = Schemas['ConnectorOAuthStartRequest'];
+export type ConnectorOAuthStartResponse = Schemas['ConnectorOAuthStartResponse'];
+export type ConnectorOAuthCompleteRequest = Schemas['ConnectorOAuthCompleteRequest'];
+export type ConnectorOAuthCompleteResponse = Schemas['ConnectorOAuthCompleteResponse'];
+export type ConnectorCredentialRequest = Schemas['ConnectorCredentialRequest'];
+export type ConnectorTestRequest = Schemas['ConnectorTestRequest'];
+export type ConnectorTestResponse = Schemas['ConnectorTestResponse'];
+export type ConnectorToolInfo = Schemas['ConnectorToolInfo'];
+export type KpiSchemaListOut = Schemas['KpiSchemaListOut'];
+export type KpiSchemaOut = Schemas['KpiSchemaOut'];
+export type KpiSchemaCreate = Schemas['KpiSchemaCreate'];
+export type KpiSchemaRevise = Schemas['KpiSchemaRevise'];
+export type KpiAdapterListOut = Schemas['KpiAdapterListOut'];
+export type KpiAdapterOut = Schemas['KpiAdapterOut'];
+export type KpiAdapterFitRequest = Schemas['KpiAdapterFitRequest'];
+export type KpiSessionLabelsOut = Schemas['KpiSessionLabelsOut'];
+export type KpiLabelWrite = Schemas['KpiLabelWrite'];
+export type KpiLabelOut = Schemas['KpiLabelOut'];
+export type KpiPredictionRunOut = Schemas['KpiPredictionRunOut'];
+export type ListSessionsResponse = Schemas['ListSessionsResponse'];
+export type CreateSessionResponse = Schemas['CreateSessionResponse'];
+export type SessionAnalysisResponse = Schemas['SessionAnalysisResponse'];
+export type AudioRequest = Schemas['AudioRequest'];
+export type TranscriptRequest = Schemas['TranscriptRequest'];
+export type StoredSessionList = Schemas['StoredSessionList'];
+export type StoredTranscript = Schemas['StoredTranscript'];
+export type SynthesisReferenceConsentCommand = Schemas['SynthesisReferenceConsentCommand'];
+export type { ActiveStreamSession, ActiveStreamSessionsResponse, StreamHealthResponse, SynthesisReferenceConsentResponse, };
 type RealtimeSessionOpts = LiveSessionStartOptions & Pick<LiveSessionOptions, 'onUpdate' | 'onError' | 'onClose' | 'onEvent' | 'WebSocketImpl'>;
 type RealtimeConnectOpts = {
     sessionId?: string;
@@ -41,12 +77,22 @@ export declare class ProsodyClient {
     private readonly opts;
     readonly apiKey: string;
     readonly baseUrl: string;
-    /** The analysis WebSocket transport (`WS /v1/stream/realtime`). */
+    /** The analysis WebSocket transport (`WS /v1/stream/realtime`) and stream history. */
     readonly stream: {
         /** Session with Conversation: `start` → `send` → `stop`. */
         session: (options?: RealtimeSessionOpts) => LiveSession;
         /** Low-level stream if you want handlers without Conversation. */
         connect: (handlers?: ProsodyRealtimeHandlers, options?: RealtimeConnectOpts) => ProsodyRealtimeStream;
+        /** `GET /v1/stream/health`: streaming service status and active session count. */
+        health: (signal?: AbortSignal) => Promise<StreamHealthResponse>;
+        /** `GET /v1/stream/sessions`: active live sessions for this organization. */
+        sessions: (signal?: AbortSignal) => Promise<ActiveStreamSessionsResponse>;
+        /** `GET /v1/stream/history/{org_slug}`: stored session history for an organization. */
+        history: (orgSlug: string, limit?: number, signal?: AbortSignal) => Promise<StoredSessionList>;
+        /** `GET /v1/stream/history/{org_slug}/{session_id}`: stored session transcript. */
+        transcript: (orgSlug: string, sessionId: string, signal?: AbortSignal) => Promise<StoredTranscript>;
+        /** `POST /v1/stream/sessions/{session_id}/synthesis-reference/consent`. */
+        updateSynthesisReferenceConsent: (sessionId: string, command: SynthesisReferenceConsentCommand, signal?: AbortSignal) => Promise<SynthesisReferenceConsentResponse>;
     };
     /** Voice agent LiveKit rooms and outbound phone calls (`/v1/realtime/*`). */
     readonly realtime: {
@@ -67,9 +113,13 @@ export declare class ProsodyClient {
         /** People resolved from stored speaker profiles within this API key's data scope. */
         list: (limit?: number, signal?: AbortSignal) => Promise<SpeakerDirectoryResult>;
         /** Diarize an enrollment recording without persisting any identity yet. */
-        previewEnrollment: (audio: AudioInput, signal?: AbortSignal) => Promise<VoiceEnrollmentPreview>;
+        previewEnrollment: (audio: AudioInput, signal?: AbortSignal, releaseId?: string) => Promise<VoiceEnrollmentPreview>;
         /** Persist an operator-confirmed mapping from every previewed lane to a person. */
-        confirmEnrollment: (audio: AudioInput, previewSha256: string, mappings: VoiceEnrollmentMapping[], signal?: AbortSignal) => Promise<VoiceEnrollmentResult>;
+        confirmEnrollment: (audio: AudioInput, previewSha256: string, mappings: VoiceEnrollmentMapping[], signal?: AbortSignal, releaseId?: string) => Promise<VoiceEnrollmentResult>;
+        /** Current biometric / voice authentication release notice (`GET /v1/voice/authentication-release-notice`). */
+        authenticationReleaseNotice: (signal?: AbortSignal) => Promise<VoiceAuthenticationNotice>;
+        /** Record a person's signed voice authentication release (`POST /v1/voice/authentication-releases`). */
+        createAuthenticationRelease: (request: VoiceAuthenticationReleaseCreate, signal?: AbortSignal) => Promise<VoiceAuthenticationRelease>;
         /** Set the display name carried on this person's enrolled profile. */
         rename: (personId: string, displayName: string, signal?: AbortSignal) => Promise<RenameSpeakerResponse>;
         /** Forget a person: their enrollment and every moment attributed to them. */
@@ -83,6 +133,36 @@ export declare class ProsodyClient {
             /** `POST /v1/memory/recall`: `memory.recall.post(personId, topK)`. */
             post: (personId: string, topK?: number, signal?: AbortSignal) => Promise<RecallResult>;
         };
+    };
+    /** Managed MCP connectors: catalog, OAuth 2.1, API-key credentials, and live tool probes (`/v1/connectors/*`). */
+    readonly connectors: {
+        list: (secretRefs?: readonly string[], signal?: AbortSignal) => Promise<ConnectorListResponse>;
+        startOAuth: (request: ConnectorOAuthStartRequest, signal?: AbortSignal) => Promise<ConnectorOAuthStartResponse>;
+        completeOAuth: (request: ConnectorOAuthCompleteRequest, signal?: AbortSignal) => Promise<ConnectorOAuthCompleteResponse>;
+        putCredential: (secretRef: string, request: ConnectorCredentialRequest, signal?: AbortSignal) => Promise<ConnectorStatus>;
+        delete: (secretRef: string, signal?: AbortSignal) => Promise<ConnectorStatus>;
+        test: (secretRef: string, request?: ConnectorTestRequest, signal?: AbortSignal) => Promise<ConnectorTestResponse>;
+    };
+    /** Tenant KPI schemas, adapters, session labels, and predictions (`/v1/kpi/*`). */
+    readonly kpi: {
+        listSchemas: (signal?: AbortSignal) => Promise<KpiSchemaListOut>;
+        createSchema: (request: KpiSchemaCreate, signal?: AbortSignal) => Promise<KpiSchemaOut>;
+        getSchema: (schemaId: string, signal?: AbortSignal) => Promise<KpiSchemaOut>;
+        reviseSchema: (schemaId: string, request: KpiSchemaRevise, signal?: AbortSignal) => Promise<KpiSchemaOut>;
+        archiveSchema: (schemaId: string, signal?: AbortSignal) => Promise<void>;
+        listAdapters: (signal?: AbortSignal) => Promise<KpiAdapterListOut>;
+        fitAdapter: (request: KpiAdapterFitRequest, signal?: AbortSignal) => Promise<KpiAdapterOut>;
+        getSessionLabels: (sessionId: string, signal?: AbortSignal) => Promise<KpiSessionLabelsOut>;
+        writeSessionLabel: (sessionId: string, request: KpiLabelWrite, signal?: AbortSignal) => Promise<KpiLabelOut>;
+        predictSession: (sessionId: string, signal?: AbortSignal) => Promise<KpiPredictionRunOut>;
+    };
+    /** Stored sessions, audio metadata, transcripts, and post-call analysis (`/v1/sessions/*`). */
+    readonly sessions: {
+        list: (limit?: number, signal?: AbortSignal) => Promise<ListSessionsResponse>;
+        create: (signal?: AbortSignal) => Promise<CreateSessionResponse>;
+        getAnalysis: (sessionId: string, signal?: AbortSignal) => Promise<SessionAnalysisResponse>;
+        registerAudio: (sessionId: string, request: AudioRequest, signal?: AbortSignal) => Promise<void>;
+        addTranscript: (sessionId: string, request: TranscriptRequest, signal?: AbortSignal) => Promise<void>;
     };
     readonly control: ControlClient;
     constructor(config?: ProsodyClientConfig | string);
@@ -117,9 +197,9 @@ export declare class ProsodyClient {
     /** People resolved from stored speaker profiles within this API key's data scope. */
     listSpeakers(limit?: number, signal?: AbortSignal): Promise<SpeakerDirectoryResult>;
     /** Diarize an enrollment recording without persisting any identity yet. */
-    previewSpeakerEnrollment(audio: AudioInput, signal?: AbortSignal): Promise<VoiceEnrollmentPreview>;
+    previewSpeakerEnrollment(audio: AudioInput, signal?: AbortSignal, releaseId?: string): Promise<VoiceEnrollmentPreview>;
     /** Persist an operator-confirmed mapping from every previewed lane to a person. */
-    confirmSpeakerEnrollment(audio: AudioInput, previewSha256: string, mappings: VoiceEnrollmentMapping[], signal?: AbortSignal): Promise<VoiceEnrollmentResult>;
+    confirmSpeakerEnrollment(audio: AudioInput, previewSha256: string, mappings: VoiceEnrollmentMapping[], signal?: AbortSignal, releaseId?: string): Promise<VoiceEnrollmentResult>;
     /** Rename an enrolled person (`PATCH /v1/voice/speakers/{person_id}`). */
     private renameSpeaker;
     /** Forget an enrolled person and their stored moments (`DELETE /v1/voice/speakers/{person_id}`). */
@@ -143,7 +223,8 @@ export declare class ProsodyClient {
     health(signal?: AbortSignal): Promise<{
         status: string;
     }>;
+    /** Deep model reachability health check (`GET /health/model`). */
+    modelHealth(signal?: AbortSignal): Promise<Record<string, unknown>>;
     private openRealtimeStream;
     private openRealtimeSession;
 }
-export {};

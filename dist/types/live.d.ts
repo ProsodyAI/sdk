@@ -1,6 +1,16 @@
 import type { AcousticChange, AcousticState } from './acoustic.js';
 import type { ProsodyTimelinePoint } from './analysis.js';
 import type { DiarizationSegment, PerSpeakerAnalysis, SessionTranscript, SpeakerProfile } from './diarization.js';
+import type { ConfigAck, FrameAck, IdentityResolved, MomentRecord as StreamMomentRecord, RecalledMoment, SynthesisReferenceConsentAck, SynthesisReferenceQuality, SynthesisReferenceStatus, VoiceProfileUpdateAck } from './stream.js';
+export type { RecalledMoment, SynthesisReferenceQuality, };
+/** Reply sent once after the client's `config` frame on `WS /v1/stream/realtime`. */
+export type ConfigAckEvent = ConfigAck & {
+    type: 'config_ack';
+};
+/** Model tick without a directive payload; carries the audio clock. */
+export type FrameAckEvent = FrameAck & {
+    type: 'frame_ack';
+};
 export interface ProsodyEmbedding {
     log_mel_means?: number[];
     mel_contour?: number[];
@@ -13,7 +23,7 @@ export interface ProsodyEmbedding {
     energy_mean?: number;
     energy_std?: number;
 }
-export type ProsodyEventType = 'directive' | 'transcript_update' | 'transcript_revision' | 'speaker_update' | 'speaker_profiles' | 'state_delta' | 'turn_boundary' | 'barge_in' | 'session_end' | 'warning' | 'error';
+export type ProsodyEventType = 'directive' | 'transcript_update' | 'transcript_revision' | 'speaker_update' | 'speaker_profiles' | 'identity_resolved' | 'state_delta' | 'moment_record' | 'turn_boundary' | 'barge_in' | 'synthesis_reference_status' | 'synthesis_reference.consent_ack' | 'voice_profile_update_ack' | 'session_end' | 'warning' | 'error';
 /** Live analysis event. Optional `generation`/`seq` let clients drop stale packets. */
 export interface ProsodyEventEnvelope<T extends ProsodyEventType> {
     session_id: string;
@@ -119,6 +129,12 @@ export interface SpeakerProfilesEvent extends ProsodyEventEnvelope<'speaker_prof
     profiles: SpeakerProfile[];
     timestamp_ms?: number | null;
 }
+/** Committed person resolution, with the person's recalled δ_t moments attached. */
+export type IdentityResolvedEvent = Omit<IdentityResolved, 'type'> & {
+    type: 'identity_resolved';
+    generation?: number;
+    seq?: number;
+};
 /**
  * The lane's state moved decisively against its own baseline. `frame_ms` is
  * retrodictive to the excursion's onset; `commit_ms` is where the decision landed.
@@ -130,6 +146,12 @@ export interface StateDeltaEvent extends ProsodyEventEnvelope<'state_delta'> {
     magnitude: number;
     resolved: boolean;
 }
+/** One committed turn joined to the state movement over its span. */
+export type MomentRecordEvent = Omit<StreamMomentRecord, 'type'> & {
+    type: 'moment_record';
+    generation?: number;
+    seq?: number;
+};
 /** The model committed the floor passing between voices. */
 export interface TurnBoundaryEvent extends ProsodyEventEnvelope<'turn_boundary'> {
     frame_ms: number;
@@ -142,9 +164,26 @@ export interface BargeInEvent extends ProsodyEventEnvelope<'barge_in'> {
     duration_ms: number;
     resolved: boolean;
 }
+/** Voice-reference capture progress for one speaker, and its consent state. */
+export type SynthesisReferenceStatusEvent = Omit<SynthesisReferenceStatus, 'type'> & {
+    type: 'synthesis_reference_status';
+    generation?: number;
+    seq?: number;
+};
+export type SynthesisReferenceConsentAckEvent = Omit<SynthesisReferenceConsentAck, 'type'> & {
+    type: 'synthesis_reference.consent_ack';
+    generation?: number;
+    seq?: number;
+};
+export type VoiceProfileUpdateAckEvent = Omit<VoiceProfileUpdateAck, 'type'> & {
+    type: 'voice_profile_update_ack';
+    generation?: number;
+    seq?: number;
+};
 export interface SessionDiagnostic {
     bytes_received?: number;
     chunks_received?: number;
+    frames_received?: number;
     audio_silent?: boolean;
     /** Enrolled voice profiles predate the serving checkpoint; none resolve until re-enrollment. */
     known_speaker_space_mismatch?: boolean;
@@ -154,7 +193,7 @@ export interface SessionEndEvent extends ProsodyEventEnvelope<'session_end'> {
     transcript: SessionTranscript;
     prosody_timeline?: ProsodyTimelinePoint[] | null;
     per_speaker?: PerSpeakerAnalysis[] | null;
-    synthesis_references?: Array<Record<string, unknown>>;
+    synthesis_references?: SynthesisReferenceStatusEvent[];
     diagnostic?: SessionDiagnostic;
 }
 export interface WarningEvent extends ProsodyEventEnvelope<'warning'> {
@@ -166,4 +205,4 @@ export interface ServerErrorEvent extends ProsodyEventEnvelope<'error'> {
     code?: string;
     message: string;
 }
-export type ProsodyEvent = DirectiveEvent | TranscriptUpdateEvent | TranscriptRevisionEvent | SpeakerUpdateEvent | SpeakerProfilesEvent | StateDeltaEvent | TurnBoundaryEvent | BargeInEvent | SessionEndEvent | WarningEvent | ServerErrorEvent;
+export type ProsodyEvent = DirectiveEvent | TranscriptUpdateEvent | TranscriptRevisionEvent | SpeakerUpdateEvent | SpeakerProfilesEvent | IdentityResolvedEvent | StateDeltaEvent | MomentRecordEvent | TurnBoundaryEvent | BargeInEvent | SynthesisReferenceStatusEvent | SynthesisReferenceConsentAckEvent | VoiceProfileUpdateAckEvent | SessionEndEvent | WarningEvent | ServerErrorEvent;

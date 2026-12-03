@@ -3,7 +3,11 @@ export declare class ProsodyError extends Error {
     responseBody?: unknown | undefined;
     code?: string;
     requestId?: string;
-    constructor(statusCode: number, message: string, responseBody?: unknown | undefined);
+    readonly isRetryable: boolean;
+    constructor(statusCode: number, message: string, responseBody?: unknown | undefined, options?: {
+        cause?: unknown;
+        isRetryable?: boolean;
+    });
 }
 export declare class AuthenticationError extends ProsodyError {
     constructor(message?: string, statusCode?: number, responseBody?: unknown);
@@ -28,10 +32,10 @@ export declare class ValidationError extends ProsodyError {
     constructor(message: string, details?: Record<string, string[]> | undefined, responseBody?: unknown);
 }
 export declare class TimeoutError extends ProsodyError {
-    constructor(message?: string);
+    constructor(message?: string, cause?: unknown);
 }
 export declare class ConnectionError extends ProsodyError {
-    constructor(message?: string);
+    constructor(message?: string, cause?: unknown);
 }
 export declare function errorFromResponse(status: number, body: unknown): ProsodyError;
 export declare function errorFromRealtimeEvent(payload: unknown): ProsodyError;

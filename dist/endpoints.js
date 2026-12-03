@@ -1,4 +1,4 @@
-import { patchJSON, postForm, postJSON, request, requestJSON, requestVoid } from './http.js';
+import { patchJSON, postForm, postJSON, putJSON, request, requestJSON, requestVoid } from './http.js';
 function endpoint(method, path) {
     return { method, path };
 }
@@ -18,12 +18,41 @@ export const endpoints = {
     speakerTranscript: endpoint('GET', '/v1/voice/speakers/{person_id}/transcript'),
     previewEnrollment: endpoint('POST', '/v1/voice/enrollments/preview'),
     confirmEnrollment: endpoint('POST', '/v1/voice/enrollments/confirm'),
+    voiceAuthenticationReleaseNotice: endpoint('GET', '/v1/voice/authentication-release-notice'),
+    createVoiceAuthenticationRelease: endpoint('POST', '/v1/voice/authentication-releases'),
     memoryRecall: endpoint('POST', '/v1/memory/recall'),
     phoneticsIpa: endpoint('POST', '/v1/phonetics/ipa'),
     createRealtimeSession: endpoint('POST', '/v1/realtime/sessions'),
     createRealtimeCall: endpoint('POST', '/v1/realtime/calls'),
     endRealtimeCall: endpoint('DELETE', '/v1/realtime/calls/{session_id}'),
+    streamHealth: endpoint('GET', '/v1/stream/health'),
+    listStreamSessions: endpoint('GET', '/v1/stream/sessions'),
+    listStreamHistory: endpoint('GET', '/v1/stream/history/{org_slug}'),
+    getStreamTranscript: endpoint('GET', '/v1/stream/history/{org_slug}/{session_id}'),
+    updateSynthesisReferenceConsent: endpoint('POST', '/v1/stream/sessions/{session_id}/synthesis-reference/consent'),
+    listConnectors: endpoint('GET', '/v1/connectors'),
+    startConnectorOAuth: endpoint('POST', '/v1/connectors/oauth/start'),
+    completeConnectorOAuth: endpoint('POST', '/v1/connectors/oauth/complete'),
+    putConnectorCredential: endpoint('PUT', '/v1/connectors/{secret_ref}/credential'),
+    deleteConnector: endpoint('DELETE', '/v1/connectors/{secret_ref}'),
+    testConnector: endpoint('POST', '/v1/connectors/{secret_ref}/test'),
+    listKpiSchemas: endpoint('GET', '/v1/kpi/schemas'),
+    createKpiSchema: endpoint('POST', '/v1/kpi/schemas'),
+    getKpiSchema: endpoint('GET', '/v1/kpi/schemas/{schema_id}'),
+    reviseKpiSchema: endpoint('PUT', '/v1/kpi/schemas/{schema_id}'),
+    archiveKpiSchema: endpoint('DELETE', '/v1/kpi/schemas/{schema_id}'),
+    listKpiAdapters: endpoint('GET', '/v1/kpi/adapters'),
+    fitKpiAdapter: endpoint('POST', '/v1/kpi/adapters'),
+    getSessionKpiLabels: endpoint('GET', '/v1/kpi/sessions/{session_id}/labels'),
+    writeSessionKpiLabel: endpoint('PUT', '/v1/kpi/sessions/{session_id}/labels'),
+    predictSessionKpi: endpoint('POST', '/v1/kpi/sessions/{session_id}/predictions'),
+    listSessions: endpoint('GET', '/v1/sessions'),
+    createSession: endpoint('POST', '/v1/sessions'),
+    getSessionAnalysis: endpoint('GET', '/v1/sessions/{session_id}/analysis'),
+    registerSessionAudio: endpoint('POST', '/v1/sessions/{session_id}/audio'),
+    addSessionTranscript: endpoint('POST', '/v1/sessions/{session_id}/transcript'),
     health: endpoint('GET', '/health'),
+    modelHealth: endpoint('GET', '/health/model'),
     putDirective: control('/v1/accounts/{account}/directives/{directive}', 'put'),
     listDirectives: control('/v1/accounts/{account}/directives', 'get'),
     putLexicon: control('/v1/accounts/{account}/lexicon', 'put'),
@@ -37,6 +66,11 @@ export const endpoints = {
     updateAgent: control('/v1/accounts/{account}/agents/{agent}', 'patch'),
     getAgent: control('/v1/accounts/{account}/agents/{agent}', 'get'),
     listAgents: control('/v1/accounts/{account}/agents', 'get'),
+    getSimulationDeck: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck', 'get'),
+    putSimulationDeck: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck', 'put'),
+    listSimulationRuns: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs', 'get'),
+    createSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs', 'post'),
+    getSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}', 'get'),
     getAccount: control('/v1/accounts/{account}', 'get'),
     setAccountLimits: control('/v1/accounts/{account}/limits', 'put'),
 };
@@ -78,8 +112,15 @@ export async function callControl(route, opts, call, signal) {
         requestId: response.headers.get('x-request-id'),
     };
 }
-export function callJSON(target, opts, payload, signal) {
-    return postJSON(target.path, opts, payload, signal);
+export function callJSON(target, opts, payload, signal, params) {
+    const path = params ? fillTemplate(target.path, params) : target.path;
+    return postJSON(path, opts, payload, signal);
+}
+export function callPostVoid(target, opts, params, payload, signal) {
+    return requestVoid('POST', fillTemplate(target.path, params), opts, JSON.stringify(payload), { 'Content-Type': 'application/json' }, signal);
+}
+export function callPut(target, opts, params, payload, signal) {
+    return putJSON(fillTemplate(target.path, params), opts, payload, signal);
 }
 export function callPatch(target, opts, params, payload, signal) {
     return patchJSON(fillTemplate(target.path, params), opts, payload, signal);
@@ -95,7 +136,21 @@ export function callForm(target, opts, formData, signal) {
 }
 export function callQuery(target, opts, query, signal, params) {
     const basePath = params ? fillTemplate(target.path, params) : target.path;
-    const search = query ? new URLSearchParams(Object.entries(query).map(([key, value]) => [key, String(value)])).toString() : '';
+    const searchParams = new URLSearchParams();
+    if (query) {
+        for (const [key, value] of Object.entries(query)) {
+            if (value === undefined || value === null)
+                continue;
+            if (Array.isArray(value)) {
+                for (const item of value)
+                    searchParams.append(key, item);
+            }
+            else {
+                searchParams.append(key, String(value));
+            }
+        }
+    }
+    const search = searchParams.toString();
     const path = search ? `${basePath}?${search}` : basePath;
     return requestJSON(target.method, path, opts, null, undefined, signal);
 }
