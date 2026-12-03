@@ -35,8 +35,11 @@ This SDK exposes two transports, named after the API's own prefixes:
 | **stream** | `prosody.stream` | WebSocket at `WS /v1/stream/realtime`; you send PCM/Opus, events come back |
 
 Around them sit the resources that outlive one call: `prosody.speakers` for
-the speaker directory and enrollment, and `prosody.memory.recall` for a saved
-person's significant moments.
+the speaker directory, biometric release consent, and enrollment; `prosody.memory.recall`
+for a saved person's significant moments; `prosody.connectors` for OAuth 2.1 and API-key
+MCP integrations; `prosody.kpi` for tenant KPI schemas and adapters; `prosody.sessions`
+for stored session records; and `prosody.control` for voice agents, policies, and QA
+simulations.
 
 ## Features
 
@@ -392,7 +395,7 @@ try {
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 20 or newer
 - A ProsodyAI API key (`psk_*`)
 
 ## Documentation

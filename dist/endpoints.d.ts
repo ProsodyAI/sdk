@@ -8,7 +8,7 @@ import type { SpeakerDirectoryResult, VoiceEnrollmentPreview, VoiceEnrollmentRes
  * along as a phantom so call sites stay typed from the table alone.
  */
 export interface Endpoint<Response> {
-    readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+    readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
     readonly path: string;
     readonly response?: Response;
 }
@@ -34,12 +34,8 @@ export type ControlResponse<R extends ControlRoute> = Operation<R['path'], R['me
     responses: infer Responses;
 } ? Success<Responses> : never;
 export type ControlBody<R extends ControlRoute> = Operation<R['path'], R['method']> extends {
-    requestBody: {
-        content: {
-            'application/json': infer Body;
-        };
-    };
-} ? Body : never;
+    requestBody?: infer Req;
+} ? Json<NonNullable<Req>> : never;
 export type ControlPath<R extends ControlRoute> = Operation<R['path'], R['method']> extends {
     parameters: {
         path: infer Params;
@@ -63,6 +59,32 @@ export interface ControlResult<Body> {
     version: number | null;
     replayed: boolean;
     requestId: string | null;
+}
+export interface StreamHealthResponse {
+    status: string;
+    active_sessions: number;
+}
+export interface ActiveStreamSession {
+    session_id: string;
+    org_id: string | null;
+    org_slug: string | null;
+    created_at: number;
+    updated_at: number;
+    frames_processed: number;
+    last_text: string;
+    duration_seconds: number;
+}
+export interface ActiveStreamSessionsResponse {
+    sessions: ActiveStreamSession[];
+}
+export interface SynthesisReferenceConsentResponse {
+    type: 'synthesis_reference.consent_ack';
+    version: string;
+    ok: boolean;
+    action: 'grant' | 'withdraw';
+    session_id: string;
+    speaker_id: string;
+    status: Record<string, unknown>;
 }
 /** The whole REST surface. Adding an endpoint is one entry here. */
 export declare const endpoints: {
@@ -91,6 +113,25 @@ export declare const endpoints: {
     }>;
     readonly previewEnrollment: Endpoint<VoiceEnrollmentPreview>;
     readonly confirmEnrollment: Endpoint<VoiceEnrollmentResult>;
+    readonly voiceAuthenticationReleaseNotice: Endpoint<{
+        notice: string;
+        notice_hash: string;
+        policy_version: string;
+    }>;
+    readonly createVoiceAuthenticationRelease: Endpoint<{
+        consumed_at?: string | null;
+        id: string;
+        notice_hash: string;
+        organization_id: string;
+        person_id?: string | null;
+        policy_version: string;
+        purpose: components["schemas"]["VoiceAuthenticationPurpose"];
+        revoked_at?: string | null;
+        signed_at: string;
+        signer_capacity: components["schemas"]["VoiceAuthenticationSignerCapacity"];
+        signer_name: string;
+        subject_name: string;
+    }>;
     readonly memoryRecall: Endpoint<RecallResult>;
     readonly phoneticsIpa: Endpoint<IpaTranscription>;
     readonly createRealtimeSession: Endpoint<{
@@ -112,9 +153,162 @@ export declare const endpoints: {
         to_number: string;
     }>;
     readonly endRealtimeCall: Endpoint<void>;
+    readonly streamHealth: Endpoint<StreamHealthResponse>;
+    readonly listStreamSessions: Endpoint<ActiveStreamSessionsResponse>;
+    readonly listStreamHistory: Endpoint<{
+        error?: string | null;
+        sessions?: components["schemas"]["StoredSessionEntry"][];
+    }>;
+    readonly getStreamTranscript: Endpoint<{
+        diarization?: {
+            [key: string]: unknown;
+        } | null;
+        error?: string | null;
+        per_speaker?: {
+            [key: string]: unknown;
+        }[] | null;
+        prosody_timeline?: {
+            [key: string]: unknown;
+        }[] | null;
+        session_id?: string | null;
+        turns?: {
+            [key: string]: unknown;
+        }[] | null;
+    } & {
+        [key: string]: unknown;
+    }>;
+    readonly updateSynthesisReferenceConsent: Endpoint<SynthesisReferenceConsentResponse>;
+    readonly listConnectors: Endpoint<{
+        catalog: components["schemas"]["ConnectorCatalogItem"][];
+        connectors: components["schemas"]["ConnectorStatus"][];
+    }>;
+    readonly startConnectorOAuth: Endpoint<{
+        authorize_url: string;
+        expires_at: string;
+        secret_ref: string;
+        state: string;
+    }>;
+    readonly completeConnectorOAuth: Endpoint<{
+        connected: boolean;
+        connector_id?: string | null;
+        display_name?: string | null;
+        expires_at?: string | null;
+        kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+        return_to?: string | null;
+        scopes: string[];
+        secret_ref: string;
+        url?: string | null;
+    }>;
+    readonly putConnectorCredential: Endpoint<{
+        connected: boolean;
+        connector_id?: string | null;
+        display_name?: string | null;
+        expires_at?: string | null;
+        kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+        scopes: string[];
+        secret_ref: string;
+        url?: string | null;
+    }>;
+    readonly deleteConnector: Endpoint<{
+        connected: boolean;
+        connector_id?: string | null;
+        display_name?: string | null;
+        expires_at?: string | null;
+        kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+        scopes: string[];
+        secret_ref: string;
+        url?: string | null;
+    }>;
+    readonly testConnector: Endpoint<{
+        error?: string | null;
+        ok: boolean;
+        tools: components["schemas"]["ConnectorToolInfo"][];
+    }>;
+    readonly listKpiSchemas: Endpoint<{
+        schemas: components["schemas"]["KpiSchemaOut"][];
+    }>;
+    readonly createKpiSchema: Endpoint<{
+        archived: boolean;
+        created_at?: string | null;
+        current_version: components["schemas"]["KpiSchemaVersionOut"];
+        id: string;
+        name: string;
+    }>;
+    readonly getKpiSchema: Endpoint<{
+        archived: boolean;
+        created_at?: string | null;
+        current_version: components["schemas"]["KpiSchemaVersionOut"];
+        id: string;
+        name: string;
+    }>;
+    readonly reviseKpiSchema: Endpoint<{
+        archived: boolean;
+        created_at?: string | null;
+        current_version: components["schemas"]["KpiSchemaVersionOut"];
+        id: string;
+        name: string;
+    }>;
+    readonly archiveKpiSchema: Endpoint<void>;
+    readonly listKpiAdapters: Endpoint<{
+        adapters: components["schemas"]["KpiAdapterOut"][];
+        labels_required: number;
+    }>;
+    readonly fitKpiAdapter: Endpoint<{
+        created_at?: string | null;
+        error?: string | null;
+        feature_names?: string[];
+        fit_at?: string | null;
+        id: string;
+        label_count: number;
+        labels_required: number;
+        schema_id: string;
+        schema_version: number;
+        schema_version_id: string;
+        status: components["schemas"]["KpiAdapterStatus"];
+    }>;
+    readonly getSessionKpiLabels: Endpoint<{
+        labels: components["schemas"]["KpiLabelOut"][];
+        session_id: string;
+    }>;
+    readonly writeSessionKpiLabel: Endpoint<{
+        adapter_id?: string | null;
+        created_at?: string | null;
+        schema_id: string;
+        schema_version: number;
+        schema_version_id: string;
+        session_id: string;
+        source: components["schemas"]["KpiLabelSource"];
+        values: {
+            [key: string]: boolean | number | string;
+        };
+    }>;
+    readonly predictSessionKpi: Endpoint<{
+        detail: string;
+        scheduled: boolean;
+        session_id: string;
+    }>;
+    readonly listSessions: Endpoint<{
+        sessions?: components["schemas"]["SessionSummary"][];
+    }>;
+    readonly createSession: Endpoint<{
+        session_id: string;
+    }>;
+    readonly getSessionAnalysis: Endpoint<{
+        analysis?: {
+            [key: string]: unknown;
+        } | null;
+        audio?: components["schemas"]["SessionAudioInfo"];
+        created_at?: number | null;
+        session_id: string;
+        source?: string | null;
+        stored_at?: string | null;
+    }>;
+    readonly registerSessionAudio: Endpoint<void>;
+    readonly addSessionTranscript: Endpoint<void>;
     readonly health: Endpoint<{
         status: string;
     }>;
+    readonly modelHealth: Endpoint<Record<string, unknown>>;
     readonly putDirective: ControlRoute<"/v1/accounts/{account}/directives/{directive}", "put">;
     readonly listDirectives: ControlRoute<"/v1/accounts/{account}/directives", "get">;
     readonly putLexicon: ControlRoute<"/v1/accounts/{account}/lexicon", "put">;
@@ -128,14 +322,21 @@ export declare const endpoints: {
     readonly updateAgent: ControlRoute<"/v1/accounts/{account}/agents/{agent}", "patch">;
     readonly getAgent: ControlRoute<"/v1/accounts/{account}/agents/{agent}", "get">;
     readonly listAgents: ControlRoute<"/v1/accounts/{account}/agents", "get">;
+    readonly getSimulationDeck: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck", "get">;
+    readonly putSimulationDeck: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck", "put">;
+    readonly listSimulationRuns: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs", "get">;
+    readonly createSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs", "post">;
+    readonly getSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}", "get">;
     readonly getAccount: ControlRoute<"/v1/accounts/{account}", "get">;
     readonly setAccountLimits: ControlRoute<"/v1/accounts/{account}/limits", "put">;
 };
 export declare function callControl<R extends ControlRoute>(route: R, opts: RequestOptions, call: ControlCall<R>, signal?: AbortSignal): Promise<ControlResult<ControlResponse<R>>>;
-export declare function callJSON<Response>(target: Endpoint<Response>, opts: RequestOptions, payload: unknown, signal?: AbortSignal): Promise<Response>;
+export declare function callJSON<Response>(target: Endpoint<Response>, opts: RequestOptions, payload: unknown, signal?: AbortSignal, params?: Record<string, string>): Promise<Response>;
+export declare function callPostVoid(target: Endpoint<void>, opts: RequestOptions, params: Record<string, string>, payload: unknown, signal?: AbortSignal): Promise<void>;
+export declare function callPut<Response>(target: Endpoint<Response>, opts: RequestOptions, params: Record<string, string>, payload: unknown, signal?: AbortSignal): Promise<Response>;
 export declare function callPatch<Response>(target: Endpoint<Response>, opts: RequestOptions, params: Record<string, string>, payload: unknown, signal?: AbortSignal): Promise<Response>;
 export declare function callDelete<Response>(target: Endpoint<Response>, opts: RequestOptions, params: Record<string, string>, signal?: AbortSignal): Promise<Response>;
 export declare function callDeleteVoid(target: Endpoint<void>, opts: RequestOptions, params: Record<string, string>, signal?: AbortSignal): Promise<void>;
 export declare function callForm<Response>(target: Endpoint<Response>, opts: RequestOptions, formData: FormData, signal?: AbortSignal): Promise<Response>;
-export declare function callQuery<Response>(target: Endpoint<Response>, opts: RequestOptions, query?: Record<string, string | number>, signal?: AbortSignal, params?: Record<string, string>): Promise<Response>;
+export declare function callQuery<Response>(target: Endpoint<Response>, opts: RequestOptions, query?: Record<string, string | number | readonly string[] | undefined | null>, signal?: AbortSignal, params?: Record<string, string>): Promise<Response>;
 export {};

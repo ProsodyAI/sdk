@@ -13,6 +13,9 @@ export class LiveSession {
     _sessionId = null;
     _latestDirective = null;
     _speakerProfiles = [];
+    _identities = new Map();
+    _momentRecords = [];
+    _synthesisReferences = new Map();
     _sessionEnd = null;
     _started = false;
     frameWaiters = [];
@@ -38,6 +41,18 @@ export class LiveSession {
     get speakerProfiles() {
         return this._speakerProfiles;
     }
+    /** Resolved durable speaker identities keyed by session-local `speaker_id`. */
+    get identities() {
+        return this._identities;
+    }
+    /** Committed turn-level moment records observed during this session. */
+    get momentRecords() {
+        return this._momentRecords;
+    }
+    /** Latest synthesis-reference capture status keyed by `speaker_id`. */
+    get synthesisReferences() {
+        return this._synthesisReferences;
+    }
     get sessionEnd() {
         return this._sessionEnd;
     }
@@ -56,6 +71,9 @@ export class LiveSession {
         this._sessionId = null;
         this._latestDirective = null;
         this._speakerProfiles = [];
+        this._identities = new Map();
+        this._momentRecords = [];
+        this._synthesisReferences = new Map();
         this._sessionEnd = null;
         this.clearFrameWaiters();
         const config = {
@@ -119,6 +137,39 @@ export class LiveSession {
                 this.pushIteratorEvent(event);
                 this.emitUpdate();
             },
+            onIdentityResolved: (event) => {
+                this._identities.set(event.speaker_id, event);
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onMomentRecord: (event) => {
+                this._momentRecords.push(event);
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onSynthesisReferenceStatus: (event) => {
+                this._synthesisReferences.set(event.speaker_id, event);
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onSynthesisReferenceConsentAck: (event) => {
+                if (event.status?.speaker_id) {
+                    this._synthesisReferences.set(event.status.speaker_id, {
+                        ...event.status,
+                        type: 'synthesis_reference_status',
+                    });
+                }
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onVoiceProfileUpdateAck: (event) => {
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onWarning: (event) => {
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
             onSessionEnd: (event) => {
                 this._sessionEnd = event;
                 conversation.apply(event);
@@ -167,6 +218,18 @@ export class LiveSession {
         if (!this.stream)
             throw new Error('LiveSession is not started');
         this.stream.sendControl(message);
+    }
+    /** Label a committed speaker lane on this live session. */
+    updateVoiceProfile(speakerId, displayName) {
+        if (!this.stream)
+            throw new Error('LiveSession is not started');
+        this.stream.sendVoiceProfileUpdate(speakerId, displayName);
+    }
+    /** Grant or withdraw synthesis-reference capture consent on this live session. */
+    updateSynthesisReferenceConsent(params) {
+        if (!this.stream)
+            throw new Error('LiveSession is not started');
+        this.stream.sendSynthesisReferenceConsent(params);
     }
     /** Wait until the server acks the current analysis second. Used for paced file replay. */
     waitForFrame(timeoutMs = 10_000) {
@@ -231,6 +294,9 @@ export class LiveSession {
         this.closeIterators();
         this.resolveSessionEnd(this._sessionEnd);
         this.emitUpdate();
+    }
+    async [Symbol.asyncDispose]() {
+        await this.stop({ waitForSessionEndMs: 0 });
     }
     /**
      * Iterate over parsed live wire events (`transcript_update`, `speaker_update`,

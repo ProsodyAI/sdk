@@ -27,6 +27,13 @@ export type FlowStage = Schemas['PolicyState'];
 export type Limits = Schemas['Limits-Input'];
 export type Account = Schemas['Account'];
 export type ErrorEnvelope = Schemas['ErrorEnvelope'];
+export type SimulationDeck = Schemas['SimulationDeck'];
+export type SimulationScenario = Schemas['SimulationScenario'];
+export type CreateSimulationRunRequest = Schemas['CreateSimulationRunRequest'];
+export type SimulationRun = Schemas['SimulationRun'];
+export type SimulationRunList = Schemas['SimulationRunList'];
+export type SimulationSample = Schemas['SimulationSample'];
+export type SimulationRunStatus = Schemas['SimulationRunStatus'];
 
 export interface Precondition {
   ifMatch?: number;
@@ -47,6 +54,11 @@ type Named =
   | 'updateAgent'
   | 'getAgent'
   | 'listAgents'
+  | 'getSimulationDeck'
+  | 'putSimulationDeck'
+  | 'listSimulationRuns'
+  | 'createSimulationRun'
+  | 'getSimulationRun'
   | 'getAccount'
   | 'setAccountLimits';
 
@@ -106,6 +118,36 @@ export class ControlClient {
 
   listAgents(account: string, query?: ControlQuery<typeof endpoints.listAgents>, signal?: AbortSignal): Result<'listAgents'> {
     return callControl(endpoints.listAgents, this.opts, { path: { account }, query }, signal);
+  }
+
+  getSimulationDeck(accountId: string, agentId: string, signal?: AbortSignal): Result<'getSimulationDeck'> {
+    return callControl(endpoints.getSimulationDeck, this.opts, { path: { account_id: accountId, agent_id: agentId } }, signal);
+  }
+
+  putSimulationDeck(accountId: string, agentId: string, deck: SimulationDeck, signal?: AbortSignal): Result<'putSimulationDeck'> {
+    return callControl(endpoints.putSimulationDeck, this.opts, { path: { account_id: accountId, agent_id: agentId }, body: deck }, signal);
+  }
+
+  listSimulationRuns(
+    accountId: string,
+    agentId: string,
+    query?: ControlQuery<typeof endpoints.listSimulationRuns>,
+    signal?: AbortSignal,
+  ): Result<'listSimulationRuns'> {
+    return callControl(endpoints.listSimulationRuns, this.opts, { path: { account_id: accountId, agent_id: agentId }, query }, signal);
+  }
+
+  createSimulationRun(
+    accountId: string,
+    agentId: string,
+    request?: CreateSimulationRunRequest,
+    signal?: AbortSignal,
+  ): Result<'createSimulationRun'> {
+    return callControl(endpoints.createSimulationRun, this.opts, { path: { account_id: accountId, agent_id: agentId }, body: request }, signal);
+  }
+
+  getSimulationRun(accountId: string, agentId: string, runId: string, signal?: AbortSignal): Result<'getSimulationRun'> {
+    return callControl(endpoints.getSimulationRun, this.opts, { path: { account_id: accountId, agent_id: agentId, run_id: runId } }, signal);
   }
 
   getAccount(account: string, signal?: AbortSignal): Result<'getAccount'> {

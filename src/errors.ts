@@ -1,14 +1,17 @@
 export class ProsodyError extends Error {
   code?: string;
   requestId?: string;
+  readonly isRetryable: boolean;
 
   constructor(
     public statusCode: number,
     message: string,
     public responseBody?: unknown,
+    options?: { cause?: unknown; isRetryable?: boolean },
   ) {
-    super(message);
+    super(message, options?.cause !== undefined ? { cause: options.cause } : undefined);
     this.name = 'ProsodyError';
+    this.isRetryable = options?.isRetryable ?? (statusCode === 429 || statusCode >= 500);
   }
 }
 
@@ -18,7 +21,7 @@ export class AuthenticationError extends ProsodyError {
     statusCode = 401,
     responseBody?: unknown,
   ) {
-    super(statusCode, message, responseBody);
+    super(statusCode, message, responseBody, { isRetryable: false });
     this.name = 'AuthenticationError';
   }
 }
@@ -37,7 +40,7 @@ export class InsufficientCreditsError extends ProsodyError {
       responseBody?: unknown;
     },
   ) {
-    super(402, message, details?.responseBody);
+    super(402, message, details?.responseBody, { isRetryable: false });
     this.name = 'InsufficientCreditsError';
     this.balanceCents = details?.balanceCents;
     this.requiredCents = details?.requiredCents;
@@ -53,7 +56,7 @@ export class RateLimitError extends ProsodyError {
     message = 'Rate limit exceeded',
     responseBody?: unknown,
   ) {
-    super(429, message, responseBody);
+    super(429, message, responseBody, { isRetryable: true });
     this.name = 'RateLimitError';
     this.retryAfterMs = retryAfterMs;
   }
@@ -65,21 +68,21 @@ export class ValidationError extends ProsodyError {
     public details?: Record<string, string[]>,
     responseBody?: unknown,
   ) {
-    super(422, message, responseBody ?? details);
+    super(422, message, responseBody ?? details, { isRetryable: false });
     this.name = 'ValidationError';
   }
 }
 
 export class TimeoutError extends ProsodyError {
-  constructor(message = 'Request timed out') {
-    super(0, message);
+  constructor(message = 'Request timed out', cause?: unknown) {
+    super(0, message, undefined, { cause, isRetryable: true });
     this.name = 'TimeoutError';
   }
 }
 
 export class ConnectionError extends ProsodyError {
-  constructor(message = 'Failed to connect') {
-    super(0, message);
+  constructor(message = 'Failed to connect', cause?: unknown) {
+    super(0, message, undefined, { cause, isRetryable: true });
     this.name = 'ConnectionError';
   }
 }
