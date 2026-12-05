@@ -284,14 +284,47 @@ const call = await prosody.realtime.createCall({
 await prosody.realtime.endCall(call.session_id);
 ```
 
-## Agents
+## Agents and Stripe payments
 
-An agent is configuration in an account, written through `prosody.control`.
-It is made of its instructions and opening, the tool calls it may make, the
-knowledge base it answers from, the connectors it reaches with your own
-credential, the roles that decide who each of those exists for, and the flow
-of its conversation. Every write is a new version, and a call keeps the
-version it started with.
+An agent is declarative configuration in an account, written through
+`prosody.control`. It combines instructions, HTTP tools, a knowledge base,
+managed MCP connectors (`prosody.connectors`), speaker roles, and a multi-stage
+conversation flow (`policy`). Every write creates a new immutable version, and
+each call stays pinned to the version it started with.
+
+### 1. Connect and verify Stripe (`prosody.connectors`)
+
+Attach your Stripe account over OAuth 2.1 (or a restricted Stripe API key), then
+probe the live MCP server (`https://mcp.stripe.com`) before granting it to an agent:
+
+```typescript
+import { ProsodyClient } from '@prosodyai/sdk';
+
+const prosody = new ProsodyClient({ apiKey: process.env.PROSODY_API_KEY! });
+
+// Option A: OAuth 2.1 browser flow (redirect user to authorize_url, then call completeOAuth)
+const oauth = await prosody.connectors.startOAuth({
+  connector_id: 'stripe',
+  secret_ref: 'stripe_live',
+  redirect_uri: 'https://app.example.com/integrations/stripe/callback',
+});
+
+// Option B: restricted Stripe API key stored under your tenant secret ref
+await prosody.connectors.putCredential('stripe_live', {
+  api_key: process.env.STRIPE_RESTRICTED_KEY!,
+});
+
+// Verify the live MCP handshake and inspect the tools Stripe exposes
+const check = await prosody.connectors.test('stripe_live', { connector_id: 'stripe' });
+if (!check.ok) throw new Error(`Stripe connector failed: ${check.error}`);
+```
+
+### 2. Grant operation-scoped Stripe tools per stage and speaker
+
+Stripe's MCP server routes operations through `stripe_api_read` and
+`stripe_api_write` keyed by `stripe_api_operation_id`. Separate read-only
+pricing lookups from payment-link creation with explicit `limits`, `effect`,
+`requires`, `roles`, and stage-scoped `policy.states`:
 
 ```typescript
 import type { AgentConfig } from '@prosodyai/sdk';
@@ -299,63 +332,125 @@ import type { AgentConfig } from '@prosodyai/sdk';
 const config: AgentConfig = {
   selections: [],
   language: 'en',
-  instructions: 'You answer the front desk for Elm Street Dental. Short turns, one question at a time.',
-  greeting: 'Say hello, say who you are, and ask how you can help with their appointment.',
-  knowledge: [{ title: 'Hours', content: 'Open weekdays 8 to 5. Closed weekends and public holidays.' }],
-  roles: [{ name: 'staff', people: [], phoneNumbers: ['+15551234567'] }],
+  instructions:
+    'You are the sales line for Acme. Answer pricing questions using live Stripe ' +
+    'prices, never invent a price, and never ask for card numbers by voice.',
+  greeting: 'Hi, thanks for calling Acme. What plan are you looking at today?',
+  knowledge: [
+    {
+      title: 'Checkout policy',
+      content: 'All purchases complete on a hosted Stripe Payment Link sent to the buyer.',
+    },
+  ],
+  roles: [
+    {
+      name: 'approved_buyer',
+      people: ['per_01J...'],           // resolved by ProsodySSM voice identity
+      phoneNumbers: ['+14155550199'],   // or verified PSTN caller ID
+    },
+  ],
   tools: [
     {
-      name: 'book_appointment',
-      description: 'Book the slot the caller agreed to, after reading it back.',
-      parameters: { type: 'object', properties: { slot: { type: 'string' } }, required: ['slot'] },
+      name: 'send_payment_link',
+      description: 'Email or SMS the generated Stripe Payment Link URL to the caller.',
+      parameters: {
+        type: 'object',
+        properties: {
+          destination: { type: 'string', description: 'Confirmed email or E.164 phone' },
+          payment_link_url: { type: 'string', description: 'URL returned by PostPaymentLinks' },
+        },
+        required: ['destination', 'payment_link_url'],
+      },
       effect: 'TOOL_EFFECT_WRITE',
-      http: { url: 'https://example.com/agent-tools', secretRef: 'front-desk', timeoutMs: 8000 },
+      http: { url: 'https://api.example.com/prosody/send-link', secretRef: 'acme-tools', timeoutMs: 8000 },
       roles: [],
     },
   ],
   connectors: [
+    // Read-only catalog & price lookup: available to any caller during pricing
     {
       connectorId: 'stripe',
       url: '',
-      secretRef: 'stripe',
+      secretRef: 'stripe_live',
+      effect: 'TOOL_EFFECT_READ',
       tools: ['stripe_api_read'],
-      limits: [{ tool: 'stripe_api_read', argument: 'stripe_api_operation_id', values: ['GetProducts', 'GetPrices'] }],
+      limits: [
+        {
+          tool: 'stripe_api_read',
+          argument: 'stripe_api_operation_id',
+          values: ['GetProducts', 'GetProductsId', 'GetPrices'],
+        },
+      ],
       roles: [],
+    },
+    // Write grant: ONLY PostPaymentLinks, ONLY for recognized callers holding approved_buyer
+    {
+      connectorId: 'stripe',
+      url: '',
+      secretRef: 'stripe_live',
+      effect: 'TOOL_EFFECT_WRITE',
+      requires: 'IDENTITY_REQUIREMENT_RECOGNIZED',
+      tools: ['stripe_api_write'],
+      limits: [
+        {
+          tool: 'stripe_api_write',
+          argument: 'stripe_api_operation_id',
+          values: ['PostPaymentLinks'],
+        },
+      ],
+      roles: ['approved_buyer'],
     },
   ],
   policy: {
-    initial: 'opening',
+    initial: 'pricing',
     states: [
       {
-        name: 'opening',
-        goal: 'Find out whether they are booking, moving or cancelling an appointment.',
-        tools: [],
-        on: { reason_heard: 'booking' },
-        when: { reason_heard: 'the caller has said what they need' },
+        name: 'pricing',
+        goal: 'Look up current Stripe products and prices and answer questions accurately.',
+        tools: ['stripe_api_read'],
+        on: { ready_to_buy: 'checkout' },
+        when: { ready_to_buy: 'the caller chose a plan and asked for a checkout link' },
       },
-      { name: 'booking', goal: 'Agree a slot and book it.', tools: ['book_appointment'], on: {}, when: {} },
+      {
+        name: 'checkout',
+        goal: 'Create a Stripe Payment Link for the chosen price and send it to the caller.',
+        tools: ['stripe_api_read', 'stripe_api_write', 'send_payment_link'],
+        on: { 'tool.send_payment_link.ok': 'closing' },
+        when: {},
+      },
+      {
+        name: 'closing',
+        goal: 'Confirm they received the Stripe link and say goodbye.',
+        tools: [],
+        on: {},
+        when: {},
+      },
     ],
   },
 };
 
-const created = await prosody.control.createAgent('front-desk', { accountId: 'front-desk', displayName: 'Front desk', config }, crypto.randomUUID());
+const { body } = await prosody.control.createAgent(
+  'acme',
+  { accountId: 'acme', displayName: 'Acme Sales', config },
+  crypto.randomUUID(),
+);
+
+// Dial a buyer with the published agent
+const call = await prosody.realtime.createCall({
+  to_number: '+14155550199',
+  agent: { account_id: 'acme', agent_id: body.agent!.id },
+});
 ```
 
-- **Tool calls** run at your own https endpoint. `requires` holds one to a
-  recognized or verified speaker, and `roles` to speakers holding a role.
-- **Knowledge base** passages are given to the agent with its instructions.
-- **Connectors** are tool servers reached with the credential in your named
-  secret. A connector is read-only unless `effect` grants writing, `tools`
-  names what it grants, and `limits` holds a tool's argument to listed values.
-- **Roles** are held by the people the listening model resolves and by the
-  numbers phone callers are on, never by what a caller says.
-- **Flow** stages each have a goal, the tools that exist in them, and the ways
-  out: `when` conditions the agent judges, and events the platform reports
-  such as `tool.book_appointment.ok`.
-
-An agent never takes card details by voice. To take a payment, grant the
-Stripe connector the `PostPaymentLinks` operation and send the buyer the page
-it returns.
+- **Least-privilege Stripe grants**: because `limits` pins `stripe_api_operation_id`
+  to `GetProducts`, `GetProductsId`, `GetPrices`, and `PostPaymentLinks`, the
+  agent cannot read customer PII, charge cards directly, or issue refunds.
+- **Stage-scoped tool visibility**: `stripe_api_write` and `send_payment_link`
+  do not exist in `pricing` and only enter scope once the flow transitions to
+  `checkout`.
+- **Voice-backed speaker roles**: `requires` and `roles` are enforced from the
+  listening model's committed `person_id` or verified caller phone number, never
+  from what a caller claims to be.
 
 ## Configuration
 
