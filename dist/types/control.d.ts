@@ -2587,6 +2587,11 @@ export interface components {
             /** Bundle */
             bundle?: string | null;
             /**
+             * Capabilities
+             * @default []
+             */
+            capabilities: components["schemas"]["CapabilityBinding"][];
+            /**
              * Connectors
              * @default []
              */
@@ -3249,6 +3254,50 @@ export interface components {
              * @default
              */
             rule: string;
+        };
+        /** CapabilityBinding */
+        CapabilityBinding: {
+            /**
+             * Capability
+             * @default
+             */
+            capability: string;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Detach
+             * @default false
+             */
+            detach: boolean;
+            effect?: components["schemas"]["ToolEffect"] | null;
+            /**
+             * Limits
+             * @default []
+             */
+            limits: components["schemas"]["ArgumentLimit"][];
+            /**
+             * Provider
+             * @default
+             */
+            provider: string;
+            requires?: components["schemas"]["IdentityRequirement"] | null;
+            /**
+             * Roles
+             * @default []
+             */
+            roles: string[];
+            /**
+             * Secretref
+             * @default
+             */
+            secretRef: string;
+            /**
+             * Tools
+             * @default []
+             */
+            tools: string[];
         };
         /** Cede */
         Cede: Record<string, never>;
