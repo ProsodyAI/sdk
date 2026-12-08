@@ -146,6 +146,7 @@ export declare const endpoints: {
     }>;
     readonly createRealtimeCall: Endpoint<{
         event_topic: string;
+        from_number?: string | null;
         participant_identity: string;
         room_name: string;
         session_id: string;
@@ -179,6 +180,7 @@ export declare const endpoints: {
     }>;
     readonly updateSynthesisReferenceConsent: Endpoint<SynthesisReferenceConsentResponse>;
     readonly listConnectors: Endpoint<{
+        agents: components["schemas"]["ConnectorAgentSummary"][];
         catalog: components["schemas"]["ConnectorCatalogItem"][];
         connectors: components["schemas"]["ConnectorStatus"][];
     }>;
@@ -193,31 +195,52 @@ export declare const endpoints: {
         connector_id?: string | null;
         display_name?: string | null;
         expires_at?: string | null;
+        fingerprint?: string | null;
         kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+        registered: boolean;
+        registry_name?: string | null;
         return_to?: string | null;
         scopes: string[];
         secret_ref: string;
+        summary?: string | null;
         url?: string | null;
+        verification_error?: string | null;
+        verified_at?: string | null;
+        version: number;
     }>;
     readonly putConnectorCredential: Endpoint<{
         connected: boolean;
         connector_id?: string | null;
         display_name?: string | null;
         expires_at?: string | null;
+        fingerprint?: string | null;
         kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+        registered: boolean;
+        registry_name?: string | null;
         scopes: string[];
         secret_ref: string;
+        summary?: string | null;
         url?: string | null;
+        verification_error?: string | null;
+        verified_at?: string | null;
+        version: number;
     }>;
     readonly deleteConnector: Endpoint<{
         connected: boolean;
         connector_id?: string | null;
         display_name?: string | null;
         expires_at?: string | null;
+        fingerprint?: string | null;
         kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+        registered: boolean;
+        registry_name?: string | null;
         scopes: string[];
         secret_ref: string;
+        summary?: string | null;
         url?: string | null;
+        verification_error?: string | null;
+        verified_at?: string | null;
+        version: number;
     }>;
     readonly testConnector: Endpoint<{
         error?: string | null;

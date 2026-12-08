@@ -272,6 +272,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/{account}/phone-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List phone numbers for an account */
+        get: operations["list_numbers_v1_accounts__account__phone_numbers_get"];
+        put?: never;
+        /**
+         * Assign a phone number to an agent
+         * @description Bind any E.164 the tenant owns to one of its agents and answer it on LiveKit SIP.
+         *
+         *     Speech backend follows the agent's ``selections``; different numbers can
+         *     point at different agents. DID rental draws the prepaid Stripe credit wallet.
+         */
+        post: operations["assign_number_v1_accounts__account__phone_numbers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account}/phone-numbers/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one phone number binding */
+        get: operations["get_number_v1_accounts__account__phone_numbers__number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts/{account}/policies/{policy}": {
         parameters: {
             query?: never;
@@ -389,15 +430,87 @@ export interface paths {
         };
         /**
          * List Evals
-         * @description List `UUIDv5`-addressed `EvalSummary` objects filtered by target, spec, or checkpoint UUID.
+         * @description List UUID-addressed `EvalSummary` objects filtered strictly by UUID.
          */
         get: operations["list_evals_v1_admin_evals_get"];
         put?: never;
         /**
          * Upsert Evals
-         * @description Ingest one or more `UUIDv5`-addressed `EvalSummary` objects (zero files required).
+         * @description Ingest one or more UUID-addressed `EvalSummary` objects into Postgres and revalidate public cache on champion promotion.
          */
         post: operations["upsert_evals_v1_admin_evals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/evals/benchmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Benchmarks
+         * @description List first-class `EvalSpec` (benchmark) database objects with their canonical Postgres UUIDs.
+         */
+        get: operations["list_benchmarks_v1_admin_evals_benchmarks_get"];
+        put?: never;
+        /**
+         * Create Benchmark
+         * @description Mint and persist a new `EvalSpec` (benchmark) database object with a UUID primary key.
+         */
+        post: operations["create_benchmark_v1_admin_evals_benchmarks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/evals/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Eval Groups
+         * @description List first-class `EvalGroup` database objects with their canonical Postgres UUIDs.
+         */
+        get: operations["list_eval_groups_v1_admin_evals_groups_get"];
+        put?: never;
+        /**
+         * Create Eval Group
+         * @description Mint and persist a new `EvalGroup` database object with a UUID primary key.
+         */
+        post: operations["create_eval_group_v1_admin_evals_groups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/evals/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Eval Models
+         * @description List first-class `Model` database objects with their canonical Postgres UUIDs.
+         */
+        get: operations["list_eval_models_v1_admin_evals_models_get"];
+        put?: never;
+        /**
+         * Create Eval Model
+         * @description Mint and persist a new `Model` database object with a UUID primary key.
+         */
+        post: operations["create_eval_model_v1_admin_evals_models_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -413,11 +526,31 @@ export interface paths {
         };
         /**
          * List Eval Specs
-         * @description List evaluation definitions with their deterministic `UUIDv5` `id`.
+         * @description List evaluation definitions with canonical Postgres UUIDs, `model`, `group`, and `benchmarks`.
          */
         get: operations["list_eval_specs_v1_admin_evals_specs_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/evals/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Evals From Control Plane
+         * @description Reconcile all `control.eval_record` rows into Postgres `Evaluation` with accurate model attribution.
+         */
+        post: operations["sync_evals_from_control_plane_v1_admin_evals_sync_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -433,7 +566,7 @@ export interface paths {
         };
         /**
          * Get Eval
-         * @description Fetch a single evaluation object directly by its deterministic `UUIDv5`.
+         * @description Fetch a single evaluation object directly by its UUID.
          */
         get: operations["get_eval_v1_admin_evals__eval_id__get"];
         put?: never;
@@ -610,7 +743,7 @@ export interface paths {
         put?: never;
         /**
          * Deployment Action
-         * @description Deployment lifecycle: activate, deactivate, retry, promote, or delete.
+         * @description Deployment lifecycle: activate, deactivate, retry, promote, wake, or delete.
          */
         post: operations["deployment_action_v1_admin_model_deployments_post"];
         delete?: never;
@@ -618,7 +751,7 @@ export interface paths {
         head?: never;
         /**
          * Update Autoscaling
-         * @description Update a deployment's autoscaling settings.
+         * @description Update a deployment's autoscaling policy.
          */
         patch: operations["update_autoscaling_v1_admin_model_deployments_patch"];
         trace?: never;
@@ -634,9 +767,29 @@ export interface paths {
         put?: never;
         /**
          * Publish Deployment
-         * @description Build and publish a Baseten deployment remotely from Git or UUID `StorageObject`s.
+         * @description Build and publish a deployment remotely from Git or UUID `StorageObject`s.
          */
         post: operations["publish_deployment_v1_admin_model_deployments_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/environments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Model Environments
+         * @description Environments configured on one served model.
+         */
+        get: operations["model_environments_v1_admin_model_environments_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -650,7 +803,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Deployment Logs */
+        /**
+         * Deployment Logs
+         * @description Provider-agnostic deployment log entries.
+         */
         get: operations["deployment_logs_v1_admin_model_logs_get"];
         put?: never;
         post?: never;
@@ -667,7 +823,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Deployment Metrics */
+        /**
+         * Deployment Metrics
+         * @description Normalized serving metric series for one deployment.
+         */
         get: operations["deployment_metrics_v1_admin_model_metrics_get"];
         put?: never;
         post?: never;
@@ -686,7 +845,7 @@ export interface paths {
         };
         /**
          * Model Overview
-         * @description Every served model with its deployments.
+         * @description Every served model endpoint with its canonical deployments.
          */
         get: operations["model_overview_v1_admin_model_overview_get"];
         put?: never;
@@ -706,12 +865,32 @@ export interface paths {
         };
         /**
          * Serving Logs
-         * @description The pushed records for one deployment, newest first.
+         * @description The pushed records for one deployment or component (including LiveKit), newest first.
          *
          *     ``pushed`` is false when the store has nothing in the window; the caller
          *     reads Baseten's log API for that case.
          */
         get: operations["serving_logs_v1_admin_model_serving_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/startups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Deployment Startups
+         * @description Startup and cold-boot summary for one deployment.
+         */
+        get: operations["deployment_startups_v1_admin_model_startups_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -729,7 +908,7 @@ export interface paths {
         };
         /**
          * Deployment Weights
-         * @description Weights provenance from the live Baseten deployment config.
+         * @description Weights provenance from the live deployment config.
          */
         get: operations["deployment_weights_v1_admin_model_weights_get"];
         put?: never;
@@ -834,6 +1013,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/post-training/checkpoints/{checkpoint_id}/deploy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deploy Post Training Checkpoint
+         * @description Deploy a managed post-training checkpoint.
+         */
+        post: operations["deploy_post_training_checkpoint_v1_admin_post_training_checkpoints__checkpoint_id__deploy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/post-training/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Post Training Session
+         * @description Start a managed post-training session through ``TrainingManager``.
+         */
+        post: operations["start_post_training_session_v1_admin_post_training_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/post-training/sessions/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Post Training Session
+         * @description Inspect a managed post-training session.
+         */
+        get: operations["get_post_training_session_v1_admin_post_training_sessions__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/post-training/sessions/{run_id}/checkpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Post Training Checkpoints
+         * @description List checkpoints produced by a managed post-training session.
+         */
+        get: operations["list_post_training_checkpoints_v1_admin_post_training_sessions__run_id__checkpoints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/post-training/sessions/{run_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deactivate Post Training Session
+         * @description Deactivate a running post-training session.
+         */
+        post: operations["deactivate_post_training_session_v1_admin_post_training_sessions__run_id__deactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/probe-results": {
         parameters: {
             query?: never;
@@ -853,6 +1132,106 @@ export interface paths {
          *     list reads newest-first without a database.
          */
         post: operations["post_probe_result_v1_admin_probe_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/telemetry/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Telemetry Health
+         * @description ClickHouse OTel connectivity and row counts across traces, logs, and metrics.
+         */
+        get: operations["telemetry_health_v1_admin_telemetry_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/telemetry/latency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Telemetry Operation Latency
+         * @description Per-service, per-operation p50/p95/p99 latency quantiles from ClickHouse `otel_traces`.
+         */
+        get: operations["telemetry_operation_latency_v1_admin_telemetry_latency_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/telemetry/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Telemetry Logs
+         * @description Structured OpenTelemetry log records from ClickHouse `otel_logs`.
+         */
+        get: operations["list_telemetry_logs_v1_admin_telemetry_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/telemetry/traces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Telemetry Traces
+         * @description Filterable spans from ClickHouse `otel_traces`, newest first.
+         */
+        get: operations["list_telemetry_traces_v1_admin_telemetry_traces_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/telemetry/traces/{trace_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Telemetry Trace
+         * @description Complete distributed span waterfall and correlated `otel_logs` for one `trace_id`.
+         */
+        get: operations["get_telemetry_trace_v1_admin_telemetry_traces__trace_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1092,6 +1471,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/training-runs/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Training Capacity
+         * @description Training GPU capacity and active allocations from prosody_inference.
+         */
+        get: operations["get_training_capacity_v1_admin_training_runs_capacity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/training-runs/events/recent": {
         parameters: {
             query?: never;
@@ -1163,8 +1562,8 @@ export interface paths {
         };
         /**
          * Get Live Training Jobs
-         * @description Live training jobs straight from Baseten, so a running job is visible
-         *     before any artifacts land in GCS (which only happens at run end).
+         * @description Live training jobs straight from the compute provider, so a running job is
+         *     visible before any artifacts land in object storage.
          */
         get: operations["get_live_training_jobs_v1_admin_training_runs_live_get"];
         put?: never;
@@ -1184,12 +1583,51 @@ export interface paths {
         };
         /**
          * Get Live Training Logs
-         * @description Chronological tail of a Baseten training job's logs, viewable in the
-         *     console so nobody has to open Baseten's UI to see a run.
+         * @description Chronological tail of a training job's logs, viewable in the console.
          */
         get: operations["get_live_training_logs_v1_admin_training_runs_live__project_id___job_id__logs_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-runs/live/{project_id}/{job_id}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Live Training Metrics
+         * @description Normalized GPU, CPU, RAM, and storage metric series for one training job.
+         */
+        get: operations["get_live_training_metrics_v1_admin_training_runs_live__project_id___job_id__metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-runs/live/{project_id}/{job_id}/recreate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recreate Live Training Job
+         * @description Recreate an existing training job from its recorded spec.
+         */
+        post: operations["recreate_live_training_job_v1_admin_training_runs_live__project_id___job_id__recreate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1207,8 +1645,7 @@ export interface paths {
         put?: never;
         /**
          * Stop Live Training Job
-         * @description Stop a running Baseten training job, so killing a bad run does not
-         *     require the Baseten UI or a local truss CLI.
+         * @description Stop a running training job.
          */
         post: operations["stop_live_training_job_v1_admin_training_runs_live__project_id___job_id__stop_post"];
         delete?: never;
@@ -1788,6 +2225,27 @@ export interface paths {
         /** List Connectors */
         get: operations["list_connectors_v1_connectors_get"];
         put?: never;
+        /** Register Connector */
+        post: operations["register_connector_v1_connectors_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/oauth/client-metadata.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Connector Oauth Client Metadata
+         * @description Public MCP OAuth 2.1 Client ID Metadata Document (no authentication required).
+         */
+        get: operations["connector_oauth_client_metadata_v1_connectors_oauth_client_metadata_json_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1829,6 +2287,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/connectors/registry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Connector Registry */
+        get: operations["search_connector_registry_v1_connectors_registry_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/connectors/{secret_ref}": {
         parameters: {
             query?: never;
@@ -1856,6 +2331,23 @@ export interface paths {
         get?: never;
         /** Put Connector Credential */
         put: operations["put_connector_credential_v1_connectors__secret_ref__credential_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connectors/{secret_ref}/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Connector Grants */
+        put: operations["put_connector_grants_v1_connectors__secret_ref__grants_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2086,7 +2578,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Inspect live SIP and AMD disposition for a call
+         * @description Return current SIP call status, SIP status code (including 603+), and AMD disposition.
+         */
+        get: operations["get_realtime_call_v1_realtime_calls__session_id__get"];
         put?: never;
         post?: never;
         /**
@@ -2114,6 +2610,41 @@ export interface paths {
          */
         post: operations["create_realtime_session_v1_realtime_sessions_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/secrets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tenant Secrets */
+        get: operations["list_tenant_secrets_v1_secrets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/secrets/{secret_ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Tenant Secret */
+        put: operations["put_tenant_secret_v1_secrets__secret_ref__put"];
+        post?: never;
+        /** Delete Tenant Secret */
+        delete: operations["delete_tenant_secret_v1_secrets__secret_ref__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2588,11 +3119,6 @@ export interface components {
             /** Bundle */
             bundle?: string | null;
             /**
-             * Capabilities
-             * @default []
-             */
-            capabilities: components["schemas"]["CapabilityBinding"][];
-            /**
              * Connectors
              * @default []
              */
@@ -2637,6 +3163,44 @@ export interface components {
              * @default []
              */
             tools: components["schemas"]["Tool"][];
+            /** Variables */
+            variables?: {
+                [key: string]: string;
+            };
+        };
+        /** AgentConnectorGrant */
+        AgentConnectorGrant: {
+            /**
+             * Connector Id
+             * @default
+             */
+            connector_id: string;
+            /** @default TOOL_EFFECT_READ */
+            effect: components["schemas"]["ToolEffect"];
+            /**
+             * Limits
+             * @default []
+             */
+            limits: components["schemas"]["ArgumentLimit"][];
+            /** @default IDENTITY_REQUIREMENT_ANYONE */
+            requires: components["schemas"]["IdentityRequirement"];
+            /**
+             * Roles
+             * @default []
+             */
+            roles: string[];
+            /** Secret Ref */
+            secret_ref: string;
+            /**
+             * Tools
+             * @default []
+             */
+            tools: string[];
+            /**
+             * Url
+             * @default
+             */
+            url: string;
         };
         /** Always */
         Always: {
@@ -2878,6 +3442,14 @@ export interface components {
         "Ask-Output": {
             question?: components["schemas"]["SemTerm-Output"] | null;
         };
+        /** AssignNumberRequest */
+        AssignNumberRequest: {
+            number?: components["schemas"]["PhoneNumber"] | null;
+        };
+        /** AssignNumberResponse */
+        AssignNumberResponse: {
+            number?: components["schemas"]["PhoneNumber"] | null;
+        };
         /** AssignRolesRequest */
         AssignRolesRequest: {
             /**
@@ -2904,16 +3476,8 @@ export interface components {
              */
             storage_path: string;
         };
-        /** AutoscalingRequest */
-        AutoscalingRequest: {
-            /** Deploymentid */
-            deploymentId: string;
-            /** Model */
-            model: string;
-            settings: components["schemas"]["AutoscalingSettings"];
-        };
-        /** AutoscalingSettings */
-        AutoscalingSettings: {
+        /** AutoscalingPolicy */
+        AutoscalingPolicy: {
             /** Autoscaling Window */
             autoscaling_window?: number | null;
             /** Concurrency Target */
@@ -2924,6 +3488,14 @@ export interface components {
             min_replica?: number | null;
             /** Scale Down Delay */
             scale_down_delay?: number | null;
+        };
+        /** AutoscalingRequest */
+        AutoscalingRequest: {
+            /** Deploymentid */
+            deploymentId: string;
+            /** Model */
+            model: string;
+            settings: components["schemas"]["AutoscalingPolicy"];
         };
         /** BaselineRequest */
         BaselineRequest: {
@@ -2987,6 +3559,39 @@ export interface components {
             vad_source: string;
         } & {
             [key: string]: unknown;
+        };
+        /** BenchmarkList */
+        BenchmarkList: {
+            /** Benchmarks */
+            benchmarks?: components["schemas"]["BenchmarkRef"][];
+        };
+        /**
+         * BenchmarkRef
+         * @description First-class `Benchmark` entity evaluated by an `EvalSummary`, with its own minted UUID.
+         */
+        BenchmarkRef: {
+            /**
+             * Dataset
+             * @default
+             */
+            dataset: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Slug
+             * @default
+             */
+            slug: string;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
         };
         /**
          * BenchmarkTargetProvenance
@@ -3256,50 +3861,6 @@ export interface components {
              */
             rule: string;
         };
-        /** CapabilityBinding */
-        CapabilityBinding: {
-            /**
-             * Capability
-             * @default
-             */
-            capability: string;
-            /** Config */
-            config?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Detach
-             * @default false
-             */
-            detach: boolean;
-            effect?: components["schemas"]["ToolEffect"] | null;
-            /**
-             * Limits
-             * @default []
-             */
-            limits: components["schemas"]["ArgumentLimit"][];
-            /**
-             * Provider
-             * @default
-             */
-            provider: string;
-            requires?: components["schemas"]["IdentityRequirement"] | null;
-            /**
-             * Roles
-             * @default []
-             */
-            roles: string[];
-            /**
-             * Secretref
-             * @default
-             */
-            secretRef: string;
-            /**
-             * Tools
-             * @default []
-             */
-            tools: string[];
-        };
         /** Cede */
         Cede: Record<string, never>;
         /**
@@ -3328,6 +3889,136 @@ export interface components {
             reason?: string | null;
         } & {
             [key: string]: unknown;
+        };
+        /** ClickHouseHealthResponse */
+        ClickHouseHealthResponse: {
+            /** Database */
+            database: string;
+            status: components["schemas"]["ClickHouseStatus"];
+            /** Tables */
+            tables?: {
+                [key: string]: number;
+            };
+        };
+        /** ClickHouseLatencyReport */
+        ClickHouseLatencyReport: {
+            /** Operations */
+            operations?: components["schemas"]["ClickHouseOperationLatency"][];
+        };
+        /** ClickHouseLogPage */
+        ClickHouseLogPage: {
+            /** Logs */
+            logs?: components["schemas"]["ClickHouseLogRecord"][];
+        };
+        /** ClickHouseLogRecord */
+        ClickHouseLogRecord: {
+            /** Body */
+            body: string;
+            /** Log Attributes */
+            log_attributes?: {
+                [key: string]: string;
+            };
+            /** Resource Attributes */
+            resource_attributes?: {
+                [key: string]: string;
+            };
+            /** Scope Name */
+            scope_name: string;
+            /** Service Name */
+            service_name: string;
+            /** Severity Number */
+            severity_number: number;
+            /** Severity Text */
+            severity_text: string;
+            /** Span Id */
+            span_id: string;
+            /** Timestamp */
+            timestamp: string;
+            /** Trace Id */
+            trace_id: string;
+        };
+        /** ClickHouseOperationLatency */
+        ClickHouseOperationLatency: {
+            /** Count */
+            count: number;
+            /** Error Count */
+            error_count: number;
+            /** Max Ms */
+            max_ms: number;
+            /** P50 Ms */
+            p50_ms: number;
+            /** P95 Ms */
+            p95_ms: number;
+            /** P99 Ms */
+            p99_ms: number;
+            /** Service Name */
+            service_name: string;
+            /** Span Name */
+            span_name: string;
+        };
+        /** ClickHouseSpanRecord */
+        ClickHouseSpanRecord: {
+            /** Duration Ms */
+            duration_ms: number;
+            /** Duration Ns */
+            duration_ns: number;
+            /** Parent Span Id */
+            parent_span_id: string;
+            /** Resource Attributes */
+            resource_attributes?: {
+                [key: string]: string;
+            };
+            /** Scope Name */
+            scope_name: string;
+            /** Service Name */
+            service_name: string;
+            /** Span Attributes */
+            span_attributes?: {
+                [key: string]: string;
+            };
+            /** Span Id */
+            span_id: string;
+            /** Span Kind */
+            span_kind: string;
+            /** Span Name */
+            span_name: string;
+            /** Status Code */
+            status_code: string;
+            /** Status Message */
+            status_message: string;
+            /** Timestamp */
+            timestamp: string;
+            /** Trace Id */
+            trace_id: string;
+        };
+        /**
+         * ClickHouseStatus
+         * @enum {string}
+         */
+        ClickHouseStatus: "unconfigured" | "healthy" | "unreachable";
+        /** ClickHouseTracePage */
+        ClickHouseTracePage: {
+            /** Spans */
+            spans?: components["schemas"]["ClickHouseSpanRecord"][];
+        };
+        /** ClickHouseTraceWaterfall */
+        ClickHouseTraceWaterfall: {
+            /** Error Count */
+            error_count: number;
+            /** Logs */
+            logs?: components["schemas"]["ClickHouseLogRecord"][];
+            /** Orphan Span Ids */
+            orphan_span_ids?: string[];
+            /** Services */
+            services?: string[];
+            /** Span Count */
+            span_count: number;
+            /** Spans */
+            spans?: components["schemas"]["ClickHouseSpanRecord"][];
+            /** Total Duration Ms */
+            total_duration_ms: number;
+            /** Trace Id */
+            trace_id: string;
         };
         /**
          * CodeIndexState
@@ -3449,6 +4140,37 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ComputeShape */
+        ComputeShape: {
+            /** Accelerator */
+            accelerator?: string | null;
+            /**
+             * Availability
+             * @default standard
+             * @enum {string}
+             */
+            availability: "standard" | "spot";
+            /**
+             * Cpu Count
+             * @default 16
+             */
+            cpu_count: number;
+            /**
+             * Gpu Count
+             * @default 1
+             */
+            gpu_count: number;
+            /**
+             * Memory
+             * @default 64Gi
+             */
+            memory: string;
+            /**
+             * Node Count
+             * @default 1
+             */
+            node_count: number;
+        };
         /**
          * ComputeSpec
          * @description Provider-neutral compute request for remote training / evaluation jobs.
@@ -3521,6 +4243,29 @@ export interface components {
              */
             conditions: components["schemas"]["Condition-Output"][];
         };
+        /** ConnectorAgentSummary */
+        ConnectorAgentSummary: {
+            /** Account Id */
+            account_id: string;
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Declared Roles
+             * @default []
+             */
+            declared_roles: string[];
+            /** Display Name */
+            display_name: string;
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Grants
+             * @default []
+             */
+            grants: components["schemas"]["AgentConnectorGrant"][];
+            /** Version */
+            version: number;
+        };
         /** ConnectorCatalogItem */
         ConnectorCatalogItem: {
             /** Default Secret Ref */
@@ -3546,9 +4291,83 @@ export interface components {
              * Format: password
              */
             api_key: string;
+            /** Connector Id */
+            connector_id?: string | null;
+            /** Url */
+            url?: string | null;
+            /**
+             * Verify
+             * @default false
+             */
+            verify: boolean;
+        };
+        /**
+         * ConnectorGrantScope
+         * @enum {string}
+         */
+        ConnectorGrantScope: "agents" | "all";
+        /** ConnectorGrantTarget */
+        ConnectorGrantTarget: {
+            /** Account Id */
+            account_id: string;
+            /** Agent Id */
+            agent_id: string;
+        };
+        /** ConnectorGrantsRequest */
+        ConnectorGrantsRequest: {
+            /** Connector Id */
+            connector_id?: string | null;
+            /** @default TOOL_EFFECT_READ */
+            effect: components["schemas"]["ToolEffect"];
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Limits
+             * @default []
+             */
+            limits: components["schemas"]["ArgumentLimit"][];
+            /** @default IDENTITY_REQUIREMENT_ANYONE */
+            requires: components["schemas"]["IdentityRequirement"];
+            /**
+             * Roles
+             * @default []
+             */
+            roles: string[];
+            /** @default agents */
+            scope: components["schemas"]["ConnectorGrantScope"];
+            /**
+             * Targets
+             * @default []
+             */
+            targets: components["schemas"]["ConnectorGrantTarget"][];
+            /**
+             * Tools
+             * @default []
+             */
+            tools: string[];
+            /** Url */
+            url?: string | null;
+        };
+        /** ConnectorGrantsResponse */
+        ConnectorGrantsResponse: {
+            /** Secret Ref */
+            secret_ref: string;
+            /**
+             * Updated
+             * @default []
+             */
+            updated: components["schemas"]["ConnectorAgentSummary"][];
         };
         /** ConnectorListResponse */
         ConnectorListResponse: {
+            /**
+             * Agents
+             * @default []
+             */
+            agents: components["schemas"]["ConnectorAgentSummary"][];
             /**
              * Catalog
              * @default []
@@ -3559,6 +4378,62 @@ export interface components {
              * @default []
              */
             connectors: components["schemas"]["ConnectorStatus"][];
+        };
+        /**
+         * ConnectorOAuthClientMetadata
+         * @description MCP OAuth 2.1 Client ID Metadata Document (draft-ietf-oauth-client-id-metadata-document).
+         */
+        ConnectorOAuthClientMetadata: {
+            /** Client Id */
+            client_id: string;
+            /**
+             * Client Name
+             * @default ProsodyAI
+             */
+            client_name: string;
+            /**
+             * Client Uri
+             * @default https://prosodyai.app
+             */
+            client_uri: string;
+            /**
+             * Grant Types
+             * @default [
+             *       "authorization_code",
+             *       "refresh_token"
+             *     ]
+             */
+            grant_types: string[];
+            /**
+             * Redirect Uris
+             * @default [
+             *       "https://prosodyai.app/api/connectors/oauth/callback"
+             *     ]
+             */
+            redirect_uris: string[];
+            /**
+             * Response Types
+             * @default [
+             *       "code"
+             *     ]
+             */
+            response_types: string[];
+            /**
+             * Software Id
+             * @default app.prosodyai.connectors
+             */
+            software_id: string;
+            /**
+             * Software Version
+             * @default 1.0.0
+             */
+            software_version: string;
+            /**
+             * Token Endpoint Auth Method
+             * @default none
+             * @constant
+             */
+            token_endpoint_auth_method: "none";
         };
         /** ConnectorOAuthCompleteRequest */
         ConnectorOAuthCompleteRequest: {
@@ -3580,7 +4455,16 @@ export interface components {
             display_name?: string | null;
             /** Expires At */
             expires_at?: string | null;
+            /** Fingerprint */
+            fingerprint?: string | null;
             kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+            /**
+             * Registered
+             * @default false
+             */
+            registered: boolean;
+            /** Registry Name */
+            registry_name?: string | null;
             /** Return To */
             return_to?: string | null;
             /**
@@ -3590,8 +4474,19 @@ export interface components {
             scopes: string[];
             /** Secret Ref */
             secret_ref: string;
+            /** Summary */
+            summary?: string | null;
             /** Url */
             url?: string | null;
+            /** Verification Error */
+            verification_error?: string | null;
+            /** Verified At */
+            verified_at?: string | null;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
         };
         /** ConnectorOAuthStartRequest */
         ConnectorOAuthStartRequest: {
@@ -3624,6 +4519,59 @@ export interface components {
             secret_ref: string;
             /** State */
             state: string;
+        };
+        /** ConnectorRegisterRequest */
+        ConnectorRegisterRequest: {
+            /**
+             * Display Name
+             * @default
+             */
+            display_name: string;
+            /**
+             * Registry Name
+             * @default
+             */
+            registry_name: string;
+            /** Secret Ref */
+            secret_ref: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Url */
+            url: string;
+        };
+        /** ConnectorRegistryEntry */
+        ConnectorRegistryEntry: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /** Website Url */
+            website_url?: string | null;
+        };
+        /** ConnectorRegistryResponse */
+        ConnectorRegistryResponse: {
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Servers
+             * @default []
+             */
+            servers: components["schemas"]["ConnectorRegistryEntry"][];
         };
         /** ConnectorSelection */
         ConnectorSelection: {
@@ -3673,7 +4621,16 @@ export interface components {
             display_name?: string | null;
             /** Expires At */
             expires_at?: string | null;
+            /** Fingerprint */
+            fingerprint?: string | null;
             kind?: components["schemas"]["ConnectorCredentialKind"] | null;
+            /**
+             * Registered
+             * @default false
+             */
+            registered: boolean;
+            /** Registry Name */
+            registry_name?: string | null;
             /**
              * Scopes
              * @default []
@@ -3681,8 +4638,19 @@ export interface components {
             scopes: string[];
             /** Secret Ref */
             secret_ref: string;
+            /** Summary */
+            summary?: string | null;
             /** Url */
             url?: string | null;
+            /** Verification Error */
+            verification_error?: string | null;
+            /** Verified At */
+            verified_at?: string | null;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
         };
         /** ConnectorTestRequest */
         ConnectorTestRequest: {
@@ -3729,6 +4697,93 @@ export interface components {
             /** Name */
             name: string;
             ty: components["schemas"]["SemType-Output"];
+        };
+        /**
+         * ContainerTrainingJob
+         * @description Container/Git-first training or adaptation job (e.g. Baseten Training Jobs).
+         */
+        ContainerTrainingJob: {
+            /** Checkpoint Volume Gib */
+            checkpoint_volume_gib?: number | null;
+            compute?: components["schemas"]["ComputeShape"];
+            /** Config Sha256 */
+            config_sha256?: string | null;
+            /** Console Url */
+            console_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /**
+             * Dataset Ids
+             * @default []
+             */
+            dataset_ids: string[];
+            /** Environment */
+            environment?: {
+                [key: string]: string;
+            };
+            /** Error Message */
+            error_message?: string | null;
+            /** Git Ref */
+            git_ref?: string | null;
+            /** Git Repo */
+            git_repo?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Image */
+            image: string;
+            /**
+             * Kind
+             * @default container_training_job
+             * @constant
+             */
+            kind: "container_training_job";
+            /** Load Checkpoint Job Id */
+            load_checkpoint_job_id?: string | null;
+            /** Load Checkpoint Unit */
+            load_checkpoint_unit?: string | null;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /** Org Id */
+            org_id: string;
+            /**
+             * Output Artifact Ids
+             * @default []
+             */
+            output_artifact_ids: string[];
+            /** Project Id */
+            project_id: string;
+            /** Provider */
+            provider: string;
+            /** Provider Job Id */
+            provider_job_id?: string | null;
+            /** Provider Project Id */
+            provider_project_id?: string | null;
+            /** Secrets */
+            secrets?: {
+                [key: string]: string;
+            };
+            /**
+             * Start Commands
+             * @default []
+             */
+            start_commands: string[];
+            /** @default PENDING */
+            status: components["schemas"]["RunStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at?: string;
         };
         /**
          * CopyFinding
@@ -3860,6 +4915,30 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** CreateBenchmarkRequest */
+        CreateBenchmarkRequest: {
+            /**
+             * Dataset
+             * @default
+             */
+            dataset: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+        };
         /** CreateBundleRequest */
         CreateBundleRequest: {
             /**
@@ -3881,6 +4960,39 @@ export interface components {
         /** CreateBundleResponse */
         CreateBundleResponse: {
             bundle: components["schemas"]["Bundle"];
+        };
+        /** CreateEvalGroupRequest */
+        CreateEvalGroupRequest: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** CreateModelRequest */
+        CreateModelRequest: {
+            /**
+             * Architecture
+             * @default
+             */
+            architecture: string;
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Route
+             * @default
+             */
+            route: string;
+            /** Slug */
+            slug: string;
         };
         /** CreateSessionResponse */
         CreateSessionResponse: {
@@ -4062,13 +5174,68 @@ export interface components {
              */
             payment_intent_id?: string | null;
         };
+        /** DeployPostTrainingCheckpointRequest */
+        DeployPostTrainingCheckpointRequest: {
+            /** Modelname */
+            modelName?: string | null;
+        };
+        /** Deployment */
+        Deployment: {
+            /**
+             * Active Replicas
+             * @default 0
+             */
+            active_replicas: number;
+            autoscaling?: components["schemas"]["AutoscalingPolicy"] | null;
+            /** Console Url */
+            console_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /**
+             * Endpoint Id
+             * Format: uuid
+             */
+            endpoint_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Production
+             * @default false
+             */
+            is_production: boolean;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /** Model Artifact Id */
+            model_artifact_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Org Id */
+            org_id: string;
+            /** Project Id */
+            project_id: string;
+            /** Provider */
+            provider: string;
+            /** Provider Deployment Id */
+            provider_deployment_id: string;
+            shape?: components["schemas"]["ComputeShape"] | null;
+            /** @default UNKNOWN */
+            status: components["schemas"]["DeploymentStatus"];
+        };
         /** DeploymentActionRequest */
         DeploymentActionRequest: {
             /**
              * Action
              * @enum {string}
              */
-            action: "activate" | "deactivate" | "retry" | "promote" | "delete";
+            action: "activate" | "deactivate" | "retry" | "promote" | "delete" | "wake";
             /** Deploymentid */
             deploymentId: string;
             /** Environment */
@@ -4081,11 +5248,43 @@ export interface components {
              */
             scaleDownPrevious: boolean;
         };
+        /** DeploymentActionResponse */
+        DeploymentActionResponse: {
+            /** Action */
+            action: string;
+            deployment?: components["schemas"]["Deployment"] | null;
+            /** Deployment Id */
+            deployment_id: string;
+            /** Model */
+            model: string;
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** DeploymentLogsResponse */
+        DeploymentLogsResponse: {
+            /** Logs */
+            logs?: components["schemas"]["LogEntry"][];
+        };
+        /** DeploymentMetricsResponse */
+        DeploymentMetricsResponse: {
+            /** Series */
+            series?: components["schemas"]["MetricSeries"][];
+        };
+        /**
+         * DeploymentStatus
+         * @enum {string}
+         */
+        DeploymentStatus: "ACTIVE" | "SCALED_TO_ZERO" | "BUILDING" | "DEPLOYING" | "UPDATING" | "WAKING_UP" | "INACTIVE" | "FAILED" | "UNKNOWN";
         /**
          * DeploymentWeights
-         * @description The checkpoint this Baseten deployment was published with.
+         * @description The checkpoint or adapter pin this deployment was published with.
          */
         DeploymentWeights: {
+            /** Adapter Injection */
+            adapter_injection?: string | null;
             /** Candidate Run Id */
             candidate_run_id?: string | null;
             /** Deployment Id */
@@ -4364,6 +5563,39 @@ export interface components {
          * @enum {string}
          */
         EffectKind: "EFFECT_KIND_SET" | "EFFECT_KIND_READER" | "EFFECT_KIND_WRITER" | "EFFECT_KIND_CONT";
+        /** Endpoint */
+        Endpoint: {
+            /** Active Deployment Id */
+            active_deployment_id?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /** Org Id */
+            org_id: string;
+            /** Project Id */
+            project_id: string;
+            /** Provider */
+            provider: string;
+            /** Provider Model Id */
+            provider_model_id?: string | null;
+            /** Traffic Splits */
+            traffic_splits?: {
+                [key: string]: number;
+            };
+        };
         /** EnrolledSpeaker */
         EnrolledSpeaker: {
             /** Display Name */
@@ -4518,6 +5750,31 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** EvalGroupList */
+        EvalGroupList: {
+            /** Groups */
+            groups?: components["schemas"]["EvalGroupRef"][];
+        };
+        /**
+         * EvalGroupRef
+         * @description First-class `EvalGroup` entity with its own minted UUID.
+         */
+        EvalGroupRef: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
         /**
          * EvalPrediction
          * @description One per-example prediction record inside the eval envelope.
@@ -4623,12 +5880,23 @@ export interface components {
          */
         EvalSpecEntry: {
             /**
+             * Benchmarks
+             * @default []
+             */
+            benchmarks: components["schemas"]["BenchmarkRef"][];
+            group?: components["schemas"]["EvalGroupRef"] | null;
+            /** Group Id */
+            group_id?: string | null;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
             /** Label */
             label: string;
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Model Id */
+            model_id?: string | null;
             /** Name */
             name: string;
         };
@@ -4683,11 +5951,16 @@ export interface components {
         };
         /**
          * EvalSummary
-         * @description First-class `UUIDv5`-addressed evaluation object (no filename required).
+         * @description First-class UUID-addressed evaluation object linked to `Model`, `EvalGroup`, `TrainingRun`, and `Benchmark`s.
          */
         "EvalSummary-Input": {
             /** Artifact */
             artifact?: string | null;
+            /**
+             * Benchmarks
+             * @default []
+             */
+            benchmarks: components["schemas"]["BenchmarkRef"][];
             /** Checkpoint Id */
             checkpoint_id?: string | null;
             /**
@@ -4695,6 +5968,11 @@ export interface components {
              * Format: date-time
              */
             created_at?: string;
+            /** Evaluated At */
+            evaluated_at?: string | null;
+            group?: components["schemas"]["EvalGroupRef"] | null;
+            /** Group Id */
+            group_id?: string | null;
             /**
              * Id
              * Format: uuid
@@ -4707,6 +5985,9 @@ export interface components {
              * @default []
              */
             metrics: components["schemas"]["MetricRow-Input"][];
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Model Id */
+            model_id?: string | null;
             /** Name */
             name: string;
             /**
@@ -4720,6 +6001,8 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             } | null;
+            /** Run Id */
+            run_id?: string | null;
             /**
              * Spec Id
              * Format: uuid
@@ -4730,14 +6013,23 @@ export interface components {
              * Format: uuid
              */
             target_id: string;
+            /** Training Run Id */
+            training_run_id?: string | null;
+            /** Training Run Url */
+            training_run_url?: string | null;
         };
         /**
          * EvalSummary
-         * @description First-class `UUIDv5`-addressed evaluation object (no filename required).
+         * @description First-class UUID-addressed evaluation object linked to `Model`, `EvalGroup`, `TrainingRun`, and `Benchmark`s.
          */
         "EvalSummary-Output": {
             /** Artifact */
             artifact?: string | null;
+            /**
+             * Benchmarks
+             * @default []
+             */
+            benchmarks: components["schemas"]["BenchmarkRef"][];
             /** Checkpoint Id */
             checkpoint_id?: string | null;
             /**
@@ -4745,6 +6037,11 @@ export interface components {
              * Format: date-time
              */
             created_at?: string;
+            /** Evaluated At */
+            evaluated_at?: string | null;
+            group?: components["schemas"]["EvalGroupRef"] | null;
+            /** Group Id */
+            group_id?: string | null;
             /**
              * Id
              * Format: uuid
@@ -4757,6 +6054,9 @@ export interface components {
              * @default []
              */
             metrics: components["schemas"]["prosody_inference__runtime__MetricRow"][];
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Model Id */
+            model_id?: string | null;
             /** Name */
             name: string;
             /**
@@ -4770,6 +6070,8 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             } | null;
+            /** Run Id */
+            run_id?: string | null;
             /**
              * Spec Id
              * Format: uuid
@@ -4780,6 +6082,25 @@ export interface components {
              * Format: uuid
              */
             target_id: string;
+            /** Training Run Id */
+            training_run_id?: string | null;
+            /** Training Run Url */
+            training_run_url?: string | null;
+        };
+        /** EvalSyncResult */
+        EvalSyncResult: {
+            /** By Model */
+            by_model?: {
+                [key: string]: number;
+            };
+            /** Promoted */
+            promoted: number;
+            /** Skipped */
+            skipped: number;
+            /** Synced */
+            synced: number;
+            /** Total Source Rows */
+            total_source_rows: number;
         };
         /** EventRunList */
         EventRunList: {
@@ -5864,6 +7185,14 @@ export interface components {
              */
             nextPageToken: string;
         };
+        /** ListNumbersResponse */
+        ListNumbersResponse: {
+            /**
+             * Numbers
+             * @default []
+             */
+            numbers: components["schemas"]["PhoneNumber"][];
+        };
         /** ListSessionsResponse */
         ListSessionsResponse: {
             /** Sessions */
@@ -5926,12 +7255,18 @@ export interface components {
             ty: components["schemas"]["SemType-Output"];
         };
         /**
+         * LiveKitService
+         * @description OTLP ``service.name`` tags for LiveKit & generic agent-server pods (tenant-agnostic).
+         * @enum {string}
+         */
+        LiveKitService: "livekit" | "livekit_sip" | "livekit_agent" | "agent_server";
+        /**
          * LiveTrainingJob
-         * @description One Baseten training job as the console lists it, stamped with deterministic `UUIDv5`s.
+         * @description One live training job as the console lists it, stamped with deterministic `UUIDv5`s.
          */
         LiveTrainingJob: {
-            /** Baseten Url */
-            baseten_url: string;
+            /** Console Url */
+            console_url?: string | null;
             /** Created At */
             created_at?: string | null;
             /**
@@ -5939,6 +7274,7 @@ export interface components {
              * @default false
              */
             evaluation: boolean;
+            job?: components["schemas"]["ContainerTrainingJob"] | null;
             /** Job Id */
             job_id?: string | null;
             /** Project Id */
@@ -5947,6 +7283,8 @@ export interface components {
             project_name?: string | null;
             /** Project Uuid */
             project_uuid?: string | null;
+            /** Provider */
+            provider?: string;
             /** Run Id */
             run_id?: string | null;
             /** Run Uuid */
@@ -5984,29 +7322,45 @@ export interface components {
             /** Job Id */
             job_id: string;
             /** Logs */
-            logs?: components["schemas"]["LogEntry"][];
+            logs?: components["schemas"]["TrainingLogEntry"][];
             progress?: components["schemas"]["TqdmProgress"] | null;
             run_progress?: components["schemas"]["RunProgress"] | null;
             /** Window Hours */
             window_hours: number;
         };
-        /**
-         * LogEntry
-         * @description One rendered scrollback line; structured records carry ``event`` and ``fields``.
-         */
+        /** LoRAConfig */
+        LoRAConfig: {
+            /**
+             * Alpha
+             * @default 32
+             */
+            alpha: number;
+            /**
+             * Dropout
+             * @default 0
+             */
+            dropout: number;
+            /**
+             * Rank
+             * @default 16
+             */
+            rank: number;
+            /**
+             * Target Modules
+             * @default []
+             */
+            target_modules: string[];
+        };
+        /** LogEntry */
         LogEntry: {
-            /** Event */
-            event?: string | null;
-            /** Fields */
-            fields?: {
-                [key: string]: unknown;
-            } | null;
+            /** Level */
+            level?: string | null;
             /** Message */
             message: string;
-            /** Replica */
-            replica?: string | null;
-            /** Time */
-            time?: string | null;
+            /** Replica Id */
+            replica_id?: string | null;
+            /** Timestamp */
+            timestamp?: string | null;
         };
         /**
          * LogFailure
@@ -6091,6 +7445,13 @@ export interface components {
             /** Sessions Repointed */
             sessions_repointed: number;
         };
+        /** MetricPoint */
+        MetricPoint: {
+            /** Timestamp Ms */
+            timestamp_ms: number;
+            /** Value */
+            value: number;
+        };
         /**
          * MetricReading
          * @description One graded curve, read; ``key`` is the wire key the run's
@@ -6145,6 +7506,20 @@ export interface components {
             /** Value */
             value?: number | null;
         };
+        /** MetricSeries */
+        MetricSeries: {
+            /** Labels */
+            labels?: {
+                [key: string]: string;
+            };
+            /** Metric */
+            metric: components["schemas"]["ServingMetricKey"] | string;
+            /**
+             * Points
+             * @default []
+             */
+            points: components["schemas"]["MetricPoint"][];
+        };
         /**
          * MetricTrend
          * @description Where one curve is going across the epochs read so far.
@@ -6178,10 +7553,40 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ModelList */
+        ModelList: {
+            /** Models */
+            models?: components["schemas"]["ModelRef"][];
+        };
         /** ModelOverview */
         ModelOverview: {
             /** Models */
             models: components["schemas"]["ServedModel"][];
+        };
+        /**
+         * ModelRef
+         * @description First-class `Model` entity with its own minted UUID.
+         */
+        ModelRef: {
+            /**
+             * Architecture
+             * @default
+             */
+            architecture: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Route
+             * @default
+             */
+            route: string;
+            /** Slug */
+            slug: string;
         };
         /**
          * MomentMetadata
@@ -6423,6 +7828,11 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * OtelSpanStatus
+         * @enum {string}
+         */
+        OtelSpanStatus: "STATUS_CODE_UNSET" | "STATUS_CODE_OK" | "STATUS_CODE_ERROR";
         /** PairTerm */
         "PairTerm-Input": {
             left: components["schemas"]["SemTerm-Input"];
@@ -6536,6 +7946,37 @@ export interface components {
              */
             stored: boolean;
         };
+        /**
+         * PhoneNumber
+         * @description A number the platform answers, and the agent that answers it.
+         */
+        PhoneNumber: {
+            /**
+             * Accountid
+             * @default
+             */
+            accountId: string;
+            /**
+             * Agentid
+             * @default
+             */
+            agentId: string;
+            /**
+             * Agentname
+             * @default
+             */
+            agentName: string;
+            /**
+             * Number
+             * @default
+             */
+            number: string;
+            /**
+             * Trunkid
+             * @default
+             */
+            trunkId: string;
+        };
         /** PhoneTransfer */
         PhoneTransfer: {
             /**
@@ -6613,6 +8054,95 @@ export interface components {
             when?: {
                 [key: string]: string;
             };
+        };
+        /** PostTrainingCheckpointsResponse */
+        PostTrainingCheckpointsResponse: {
+            /** Checkpoints */
+            checkpoints?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * PostTrainingSession
+         * @description Step-level post-training session (Baseten Loops, Fireworks Training API, Together Post-Training).
+         */
+        PostTrainingSession: {
+            /** Base Model */
+            base_model: string;
+            /** Config Sha256 */
+            config_sha256?: string | null;
+            /** Console Url */
+            console_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /**
+             * Current Step
+             * @default 0
+             */
+            current_step: number;
+            /** Dataset Id */
+            dataset_id?: string | null;
+            /** Error Message */
+            error_message?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @default post_training_session
+             * @constant
+             */
+            kind: "post_training_session";
+            lora?: components["schemas"]["LoRAConfig"] | null;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Method
+             * @default rl
+             * @enum {string}
+             */
+            method: "sft" | "dpo" | "rl" | "gdpo" | "know";
+            /** Name */
+            name: string;
+            /** Org Id */
+            org_id: string;
+            /**
+             * Output Artifact Ids
+             * @default []
+             */
+            output_artifact_ids: string[];
+            /**
+             * Placement
+             * @default serverless
+             * @enum {string}
+             */
+            placement: "serverless" | "dedicated";
+            /** Project Id */
+            project_id: string;
+            /** Provider */
+            provider: string;
+            /** Provider Job Id */
+            provider_job_id?: string | null;
+            /** Provider Project Id */
+            provider_project_id?: string | null;
+            /** Sampler Id */
+            sampler_id?: string | null;
+            /** Session Id */
+            session_id?: string | null;
+            /** @default PENDING */
+            status: components["schemas"]["RunStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at?: string;
         };
         /**
          * PredictedMetric
@@ -7158,6 +8688,51 @@ export interface components {
             version?: number | null;
         };
         /**
+         * RealtimeCallBrief
+         * @description Optional per-call context handed to the voice agent (campaign, account, lead, dossier, opener).
+         */
+        RealtimeCallBrief: {
+            /** Account Domain */
+            account_domain?: string | null;
+            /** Account Id */
+            account_id?: string | null;
+            /** Account Industry */
+            account_industry?: string | null;
+            /** Account Name */
+            account_name?: string | null;
+            /** Account Summary */
+            account_summary?: string | null;
+            /** Campaign Id */
+            campaign_id?: string | null;
+            /**
+             * Campaign Kind
+             * @description Tenant-defined campaign category
+             */
+            campaign_kind?: string | null;
+            /** Campaign Name */
+            campaign_name?: string | null;
+            /** Dossier */
+            dossier?: string | null;
+            /** Greeting */
+            greeting?: string | null;
+            /** Inbound Greeting */
+            inbound_greeting?: string | null;
+            /** Lead Email */
+            lead_email?: string | null;
+            /** Lead Id */
+            lead_id?: string | null;
+            /** Lead Name */
+            lead_name?: string | null;
+            /** Lead Title */
+            lead_title?: string | null;
+            /** Objective */
+            objective?: string | null;
+            /** Outbound Greeting */
+            outbound_greeting?: string | null;
+            /** Prior Touchpoints */
+            prior_touchpoints?: string[] | null;
+        };
+        /**
          * RealtimeCallCreateRequest
          * @description Have the agent call a phone number.
          */
@@ -7169,11 +8744,18 @@ export interface components {
              * @description LiveKit agent to dispatch; the platform's default when omitted
              */
             agent_name?: string | null;
+            /** @description Optional per-call campaign, account, lead, dossier, and opener context forwarded to the dispatched voice agent */
+            call_brief?: components["schemas"]["RealtimeCallBrief"] | null;
             /**
              * Client
              * @description Opaque identifier of the requester, such as a hash of the visitor's address, so one visitor is held to the per-client call limit
              */
             client?: string | null;
+            /**
+             * From Number
+             * @description Optional caller ID DID in E.164 form owned by the carrier trunk. Omitted: the trunk's default number is used
+             */
+            from_number?: string | null;
             /**
              * Participant Name
              * @description Display name of the phone participant in the room
@@ -7184,6 +8766,11 @@ export interface components {
              * @description The number to call, in E.164 form
              */
             to_number: string;
+            /**
+             * Webhook Url
+             * @description Optional HTTPS callback URL recorded on the call for disposition delivery
+             */
+            webhook_url?: string | null;
         };
         /**
          * RealtimeCallCreateResponse
@@ -7192,6 +8779,8 @@ export interface components {
         RealtimeCallCreateResponse: {
             /** Event Topic */
             event_topic: string;
+            /** From Number */
+            from_number?: string | null;
             /** Participant Identity */
             participant_identity: string;
             /** Room Name */
@@ -7203,10 +8792,40 @@ export interface components {
             to_number: string;
         };
         /**
+         * RealtimeCallDisposition
+         * @enum {string}
+         */
+        RealtimeCallDisposition: "ringing" | "answered_human" | "answered_machine" | "busy" | "no_answer" | "rejected_603_plus" | "failed" | "completed";
+        /**
          * RealtimeCallStatus
          * @enum {string}
          */
-        RealtimeCallStatus: "ringing";
+        RealtimeCallStatus: "ringing" | "active" | "completed" | "failed";
+        /**
+         * RealtimeCallStatusResponse
+         * @description Live or terminal SIP and AMD disposition for a placed call.
+         */
+        RealtimeCallStatusResponse: {
+            /** Amd Result */
+            amd_result?: string | null;
+            call_brief?: components["schemas"]["RealtimeCallBrief"] | null;
+            disposition: components["schemas"]["RealtimeCallDisposition"];
+            /** From Number */
+            from_number?: string | null;
+            /** Room Name */
+            room_name: string;
+            /** Session Id */
+            session_id: string;
+            /** Sip Call Status */
+            sip_call_status?: string | null;
+            /** Sip Status Code */
+            sip_status_code?: number | null;
+            /** Sip Status Message */
+            sip_status_message?: string | null;
+            status: components["schemas"]["RealtimeCallStatus"];
+            /** To Number */
+            to_number?: string | null;
+        };
         /**
          * RealtimeSessionCreateRequest
          * @description Create a realtime analysis room, or join one that already exists.
@@ -7825,6 +9444,11 @@ export interface components {
             verdict: components["schemas"]["ReadingVerdict"];
         };
         /**
+         * RunStatus
+         * @enum {string}
+         */
+        RunStatus: "PENDING" | "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "STOPPED";
+        /**
          * RunStatusReport
          * @description Where the run is, and whether it hit its prediction.
          */
@@ -7927,6 +9551,70 @@ export interface components {
          * @enum {string}
          */
         Scope: "SCOPE_MOVE" | "SCOPE_COMMON_GROUND" | "SCOPE_CALLER_COMMITMENTS" | "SCOPE_TOP_ISSUE" | "SCOPE_ANY_ISSUE";
+        /** SecretDeleteResponse */
+        SecretDeleteResponse: {
+            /**
+             * Deleted
+             * @default true
+             */
+            deleted: boolean;
+            /** Secret Ref */
+            secret_ref: string;
+        };
+        /**
+         * SecretKind
+         * @enum {string}
+         */
+        SecretKind: "api_key" | "mcp_oauth" | "secret";
+        /** SecretListResponse */
+        SecretListResponse: {
+            /**
+             * Secrets
+             * @default []
+             */
+            secrets: components["schemas"]["SecretMetadata"][];
+        };
+        /** SecretMetadata */
+        SecretMetadata: {
+            /** Created At */
+            created_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Fingerprint
+             * @default
+             */
+            fingerprint: string;
+            kind: components["schemas"]["SecretKind"];
+            /**
+             * Scopes
+             * @default []
+             */
+            scopes: string[];
+            /** Secret Ref */
+            secret_ref: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Verification Error */
+            verification_error?: string | null;
+            /** Verified At */
+            verified_at?: string | null;
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
+        };
+        /** SecretPutRequest */
+        SecretPutRequest: {
+            /** @default secret */
+            kind: components["schemas"]["SecretKind"];
+            /**
+             * Value
+             * Format: password
+             */
+            value: string;
+        };
         /** Selection */
         Selection: {
             /**
@@ -7988,33 +9676,31 @@ export interface components {
          * @enum {string}
          */
         SemioticClass: "SEMIOTIC_CLASS_CARDINAL" | "SEMIOTIC_CLASS_DECIMAL" | "SEMIOTIC_CLASS_MONEY" | "SEMIOTIC_CLASS_DATE" | "SEMIOTIC_CLASS_TIME" | "SEMIOTIC_CLASS_TELEPHONE";
-        /** ServedModel */
+        /**
+         * ServedModel
+         * @description One served fleet service with its canonical deployments and component roster.
+         */
         ServedModel: {
             /** Components */
             components?: components["schemas"]["ServingComponentState"][];
             /** Deployments */
-            deployments?: {
-                [key: string]: unknown;
-            }[];
+            deployments?: components["schemas"]["Deployment"][];
+            endpoint: components["schemas"]["Endpoint"];
             /** Key */
             key: string;
             /** Label */
             label: string;
-            /** Model */
-            model?: {
-                [key: string]: unknown;
-            } | null;
-            /** Model Id */
-            model_id?: string | null;
-            /** Uuid */
-            uuid?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Service */
+            service?: string | null;
         };
         /**
          * ServingComponent
-         * @description One piece of the live path. The value is the wire spelling.
+         * @description One model or engine component running inside a fleet service.
          * @enum {string}
          */
-        ServingComponent: "mimi" | "prosody_ssm" | "nemotron" | "sortformer" | "titanet" | "phonetics" | "gateway";
+        ServingComponent: "mimi" | "prosody_ssm" | "nemotron" | "sortformer" | "titanet" | "phonetics" | "personaplex" | "reasoning" | "encoder" | "know_adapter" | "semantics" | "gateway";
         /**
          * ServingComponentState
          * @description One component this deployment runs, and the weights it loads.
@@ -8052,7 +9738,7 @@ export interface components {
         };
         /**
          * ServingLogRecord
-         * @description One line a replica emitted, as the OTLP record declared it.
+         * @description One line a replica or LiveKit/agent pod emitted, as the OTLP record declared it.
          */
         ServingLogRecord: {
             /**
@@ -8060,7 +9746,8 @@ export interface components {
              * Format: date-time
              */
             at: string;
-            component?: components["schemas"]["ServingComponent"] | null;
+            /** Component */
+            component?: components["schemas"]["ServingComponent"] | components["schemas"]["LiveKitService"] | null;
             /** Deployment Id */
             deployment_id?: string | null;
             /** Environment */
@@ -8078,6 +9765,12 @@ export interface components {
             /** Trace */
             trace?: string | null;
         };
+        /**
+         * ServingMetricKey
+         * @description Canonical provider-agnostic serving metric keys exposed by ProsodyInference.
+         * @enum {string}
+         */
+        ServingMetricKey: "response_time" | "requests" | "replicas" | "gpu" | "cpu";
         /**
          * SessionAnalysisResponse
          * @description One session's durable post-call record, served as stored.
@@ -8702,6 +10395,37 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** StartPostTrainingRequest */
+        StartPostTrainingRequest: {
+            /** Basemodel */
+            baseModel: string;
+            /**
+             * Method
+             * @default rl
+             * @enum {string}
+             */
+            method: "sft" | "dpo" | "rl" | "gdpo" | "know";
+            /** Name */
+            name: string;
+            /**
+             * Orgid
+             * @default prosodyai
+             */
+            orgId: string;
+            /**
+             * Placement
+             * @default serverless
+             * @enum {string}
+             */
+            placement: "serverless" | "dedicated";
+            /**
+             * Projectid
+             * @default loops
+             */
+            projectId: string;
+            /** Provider */
+            provider?: string | null;
+        };
         /** State */
         State: {
             /**
@@ -9146,6 +10870,34 @@ export interface components {
         TrainingEventBatch: {
             /** Events */
             events: components["schemas"]["TrainingEvent"][];
+        };
+        /**
+         * TrainingJobMetricsResponse
+         * @description Provider-agnostic training job telemetry series.
+         */
+        TrainingJobMetricsResponse: {
+            /** Job Id */
+            job_id: string;
+            /** Series */
+            series?: components["schemas"]["MetricSeries"][];
+        };
+        /**
+         * TrainingLogEntry
+         * @description One rendered training scrollback line; structured records carry ``event`` and ``fields``.
+         */
+        TrainingLogEntry: {
+            /** Event */
+            event?: string | null;
+            /** Fields */
+            fields?: {
+                [key: string]: unknown;
+            } | null;
+            /** Message */
+            message: string;
+            /** Replica */
+            replica?: string | null;
+            /** Time */
+            time?: string | null;
         };
         /** TrainingSchema */
         TrainingSchema: {
@@ -10398,6 +12150,133 @@ export interface operations {
             };
         };
     };
+    list_numbers_v1_accounts__account__phone_numbers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListNumbersResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    assign_number_v1_accounts__account__phone_numbers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Prosody-Agent-Name"?: string | null;
+            };
+            path: {
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignNumberRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignNumberResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_number_v1_accounts__account__phone_numbers__number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignNumberResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     get_policy_v1_accounts__account__policies__policy__get: {
         parameters: {
             query?: {
@@ -10666,10 +12545,15 @@ export interface operations {
     list_evals_v1_admin_evals_get: {
         parameters: {
             query?: {
+                model_id?: string | null;
+                group_id?: string | null;
+                benchmark_id?: string | null;
                 target_id?: string | null;
                 spec_id?: string | null;
                 checkpoint_id?: string | null;
                 run_id?: string | null;
+                include_payload?: boolean;
+                limit?: number | null;
             };
             header?: {
                 "X-Admin-Key"?: string | null;
@@ -10736,6 +12620,210 @@ export interface operations {
             };
         };
     };
+    list_benchmarks_v1_admin_evals_benchmarks_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BenchmarkList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_benchmark_v1_admin_evals_benchmarks_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBenchmarkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BenchmarkRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_eval_groups_v1_admin_evals_groups_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalGroupList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_eval_group_v1_admin_evals_groups_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEvalGroupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalGroupRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_eval_models_v1_admin_evals_models_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_eval_model_v1_admin_evals_models_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateModelRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_eval_specs_v1_admin_evals_specs_get: {
         parameters: {
             query?: never;
@@ -10768,10 +12856,43 @@ export interface operations {
             };
         };
     };
+    sync_evals_from_control_plane_v1_admin_evals_sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalSyncResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_eval_v1_admin_evals__eval_id__get: {
         parameters: {
             query?: {
                 run_id?: string | null;
+                include_payload?: boolean;
             };
             header?: {
                 "X-Admin-Key"?: string | null;
@@ -11146,7 +13267,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["DeploymentActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -11182,7 +13303,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["Deployment"];
                 };
             };
             /** @description Validation Error */
@@ -11232,6 +13353,40 @@ export interface operations {
             };
         };
     };
+    model_environments_v1_admin_model_environments_get: {
+        parameters: {
+            query?: {
+                model?: string;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     deployment_logs_v1_admin_model_logs_get: {
         parameters: {
             query: {
@@ -11256,7 +13411,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["DeploymentLogsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -11292,7 +13447,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["DeploymentMetricsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -11342,6 +13497,7 @@ export interface operations {
         parameters: {
             query?: {
                 deployment?: string | null;
+                component?: string | null;
                 hours?: number;
                 limit?: number;
             };
@@ -11361,6 +13517,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServingLogPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deployment_startups_v1_admin_model_startups_get: {
+        parameters: {
+            query: {
+                model: string;
+                deployment: string;
+                hours?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -11580,6 +13772,186 @@ export interface operations {
             };
         };
     };
+    deploy_post_training_checkpoint_v1_admin_post_training_checkpoints__checkpoint_id__deploy_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeployPostTrainingCheckpointRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_post_training_session_v1_admin_post_training_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPostTrainingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostTrainingSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_post_training_session_v1_admin_post_training_sessions__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostTrainingSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_post_training_checkpoints_v1_admin_post_training_sessions__run_id__checkpoints_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostTrainingCheckpointsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deactivate_post_training_session_v1_admin_post_training_sessions__run_id__deactivate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_probe_results_v1_admin_probe_results_get: {
         parameters: {
             query?: {
@@ -11638,6 +14010,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    telemetry_health_v1_admin_telemetry_health_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseHealthResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    telemetry_operation_latency_v1_admin_telemetry_latency_get: {
+        parameters: {
+            query?: {
+                service?: string | null;
+                minutes?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseLatencyReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_telemetry_logs_v1_admin_telemetry_logs_get: {
+        parameters: {
+            query?: {
+                trace_id?: string | null;
+                service?: string | null;
+                min_severity?: number | null;
+                session_id?: string | null;
+                minutes?: number;
+                limit?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseLogPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_telemetry_traces_v1_admin_telemetry_traces_get: {
+        parameters: {
+            query?: {
+                service?: string | null;
+                span_name?: string | null;
+                session_id?: string | null;
+                status_code?: components["schemas"]["OtelSpanStatus"] | null;
+                min_duration_ms?: number | null;
+                minutes?: number;
+                limit?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseTracePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_telemetry_trace_v1_admin_telemetry_traces__trace_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                trace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseTraceWaterfall"];
                 };
             };
             /** @description Validation Error */
@@ -12135,6 +14687,38 @@ export interface operations {
             };
         };
     };
+    get_training_capacity_v1_admin_training_runs_capacity_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_event_runs_v1_admin_training_runs_events_recent_get: {
         parameters: {
             query?: {
@@ -12191,7 +14775,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["ContainerTrainingJob"];
                 };
             };
             /** @description Validation Error */
@@ -12296,6 +14880,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveTrainingLogs"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_live_training_metrics_v1_admin_training_runs_live__project_id___job_id__metrics_get: {
+        parameters: {
+            query?: {
+                hours?: number;
+                step_seconds?: number | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingJobMetricsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recreate_live_training_job_v1_admin_training_runs_live__project_id___job_id__recreate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContainerTrainingJob"];
                 };
             };
             /** @description Validation Error */
@@ -13522,6 +16179,86 @@ export interface operations {
             };
         };
     };
+    register_connector_v1_connectors_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectorRegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorStatus"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    connector_oauth_client_metadata_v1_connectors_oauth_client_metadata_json_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorOAuthClientMetadata"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     complete_connector_oauth_v1_connectors_oauth_complete_post: {
         parameters: {
             query?: never;
@@ -13606,9 +16343,53 @@ export interface operations {
             };
         };
     };
+    search_connector_registry_v1_connectors_registry_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorRegistryResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     delete_connector_v1_connectors__secret_ref__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                remove_registration?: boolean;
+            };
             header?: never;
             path: {
                 secret_ref: string;
@@ -13668,6 +16449,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectorStatus"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_connector_grants_v1_connectors__secret_ref__grants_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secret_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectorGrantsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorGrantsResponse"];
                 };
             };
             /** @description The request was refused. */
@@ -14167,7 +16992,9 @@ export interface operations {
     create_realtime_call_v1_realtime_calls_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -14184,6 +17011,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RealtimeCallCreateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_realtime_call_v1_realtime_calls__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RealtimeCallStatusResponse"];
                 };
             };
             /** @description Validation Error */
@@ -14255,6 +17113,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tenant_secrets_v1_secrets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretListResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_tenant_secret_v1_secrets__secret_ref__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secret_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecretPutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretMetadata"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_tenant_secret_v1_secrets__secret_ref__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secret_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretDeleteResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
