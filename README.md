@@ -37,9 +37,9 @@ This SDK exposes two transports, named after the API's own prefixes:
 Around them sit the resources that outlive one call: `prosody.speakers` for
 the speaker directory, biometric release consent, and enrollment; `prosody.memory.recall`
 for a saved person's significant moments; `prosody.connectors` for OAuth 2.1 and API-key
-MCP integrations; `prosody.kpi` for tenant KPI schemas and adapters; `prosody.sessions`
-for stored session records; and `prosody.control` for voice agents, policies, and QA
-simulations.
+MCP integrations; `prosody.kpi` for call outcome scorecards; `prosody.sessions`
+for stored session records; and `prosody.control` for account limits and agent
+configuration.
 
 ## Features
 
@@ -50,10 +50,9 @@ simulations.
 - **Memory recall** of a saved person's significant moments
 - **Voice agents** configured from tool calls, a knowledge base, connectors, roles and a conversational flow
 - **Acoustic IPA transcription**: timed phoneme segments read off the audio itself
-- **Connectors & Simulations**: OAuth 2.1 / API-key MCP connector management (`prosody.connectors`) and tenant QA simulation decks/runs (`prosody.control`)
+- **Connectors**: OAuth 2.1 / API-key MCP connector management (`prosody.connectors`)
 - **KPIs & Sessions**: KPI schemas, adapters, session labels/predictions (`prosody.kpi`) and stored session records (`prosody.sessions`)
-- **Semantic Tool Dispatch**: `SemanticToolDispatcher` and `defineSemanticTool` over Rust `DynamicState` / `UuidHamt` tool derivations
-- **Typed readouts & generated contracts**: OpenAPI (`types:control`) and stream (`types:stream`) codegen, `AbortSignal`, `Symbol.asyncDispose`, and `isRetryable` error hierarchy
+- **Typed readouts & generated contracts**: OpenAPI and stream codegen, `AbortSignal`, `Symbol.asyncDispose`, and `isRetryable` error hierarchy
 - **Strict TypeScript**, zero runtime dependencies, ESM, tree-shakeable (CI and release on Node 26 LTS; `engines.node >= 20`)
 
 ## Installation
@@ -206,24 +205,19 @@ measurementSeries(raw, 'stress.loudness');
 
 ## Phonetics
 
-`prosody.ipa` transcribes what the audio *sounds like*: IPA symbols with
-their timings, read off the acoustic stream itself — no transcript, no
-dictionary. One 80ms frame is roughly one phoneme, so "nope" versus "mope"
-is decided by the word-initial nasal's spectrum:
+`prosody.ipa` transcribes what the audio *sounds like*: timed IPA symbols
+read directly from the acoustic stream on the 80 ms frame grid, so "nope"
+and "mope" separate by the word-initial nasal's spectrum:
 
 ```typescript
 const result = await prosody.ipa('./nope.wav');
 
 result.ipa;       // "noʊp"
-result.segments;  // [{ ipa: 'n', start_s: 0, end_s: 0.16, confidence: 0.91 }, …]
+result.segments;  // [{ ipa: 'n', start_s: 0, end_s: 0.16 }, …]
 ```
 
-Each segment is one symbol's run on the 80ms grid with its mean posterior
-confidence. Word boundaries arrive as spaces, so `result.ipa` reads as
-spaced words. The head is a CTC classifier on frozen Mimi latents, trained
-against silver labels from a wav2vec2 phoneme recognizer; the eval report
-(per-phoneme error rate and the nasal confusions) publishes alongside the
-model.
+Each segment is one symbol's run on the 80 ms grid, with word boundaries
+separated by spaces so `result.ipa` reads as spaced words.
 
 ## Speaker directory and enrollment
 
@@ -284,18 +278,9 @@ const call = await prosody.realtime.createCall({
 await prosody.realtime.endCall(call.session_id);
 ```
 
-## Agents and Stripe payments
+## Connecting remote MCP integrations
 
-An agent is declarative configuration in an account, written through
-`prosody.control`. It combines instructions, HTTP tools, a knowledge base,
-managed MCP connectors (`prosody.connectors`), speaker roles, and a multi-stage
-conversation flow (`policy`). Every write creates a new immutable version, and
-each call stays pinned to the version it started with.
-
-### 1. Connect and verify Stripe (`prosody.connectors`)
-
-Attach your Stripe account over OAuth 2.1 (or a restricted Stripe API key), then
-probe the live MCP server (`https://mcp.stripe.com`) before granting it to an agent:
+Attach an external Streamable HTTP MCP server (such as Stripe, your CRM, or your helpdesk) over OAuth 2.1 or an encrypted organization API key, then test the live connection and discover its tools before granting per-agent permissions in **Console → Connectors**:
 
 ```typescript
 import { ProsodyClient } from '@prosodyai/sdk';
@@ -309,148 +294,17 @@ const oauth = await prosody.connectors.startOAuth({
   redirect_uri: 'https://app.example.com/integrations/stripe/callback',
 });
 
-// Option B: restricted Stripe API key stored under your tenant secret ref
+// Option B: restricted API key stored in your organization's encrypted vault
 await prosody.connectors.putCredential('stripe_live', {
   api_key: process.env.STRIPE_RESTRICTED_KEY!,
 });
 
-// Verify the live MCP handshake and inspect the tools Stripe exposes
+// Verify the live MCP handshake and inspect the tools the server exposes
 const check = await prosody.connectors.test('stripe_live', { connector_id: 'stripe' });
-if (!check.ok) throw new Error(`Stripe connector failed: ${check.error}`);
+if (!check.ok) throw new Error(`Connector check failed: ${check.error}`);
 ```
 
-### 2. Grant operation-scoped Stripe tools per stage and speaker
-
-Stripe's MCP server routes operations through `stripe_api_read` and
-`stripe_api_write` keyed by `stripe_api_operation_id`. Separate read-only
-pricing lookups from payment-link creation with explicit `limits`, `effect`,
-`requires`, `roles`, and stage-scoped `policy.states`:
-
-```typescript
-import type { AgentConfig } from '@prosodyai/sdk';
-
-const config: AgentConfig = {
-  selections: [],
-  language: 'en',
-  instructions:
-    'You are the sales line for Acme. Answer pricing questions using live Stripe ' +
-    'prices, never invent a price, and never ask for card numbers by voice.',
-  greeting: 'Hi, thanks for calling Acme. What plan are you looking at today?',
-  knowledge: [
-    {
-      title: 'Checkout policy',
-      content: 'All purchases complete on a hosted Stripe Payment Link sent to the buyer.',
-    },
-  ],
-  roles: [
-    {
-      name: 'approved_buyer',
-      people: ['per_01J...'],           // resolved by ProsodySSM voice identity
-      phoneNumbers: ['+14155550199'],   // or verified PSTN caller ID
-    },
-  ],
-  tools: [
-    {
-      name: 'send_payment_link',
-      description: 'Email or SMS the generated Stripe Payment Link URL to the caller.',
-      parameters: {
-        type: 'object',
-        properties: {
-          destination: { type: 'string', description: 'Confirmed email or E.164 phone' },
-          payment_link_url: { type: 'string', description: 'URL returned by PostPaymentLinks' },
-        },
-        required: ['destination', 'payment_link_url'],
-      },
-      effect: 'TOOL_EFFECT_WRITE',
-      http: { url: 'https://api.example.com/prosody/send-link', secretRef: 'acme-tools', timeoutMs: 8000 },
-      roles: [],
-    },
-  ],
-  connectors: [
-    // Read-only catalog & price lookup: available to any caller during pricing
-    {
-      connectorId: 'stripe',
-      url: '',
-      secretRef: 'stripe_live',
-      effect: 'TOOL_EFFECT_READ',
-      tools: ['stripe_api_read'],
-      limits: [
-        {
-          tool: 'stripe_api_read',
-          argument: 'stripe_api_operation_id',
-          values: ['GetProducts', 'GetProductsId', 'GetPrices'],
-        },
-      ],
-      roles: [],
-    },
-    // Write grant: ONLY PostPaymentLinks, ONLY for recognized callers holding approved_buyer
-    {
-      connectorId: 'stripe',
-      url: '',
-      secretRef: 'stripe_live',
-      effect: 'TOOL_EFFECT_WRITE',
-      requires: 'IDENTITY_REQUIREMENT_RECOGNIZED',
-      tools: ['stripe_api_write'],
-      limits: [
-        {
-          tool: 'stripe_api_write',
-          argument: 'stripe_api_operation_id',
-          values: ['PostPaymentLinks'],
-        },
-      ],
-      roles: ['approved_buyer'],
-    },
-  ],
-  policy: {
-    initial: 'pricing',
-    states: [
-      {
-        name: 'pricing',
-        goal: 'Look up current Stripe products and prices and answer questions accurately.',
-        tools: ['stripe_api_read'],
-        on: { ready_to_buy: 'checkout' },
-        when: { ready_to_buy: 'the caller chose a plan and asked for a checkout link' },
-      },
-      {
-        name: 'checkout',
-        goal: 'Create a Stripe Payment Link for the chosen price and send it to the caller.',
-        tools: ['stripe_api_read', 'stripe_api_write', 'send_payment_link'],
-        on: { 'tool.send_payment_link.ok': 'closing' },
-        when: {},
-      },
-      {
-        name: 'closing',
-        goal: 'Confirm they received the Stripe link and say goodbye.',
-        tools: [],
-        on: {},
-        when: {},
-      },
-    ],
-  },
-};
-
-const { body } = await prosody.control.createAgent(
-  'acme',
-  { accountId: 'acme', displayName: 'Acme Sales', config },
-  crypto.randomUUID(),
-);
-
-// Dial a buyer with the published agent
-const call = await prosody.realtime.createCall({
-  to_number: '+14155550199',
-  agent: { account_id: 'acme', agent_id: body.agent!.id },
-});
-```
-
-- **Least-privilege Stripe grants**: because `limits` pins `stripe_api_operation_id`
-  to `GetProducts`, `GetProductsId`, `GetPrices`, and `PostPaymentLinks`, the
-  agent cannot read customer PII, charge cards directly, or issue refunds.
-- **Stage-scoped tool visibility**: `stripe_api_write` and `send_payment_link`
-  do not exist in `pricing` and only enter scope once the flow transitions to
-  `checkout`.
-- **Voice-backed speaker roles**: `requires` and `roles` are enforced from the
-  listening model's committed `person_id` or verified caller phone number, never
-  from what a caller claims to be.
+Configure per-agent read/write access, caller verification requirements, speaker roles, and stage-scoped tool visibility directly in Agent Studio (**Console → Agents** and **Console → Connectors**), then dial or open web sessions with `prosody.realtime.createCall()` or `prosody.realtime.createSession()`.
 
 ## Configuration
 
