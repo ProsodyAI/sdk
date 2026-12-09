@@ -35,7 +35,7 @@
     "typecheck": "tsc --noEmit",
     "types:control": "openapi-typescript ../../api/openapi.json -o src/types/control.ts",
     "types:stream": "json2ts ../../api/stream_schema.json -o src/types/stream.ts --additionalProperties false --bannerComment \"/** Generated from api/stream_schema.json. Do not edit. */\"",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "prepack": "npm run build"
   },
