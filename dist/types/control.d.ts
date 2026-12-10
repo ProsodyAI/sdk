@@ -353,6 +353,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/adapters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Adapter Artifacts */
+        get: operations["list_adapter_artifacts_v1_admin_adapters_get"];
+        put?: never;
+        /** Upsert Adapter Artifact */
+        post: operations["upsert_adapter_artifact_v1_admin_adapters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/adapters/{adapter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Adapter Artifact */
+        get: operations["get_adapter_artifact_v1_admin_adapters__adapter_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/call-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mint a short-lived signed call token for operator/simulator dispatches */
+        post: operations["mint_admin_call_token_v1_admin_call_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/code/index": {
         parameters: {
             query?: never;
@@ -516,6 +568,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/evals/publishable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Publishable Evals
+         * @description Return only benchmark evaluations that pass the real-provenance publishability validator.
+         *
+         *     Single source of truth consumed by Next.js public pages and `/api/public/evals`:
+         *     queries active verified champions from Postgres, validates each against
+         *     `validate_publishable_eval` (benchmark allowlist, model-spec alignment,
+         *     passed gates, and completed compute/training provenance), and strips
+         *     internal run IDs, payloads, notes, and admin URLs.
+         */
+        get: operations["list_publishable_evals_v1_admin_evals_publishable_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/evals/specs": {
         parameters: {
             query?: never;
@@ -568,6 +646,26 @@ export interface paths {
          * @description Fetch a single evaluation object directly by its UUID.
          */
         get: operations["get_eval_v1_admin_evals__eval_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/evals/{eval_id}/publishability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Eval Publishability
+         * @description Run the real-provenance publishability validator against one evaluation record.
+         */
+        get: operations["get_eval_publishability_v1_admin_evals__eval_id__publishability_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -694,6 +792,45 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Compute Jobs */
+        get: operations["list_compute_jobs_v1_admin_jobs_get"];
+        put?: never;
+        /**
+         * Create Compute Job
+         * @description Pre-mint a Prosody `ComputeJob` (UUIDv7) before external provider submission.
+         */
+        post: operations["create_compute_job_v1_admin_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Compute Job */
+        get: operations["get_compute_job_v1_admin_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Compute Job */
+        patch: operations["update_compute_job_v1_admin_jobs__job_id__patch"];
         trace?: never;
     };
     "/v1/admin/kpi/orgs/{org_id}/adapters": {
@@ -958,6 +1095,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/objects/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Browse Objects
+         * @description Browse one prefix level of a logical storage namespace as canonical ``StorageObject``s.
+         */
+        get: operations["browse_objects_v1_admin_objects_browse_get"];
+        put?: never;
+        /**
+         * Object Browse Action
+         * @description Return a short-lived read URL or bounded UTF-8 text preview for one stored object.
+         */
+        post: operations["object_browse_action_v1_admin_objects_browse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/objects/{object_id}": {
         parameters: {
             query?: never;
@@ -1146,7 +1307,7 @@ export interface paths {
         };
         /**
          * Telemetry Health
-         * @description ClickHouse OTel connectivity and row counts across traces, logs, and metrics.
+         * @description ClickHouse OTel connectivity, table row counts, and active services/workflows/roles.
          */
         get: operations["telemetry_health_v1_admin_telemetry_health_get"];
         put?: never;
@@ -1189,6 +1350,26 @@ export interface paths {
          * @description Structured OpenTelemetry log records from ClickHouse `otel_logs`.
          */
         get: operations["list_telemetry_logs_v1_admin_telemetry_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/telemetry/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Telemetry Workflow Summary
+         * @description Workflow, scope, role, and service breakdown across ClickHouse `otel_traces`.
+         */
+        get: operations["telemetry_workflow_summary_v1_admin_telemetry_summary_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1426,6 +1607,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/training-goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Training Goals */
+        get: operations["list_training_goals_v1_admin_training_goals_get"];
+        put?: never;
+        /** Upsert Training Goal */
+        post: operations["upsert_training_goal_v1_admin_training_goals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-goals/{goal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Training Goal */
+        get: operations["get_training_goal_v1_admin_training_goals__goal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/training-runs": {
         parameters: {
             query?: never;
@@ -1521,7 +1737,7 @@ export interface paths {
         put?: never;
         /**
          * Launch Remote Training Job
-         * @description Create a remote job on `project_id` pulling code via `git` and inputs by `StorageObject` UUID.
+         * @description Create a remote job on `project_id` with a pre-minted Prosody `ComputeJob` UUID.
          */
         post: operations["launch_remote_training_job_v1_admin_training_runs_jobs_post"];
         delete?: never;
@@ -1565,6 +1781,66 @@ export interface paths {
          *     visible before any artifacts land in object storage.
          */
         get: operations["get_live_training_jobs_v1_admin_training_runs_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-runs/live/{project_id}/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Live Training Job
+         * @description Inspect a single live or recent training job directly by (project_id, job_id).
+         */
+        get: operations["get_live_training_job_v1_admin_training_runs_live__project_id___job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-runs/live/{project_id}/{job_id}/artifacts/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Live Training Artifact Json
+         * @description Read one JSON artifact from a training job's latest synced checkpoint.
+         */
+        get: operations["get_live_training_artifact_json_v1_admin_training_runs_live__project_id___job_id__artifacts__filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-runs/live/{project_id}/{job_id}/checkpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Live Training Checkpoints
+         * @description List provider checkpoints for a single training job.
+         */
+        get: operations["get_live_training_checkpoints_v1_admin_training_runs_live__project_id___job_id__checkpoints_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1624,7 +1900,7 @@ export interface paths {
         put?: never;
         /**
          * Recreate Live Training Job
-         * @description Recreate an existing training job from its recorded spec.
+         * @description Recreate an existing training job and mint a fresh retry ComputeJob (never reusing PROSODY_JOB_ID).
          */
         post: operations["recreate_live_training_job_v1_admin_training_runs_live__project_id___job_id__recreate_post"];
         delete?: never;
@@ -2411,6 +2687,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/knowledge-bases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Knowledge Bases */
+        get: operations["list_knowledge_bases_v1_knowledge_bases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge-bases/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Knowledge Base */
+        get: operations["get_knowledge_base_v1_knowledge_bases__name__get"];
+        /** Put Knowledge Base */
+        put: operations["put_knowledge_base_v1_knowledge_bases__name__put"];
+        post?: never;
+        /** Delete Knowledge Base */
+        delete: operations["delete_knowledge_base_v1_knowledge_bases__name__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge-bases/{name}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Documents */
+        get: operations["get_documents_v1_knowledge_bases__name__documents_get"];
+        put?: never;
+        /** Add Document */
+        post: operations["add_document_v1_knowledge_bases__name__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge-bases/{name}/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_document_v1_knowledge_bases__name__documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge-bases/{name}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search Knowledge Base */
+        post: operations["search_knowledge_base_v1_knowledge_bases__name__search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/kpi/adapters": {
         parameters: {
             query?: never;
@@ -2545,6 +2909,42 @@ export interface paths {
          */
         post: operations["transcribe_ipa_v1_phonetics_ipa_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plugins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plugins */
+        get: operations["list_plugins_v1_plugins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plugins/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plugin */
+        get: operations["get_plugin_v1_plugins__name__get"];
+        /** Put Plugin */
+        put: operations["put_plugin_v1_plugins__name__put"];
+        post?: never;
+        /** Delete Plugin */
+        delete: operations["delete_plugin_v1_plugins__name__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2733,6 +3133,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Skills */
+        get: operations["list_skills_v1_skills_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/skills/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skill */
+        get: operations["get_skill_v1_skills__name__get"];
+        /** Put Skill */
+        put: operations["put_skill_v1_skills__name__put"];
+        post?: never;
+        /** Delete Skill */
+        delete: operations["delete_skill_v1_skills__name__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/stream/health": {
         parameters: {
             query?: never;
@@ -2818,6 +3254,146 @@ export interface paths {
          * @description Grant or withdraw synthesis capture for one active acoustic speaker.
          */
         post: operations["update_synthesis_reference_consent_v1_stream_sessions__session_id__synthesis_reference_consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/latency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenant Telemetry Latency
+         * @description Per-operation p50/p95/p99 latency quantiles strictly scoped to this workspace.
+         */
+        get: operations["tenant_telemetry_latency_v1_telemetry_latency_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenant Telemetry Logs
+         * @description Structured telemetry logs strictly scoped to this workspace.
+         */
+        get: operations["tenant_telemetry_logs_v1_telemetry_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenant Telemetry Runs
+         * @description Organization-scoped processing runs and stage timing breakdown.
+         */
+        get: operations["tenant_telemetry_runs_v1_telemetry_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenant Telemetry Status
+         * @description Telemetry pipeline availability and recent scoped trace summary for this workspace.
+         */
+        get: operations["tenant_telemetry_status_v1_telemetry_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenant Telemetry Summary
+         * @description Workflow and service latency summary strictly scoped to this workspace.
+         */
+        get: operations["tenant_telemetry_summary_v1_telemetry_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/traces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenant Telemetry Traces
+         * @description Organization-scoped trace spans, newest first.
+         */
+        get: operations["tenant_telemetry_traces_v1_telemetry_traces_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/traces/{trace_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenant Telemetry Trace Detail
+         * @description Span waterfall and correlated logs for one trace owned by this workspace.
+         */
+        get: operations["tenant_telemetry_trace_detail_v1_telemetry_traces__trace_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3082,6 +3658,190 @@ export interface components {
             push?: components["schemas"]["Push-Output"] | null;
             resolve?: components["schemas"]["Resolve-Output"] | null;
         };
+        /** AdapterArtifact */
+        "AdapterArtifact-Input": {
+            /** Base Model */
+            base_model: string;
+            /** Baseten Target */
+            baseten_target?: (components["schemas"]["BdnHotloadTarget"] | components["schemas"]["EngineBuilderLoraTarget"] | components["schemas"]["LoopsCheckpointTarget"]) | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /** Fusion Max Rel Error */
+            fusion_max_rel_error?: number | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Kill Gates */
+            kill_gates?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Kind
+             * @default adapter
+             * @constant
+             */
+            kind: "adapter";
+            lora?: components["schemas"]["LoRAConfig"] | null;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /** @default lora */
+            method: components["schemas"]["AdapterMethod"];
+            /** Model Id */
+            model_id?: string | null;
+            /** Model Slug */
+            model_slug?: string | null;
+            /** Name */
+            name: string;
+            peft_config?: components["schemas"]["PeftAdapterConfig"] | null;
+            project: components["schemas"]["Project"];
+            /**
+             * Promoted To Production
+             * @default false
+             */
+            promoted_to_production: boolean;
+            /** Provider Adapter Ref */
+            provider_adapter_ref?: string | null;
+            /** Source Job Id */
+            source_job_id?: string | null;
+            storage?: components["schemas"]["StorageObject-Input"] | null;
+            /** Tensors */
+            tensors?: number | null;
+            /**
+             * Unfused Fp32
+             * @default false
+             */
+            unfused_fp32: boolean;
+        };
+        /** AdapterArtifact */
+        "AdapterArtifact-Output": {
+            /** Base Model */
+            base_model: string;
+            /** Baseten Target */
+            baseten_target?: (components["schemas"]["BdnHotloadTarget"] | components["schemas"]["EngineBuilderLoraTarget"] | components["schemas"]["LoopsCheckpointTarget"]) | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /** Fusion Max Rel Error */
+            fusion_max_rel_error?: number | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Kill Gates */
+            kill_gates?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Kind
+             * @default adapter
+             * @constant
+             */
+            kind: "adapter";
+            lora?: components["schemas"]["LoRAConfig"] | null;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /** @default lora */
+            method: components["schemas"]["AdapterMethod"];
+            /** Model Id */
+            model_id?: string | null;
+            /** Model Slug */
+            model_slug?: string | null;
+            /** Name */
+            name: string;
+            peft_config?: components["schemas"]["PeftAdapterConfig"] | null;
+            project: components["schemas"]["Project"];
+            /**
+             * Promoted To Production
+             * @default false
+             */
+            promoted_to_production: boolean;
+            /** Provider Adapter Ref */
+            provider_adapter_ref?: string | null;
+            /** Source Job Id */
+            source_job_id?: string | null;
+            storage?: components["schemas"]["StorageObject-Output"] | null;
+            /** Tensors */
+            tensors?: number | null;
+            /**
+             * Unfused Fp32
+             * @default false
+             */
+            unfused_fp32: boolean;
+        };
+        /** AdapterArtifactList */
+        AdapterArtifactList: {
+            /** Adapters */
+            adapters?: components["schemas"]["AdapterArtifact-Output"][];
+        };
+        /**
+         * AdapterMethod
+         * @description Parameter-efficient adaptation mechanism.
+         * @enum {string}
+         */
+        AdapterMethod: "lora" | "dora";
+        /** AdapterTargetBinding */
+        AdapterTargetBinding: {
+            /** Baseten Target */
+            baseten_target?: (components["schemas"]["BdnHotloadTarget"] | components["schemas"]["EngineBuilderLoraTarget"] | components["schemas"]["LoopsCheckpointTarget"]) | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Model Id */
+            model_id?: string | null;
+            /** Model Slug */
+            model_slug?: string | null;
+            /** Provider Adapter Ref */
+            provider_adapter_ref?: string | null;
+        };
+        /** AdapterVerification */
+        AdapterVerification: {
+            /** Fusion Max Rel Error */
+            fusion_max_rel_error?: number | null;
+            /** Kill Gates */
+            kill_gates?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Promoted To Production
+             * @default false
+             */
+            promoted_to_production: boolean;
+            /** Tensors */
+            tensors?: number | null;
+            /**
+             * Unfused Fp32
+             * @default false
+             */
+            unfused_fp32: boolean;
+        };
+        /** AddDocumentRequest */
+        AddDocumentRequest: {
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
         /** Agent */
         Agent: {
             /**
@@ -3105,6 +3865,11 @@ export interface components {
              * @default
              */
             id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
             /** Updatedat */
             updatedAt?: string | null;
             /**
@@ -3140,13 +3905,24 @@ export interface components {
              */
             knowledge: components["schemas"]["KnowledgeEntry"][];
             /**
+             * Knowledgebases
+             * @default []
+             */
+            knowledgeBases: components["schemas"]["KnowledgeSelection"][];
+            /**
              * Language
              * @default
              */
             language: string;
             lifecycle?: components["schemas"]["Lifecycle"] | null;
             listening?: components["schemas"]["Listening"] | null;
+            /**
+             * Plugins
+             * @default []
+             */
+            plugins: components["schemas"]["PluginSelection"][];
             policy?: components["schemas"]["Policy"] | null;
+            reasoning?: components["schemas"]["ReasoningConfig"] | null;
             /**
              * Roles
              * @default []
@@ -3157,6 +3933,11 @@ export interface components {
              * @default []
              */
             selections: components["schemas"]["ComponentSelection"][];
+            /**
+             * Skills
+             * @default []
+             */
+            skills: components["schemas"]["SkillSelection"][];
             /**
              * Tools
              * @default []
@@ -3381,6 +4162,11 @@ export interface components {
              */
             referent: string;
         };
+        /**
+         * ArgumentBinding
+         * @enum {string}
+         */
+        ArgumentBinding: "ARGUMENT_BINDING_CALLER_PERSON_ID" | "ARGUMENT_BINDING_CALLER_PHONE" | "ARGUMENT_BINDING_CALL_ACCOUNT_ID";
         /** ArgumentLimit */
         ArgumentLimit: {
             /**
@@ -3388,6 +4174,7 @@ export interface components {
              * @default
              */
             argument: string;
+            bind?: components["schemas"]["ArgumentBinding"] | null;
             /**
              * Tool
              * @default
@@ -3398,6 +4185,25 @@ export interface components {
              * @default []
              */
             values: string[];
+        };
+        /** ArtifactHashes */
+        ArtifactHashes: {
+            /** Code Sha256 */
+            code_sha256?: string | null;
+            /** Evaluation Manifest Sha256 */
+            evaluation_manifest_sha256?: string | null;
+            /** Generated At */
+            generated_at?: string | null;
+            /** Model Sha256 */
+            model_sha256?: string | null;
+            /** Objective Manifest Sha256 */
+            objective_manifest_sha256?: string | null;
+            /** Predictions Sha256 */
+            predictions_sha256?: string | null;
+            /** Split Manifest Sha256 */
+            split_manifest_sha256?: string | null;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * ArtifactIdentity
@@ -3433,6 +4239,23 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ArtifactSources */
+        ArtifactSources: {
+            /** Git Commit */
+            git_commit?: string | null;
+            /** Git Dirty */
+            git_dirty?: boolean | null;
+            /** Source Duplicate Resolution Manifest Sha256 */
+            source_duplicate_resolution_manifest_sha256?: string[];
+            /** Source Duplicate Resolutions */
+            source_duplicate_resolutions?: components["schemas"]["SourceDuplicateResolution"][];
+            /** Source Exclusions */
+            source_exclusions?: components["schemas"]["SourceExclusion"][];
+            /** Source Quarantine Manifest Sha256 */
+            source_quarantine_manifest_sha256?: string[];
+        } & {
+            [key: string]: unknown;
+        };
         /** Ask */
         "Ask-Input": {
             question?: components["schemas"]["SemTerm-Input"] | null;
@@ -3441,6 +4264,11 @@ export interface components {
         "Ask-Output": {
             question?: components["schemas"]["SemTerm-Output"] | null;
         };
+        /**
+         * AsrBackend
+         * @enum {string}
+         */
+        AsrBackend: "ASR_BACKEND_SPEECH_NATIVE" | "ASR_BACKEND_NEMOTRON";
         /** AssignNumberRequest */
         AssignNumberRequest: {
             number?: components["schemas"]["PhoneNumber"] | null;
@@ -3481,10 +4309,16 @@ export interface components {
             autoscaling_window?: number | null;
             /** Concurrency Target */
             concurrency_target?: number | null;
-            /** Max Replica */
-            max_replica?: number | null;
-            /** Min Replica */
-            min_replica?: number | null;
+            /**
+             * Max Replicas
+             * @default 1
+             */
+            max_replicas: number;
+            /**
+             * Min Replicas
+             * @default 0
+             */
+            min_replicas: number;
             /** Scale Down Delay */
             scale_down_delay?: number | null;
         };
@@ -3496,6 +4330,11 @@ export interface components {
             model: string;
             settings: components["schemas"]["AutoscalingPolicy"];
         };
+        /**
+         * AvailabilityModel
+         * @enum {string}
+         */
+        AvailabilityModel: "standard" | "spot";
         /** BaselineRequest */
         BaselineRequest: {
             /**
@@ -3508,6 +4347,29 @@ export interface components {
         BasicType: {
             /** Name */
             name: string;
+        };
+        /**
+         * BdnHotloadTarget
+         * @description Custom Truss / Moshi serving adapter loaded via BDN Hotload sealed volume.
+         */
+        BdnHotloadTarget: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "bdn_hotload";
+            volume: components["schemas"]["BdnRef"];
+        };
+        /** BdnRef */
+        BdnRef: {
+            /** Digest */
+            digest?: string | null;
+            /** Namespace */
+            namespace: string;
+            /** Tag */
+            tag?: string | null;
+            /** Volume */
+            volume: string;
         };
         /** Before */
         "Before-Input": {
@@ -3526,9 +4388,6 @@ export interface components {
         /**
          * Benchmark
          * @description A labelled test corpus and, once scored, how a run did on it.
-         *
-         *     ``gateable`` is the corpus-level release verdict; ``gateable_dimensions``
-         *     lists the dimensions that individually qualify.
          */
         Benchmark: {
             counts?: components["schemas"]["EvalCounts"] | null;
@@ -3559,15 +4418,41 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** BenchmarkGating */
+        BenchmarkGating: {
+            /**
+             * Gateable
+             * @default false
+             */
+            gateable: boolean;
+            /** Gateable Dimensions */
+            gateable_dimensions?: string[];
+            /** N Samples */
+            n_samples?: number | null;
+            /** Target Scale */
+            target_scale?: string | null;
+            /** Ungateable Dimensions */
+            ungateable_dimensions?: string[];
+        } & {
+            [key: string]: unknown;
+        };
         /** BenchmarkList */
         BenchmarkList: {
             /** Benchmarks */
             benchmarks?: components["schemas"]["BenchmarkRef"][];
         };
-        /**
-         * BenchmarkRef
-         * @description First-class `Benchmark` entity evaluated by an `EvalSummary`, with its own minted UUID.
-         */
+        /** BenchmarkOutcome */
+        BenchmarkOutcome: {
+            counts?: components["schemas"]["EvalCounts"] | null;
+            metrics?: components["schemas"]["VadMetrics"] | null;
+            /** Target Provenance */
+            target_provenance?: {
+                [key: string]: components["schemas"]["BenchmarkTargetProvenance"];
+            } | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** BenchmarkRef */
         BenchmarkRef: {
             /**
              * Dataset
@@ -3578,7 +4463,7 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Name */
             name: string;
             /**
@@ -3591,6 +4476,17 @@ export interface components {
              * @default
              */
             url: string;
+        };
+        /** BenchmarkSpec */
+        BenchmarkSpec: {
+            /** Dataset */
+            dataset: string;
+            /** Name */
+            name: string;
+            /** Vad Source */
+            vad_source: string;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * BenchmarkTargetProvenance
@@ -3823,6 +4719,56 @@ export interface components {
             ready?: string | null;
             status: components["schemas"]["BundleStatus"];
         };
+        /** BundleBuild */
+        BundleBuild: {
+            /** Created */
+            created?: string | null;
+            /**
+             * Encoder
+             * @default
+             */
+            encoder: string;
+            /**
+             * Engine
+             * @default
+             */
+            engine: string;
+            /**
+             * Failure
+             * @default
+             */
+            failure: string;
+            /**
+             * Job
+             * @default
+             */
+            job: string;
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: components["schemas"]["LabelMetrics"][];
+            /** Ready */
+            ready?: string | null;
+        };
+        /** BundleHeader */
+        BundleHeader: {
+            /** Account */
+            account: string;
+            /**
+             * Directives
+             * @default []
+             */
+            directives: components["schemas"]["DirectiveRef"][];
+            /** Id */
+            id: string;
+            /**
+             * Organization
+             * @default
+             */
+            organization: string;
+            status: components["schemas"]["BundleStatus"];
+        };
         /**
          * BundleStatus
          * @enum {string}
@@ -3867,10 +4813,7 @@ export interface components {
          * @enum {string}
          */
         Channel: "web" | "sip";
-        /**
-         * Check
-         * @description One health verdict: ``observed comparator bound``, or a reason code.
-         */
+        /** Check */
         Check: {
             /** Bound */
             bound?: number | null;
@@ -3893,11 +4836,17 @@ export interface components {
         ClickHouseHealthResponse: {
             /** Database */
             database: string;
+            /** Roles */
+            roles?: string[];
+            /** Services */
+            services?: string[];
             status: components["schemas"]["ClickHouseStatus"];
             /** Tables */
             tables?: {
                 [key: string]: number;
             };
+            /** Workflows */
+            workflows?: string[];
         };
         /** ClickHouseLatencyReport */
         ClickHouseLatencyReport: {
@@ -3917,6 +4866,8 @@ export interface components {
             log_attributes?: {
                 [key: string]: string;
             };
+            /** Organization Id */
+            organization_id?: string | null;
             /** Resource Attributes */
             resource_attributes?: {
                 [key: string]: string;
@@ -3925,12 +4876,17 @@ export interface components {
             scope_name: string;
             /** Service Name */
             service_name: string;
+            /** Session Id */
+            session_id?: string | null;
             /** Severity Number */
             severity_number: number;
             /** Severity Text */
             severity_text: string;
             /** Span Id */
             span_id: string;
+            telemetry_role: components["schemas"]["TelemetryRole"];
+            telemetry_scope: components["schemas"]["TelemetryScope"];
+            telemetry_workflow: components["schemas"]["TelemetryWorkflow"];
             /** Timestamp */
             timestamp: string;
             /** Trace Id */
@@ -3954,6 +4910,7 @@ export interface components {
             service_name: string;
             /** Span Name */
             span_name: string;
+            telemetry_workflow: components["schemas"]["TelemetryWorkflow"];
         };
         /** ClickHouseSpanRecord */
         ClickHouseSpanRecord: {
@@ -3961,6 +4918,8 @@ export interface components {
             duration_ms: number;
             /** Duration Ns */
             duration_ns: number;
+            /** Organization Id */
+            organization_id?: string | null;
             /** Parent Span Id */
             parent_span_id: string;
             /** Resource Attributes */
@@ -3971,6 +4930,8 @@ export interface components {
             scope_name: string;
             /** Service Name */
             service_name: string;
+            /** Session Id */
+            session_id?: string | null;
             /** Span Attributes */
             span_attributes?: {
                 [key: string]: string;
@@ -3985,6 +4946,9 @@ export interface components {
             status_code: string;
             /** Status Message */
             status_message: string;
+            telemetry_role: components["schemas"]["TelemetryRole"];
+            telemetry_scope: components["schemas"]["TelemetryScope"];
+            telemetry_workflow: components["schemas"]["TelemetryWorkflow"];
             /** Timestamp */
             timestamp: string;
             /** Trace Id */
@@ -4018,6 +4982,35 @@ export interface components {
             total_duration_ms: number;
             /** Trace Id */
             trace_id: string;
+            /** Workflows */
+            workflows?: components["schemas"]["TelemetryWorkflow"][];
+        };
+        /** ClickHouseWorkflowBucket */
+        ClickHouseWorkflowBucket: {
+            /** Error Count */
+            error_count: number;
+            /** P50 Ms */
+            p50_ms: number;
+            /** P95 Ms */
+            p95_ms: number;
+            /** P99 Ms */
+            p99_ms: number;
+            /** Service Name */
+            service_name: string;
+            /** Span Count */
+            span_count: number;
+            telemetry_role: components["schemas"]["TelemetryRole"];
+            telemetry_scope: components["schemas"]["TelemetryScope"];
+            telemetry_workflow: components["schemas"]["TelemetryWorkflow"];
+            /** Trace Count */
+            trace_count: number;
+        };
+        /** ClickHouseWorkflowSummary */
+        ClickHouseWorkflowSummary: {
+            /** Buckets */
+            buckets?: components["schemas"]["ClickHouseWorkflowBucket"][];
+            /** Minutes */
+            minutes: number;
         };
         /**
          * CodeIndexState
@@ -4086,10 +5079,7 @@ export interface components {
             /** Tree */
             tree: string;
         };
-        /**
-         * CollisionSummary
-         * @description Spans where two or more enrolled clones both passed: uniqueness violations.
-         */
+        /** CollisionSummary */
         CollisionSummary: {
             /** N Spans */
             n_spans?: number | null;
@@ -4139,6 +5129,70 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ComputeJob */
+        ComputeJob: {
+            binding?: components["schemas"]["ProviderBinding"] | null;
+            /** Commit Sha */
+            commit_sha?: string | null;
+            /** Completed At */
+            completed_at?: string | null;
+            /** Config Sha256 */
+            config_sha256?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /** Deployment Id */
+            deployment_id?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Image Digest */
+            image_digest?: string | null;
+            kind: components["schemas"]["ComputeJobKind"];
+            lineage_kind?: components["schemas"]["JobLineageKind"] | null;
+            /** Metrics */
+            metrics?: {
+                [key: string]: unknown;
+            } | null;
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Parent Job Id */
+            parent_job_id?: string | null;
+            project: components["schemas"]["Project"];
+            /**
+             * Promoted To Production
+             * @default false
+             */
+            promoted_to_production: boolean;
+            /** Run Id */
+            run_id?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** @default PENDING */
+            status: components["schemas"]["RunStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at?: string;
+        };
+        /**
+         * ComputeJobKind
+         * @enum {string}
+         */
+        ComputeJobKind: "TRAINING" | "EVALUATION" | "BENCHMARK" | "SIMULATION" | "PROBE" | "CALIBRATION" | "POST_TRAINING" | "FINE_TUNE" | "RESEARCH" | "CURATION";
+        /** ComputeJobList */
+        ComputeJobList: {
+            /** Jobs */
+            jobs?: components["schemas"]["ComputeJob"][];
+        };
         /** ComputeShape */
         ComputeShape: {
             /** Accelerator */
@@ -4170,13 +5224,9 @@ export interface components {
              */
             node_count: number;
         };
-        /**
-         * ComputeSpec
-         * @description Provider-neutral compute request for remote training / evaluation jobs.
-         */
+        /** ComputeSpec */
         ComputeSpec: {
-            /** Availability Model */
-            availability_model?: ("dedicated" | "spot" | "standard") | null;
+            availability_model?: components["schemas"]["AvailabilityModel"] | null;
             /**
              * Cpu Count
              * @default 8
@@ -4697,10 +5747,36 @@ export interface components {
             name: string;
             ty: components["schemas"]["SemType-Output"];
         };
-        /**
-         * ContainerTrainingJob
-         * @description Container/Git-first training or adaptation job (e.g. Baseten Training Jobs).
-         */
+        /** ContainerCheckpoints */
+        ContainerCheckpoints: {
+            /** Checkpoint Volume Gib */
+            checkpoint_volume_gib?: number | null;
+            /**
+             * Dataset Ids
+             * @default []
+             */
+            dataset_ids: string[];
+            /** Load Checkpoint Job Id */
+            load_checkpoint_job_id?: string | null;
+            /** Load Checkpoint Unit */
+            load_checkpoint_unit?: string | null;
+        };
+        /** ContainerGitEnv */
+        ContainerGitEnv: {
+            /** Environment */
+            environment?: {
+                [key: string]: string;
+            };
+            /** Git Ref */
+            git_ref?: string | null;
+            /** Git Repo */
+            git_repo?: string | null;
+            /** Secrets */
+            secrets?: {
+                [key: string]: string;
+            };
+        };
+        /** ContainerTrainingJob */
         ContainerTrainingJob: {
             /** Checkpoint Volume Gib */
             checkpoint_volume_gib?: number | null;
@@ -4729,11 +5805,13 @@ export interface components {
             git_ref?: string | null;
             /** Git Repo */
             git_repo?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
             /**
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Image */
             image: string;
             /**
@@ -4761,8 +5839,8 @@ export interface components {
             output_artifact_ids: string[];
             /** Project Id */
             project_id: string;
-            /** Provider */
-            provider: string;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
             /** Provider Job Id */
             provider_job_id?: string | null;
             /** Provider Project Id */
@@ -4855,10 +5933,7 @@ export interface components {
             /** Split Policy */
             split_policy?: string | null;
         };
-        /**
-         * CorpusClipCount
-         * @description Clips from one dataset in the mix this run trains on.
-         */
+        /** CorpusClipCount */
         CorpusClipCount: {
             /** Clips */
             clips: number;
@@ -4867,10 +5942,7 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /**
-         * CosineDiagnostic
-         * @description Cosine EER reported beside the generative verdict. Grades nothing.
-         */
+        /** CosineDiagnostic */
         CosineDiagnostic: {
             /** Eer */
             eer?: number | null;
@@ -4892,6 +5964,11 @@ export interface components {
              * @default
              */
             displayName: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
         };
         /** CreateAgentResponse */
         CreateAgentResponse: {
@@ -4959,6 +6036,31 @@ export interface components {
         /** CreateBundleResponse */
         CreateBundleResponse: {
             bundle: components["schemas"]["Bundle"];
+        };
+        /**
+         * CreateComputeJobRequest
+         * @description Pre-mint a Prosody `ComputeJob` from composed domain objects.
+         */
+        CreateComputeJobRequest: {
+            binding?: components["schemas"]["ProviderBinding"] | null;
+            /** Commit Sha */
+            commit_sha?: string | null;
+            /** Config Sha256 */
+            config_sha256?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Image Digest */
+            image_digest?: string | null;
+            kind: components["schemas"]["ComputeJobKind"];
+            lineage_kind?: components["schemas"]["JobLineageKind"] | null;
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Parent Job Id */
+            parent_job_id?: string | null;
+            project: components["schemas"]["Project"];
+            /** Run Id */
+            run_id?: string | null;
         };
         /** CreateEvalGroupRequest */
         CreateEvalGroupRequest: {
@@ -5202,7 +6304,7 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /**
              * Is Production
              * @default false
@@ -5220,8 +6322,8 @@ export interface components {
             org_id: string;
             /** Project Id */
             project_id: string;
-            /** Provider */
-            provider: string;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
             /** Provider Deployment Id */
             provider_deployment_id: string;
             shape?: components["schemas"]["ComputeShape"] | null;
@@ -5271,6 +6373,38 @@ export interface components {
         DeploymentMetricsResponse: {
             /** Series */
             series?: components["schemas"]["MetricSeries"][];
+        };
+        /** DeploymentProviderRef */
+        DeploymentProviderRef: {
+            /** Console Url */
+            console_url?: string | null;
+            /** Name */
+            name?: string | null;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
+            /** Provider Deployment Id */
+            provider_deployment_id: string;
+        };
+        /** DeploymentRuntimeState */
+        DeploymentRuntimeState: {
+            /**
+             * Active Replicas
+             * @default 0
+             */
+            active_replicas: number;
+            autoscaling?: components["schemas"]["AutoscalingPolicy"] | null;
+            /**
+             * Is Production
+             * @default false
+             */
+            is_production: boolean;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            shape?: components["schemas"]["ComputeShape"] | null;
+            /** @default UNKNOWN */
+            status: components["schemas"]["DeploymentStatus"];
         };
         /**
          * DeploymentStatus
@@ -5575,7 +6709,7 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Metadata */
             metadata?: {
                 [key: string]: unknown;
@@ -5586,14 +6720,29 @@ export interface components {
             org_id: string;
             /** Project Id */
             project_id: string;
-            /** Provider */
-            provider: string;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
             /** Provider Model Id */
             provider_model_id?: string | null;
             /** Traffic Splits */
             traffic_splits?: {
                 [key: string]: number;
             };
+        };
+        /**
+         * EngineBuilderLoraTarget
+         * @description Engine-Builder-LLM multi-LoRA adapter registered by source URI.
+         */
+        EngineBuilderLoraTarget: {
+            /** Adapter Name */
+            adapter_name: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "engine_builder_lora";
+            /** Source Uri */
+            source_uri: string;
         };
         /** EnrolledSpeaker */
         EnrolledSpeaker: {
@@ -5712,7 +6861,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "INVALID_ARGUMENT" | "UNAUTHENTICATED" | "PAYMENT_REQUIRED" | "PERMISSION_DENIED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "IDEMPOTENCY_MISMATCH" | "RESOURCE_EXHAUSTED" | "UNAVAILABLE" | "INTERNAL";
+        ErrorCode: "INVALID_ARGUMENT" | "UNAUTHENTICATED" | "PAYMENT_REQUIRED" | "PERMISSION_DENIED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "ALREADY_EXISTS" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "IDEMPOTENCY_MISMATCH" | "RESOURCE_EXHAUSTED" | "UNAVAILABLE" | "INTERNAL";
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
@@ -5724,6 +6873,48 @@ export interface components {
         /** Established */
         "Established-Output": {
             proposition?: components["schemas"]["SemTerm-Output"] | null;
+        };
+        /** EvalBody */
+        EvalBody: {
+            acoustic_state?: components["schemas"]["AcousticEvalReport"] | null;
+            vad?: components["schemas"]["VadReport"] | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * EvalComparison
+         * @description Peer-model benchmark comparison entry carried alongside measured `MetricRow`s.
+         */
+        EvalComparison: {
+            /** Higher Is Better */
+            higher_is_better: boolean;
+            /**
+             * Is Ours
+             * @default false
+             */
+            is_ours: boolean;
+            /**
+             * Metric Label
+             * @default
+             */
+            metric_label: string;
+            /** Model */
+            model: string;
+            /** Regime */
+            regime: string;
+            /** Secondary */
+            secondary?: string | null;
+            /** Source Label */
+            source_label?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /** Value */
+            value: number;
         };
         /**
          * EvalCounts
@@ -5754,10 +6945,7 @@ export interface components {
             /** Groups */
             groups?: components["schemas"]["EvalGroupRef"][];
         };
-        /**
-         * EvalGroupRef
-         * @description First-class `EvalGroup` entity with its own minted UUID.
-         */
+        /** EvalGroupRef */
         EvalGroupRef: {
             /**
              * Description
@@ -5768,19 +6956,95 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Name */
             name: string;
-            /** Slug */
+            /**
+             * Slug
+             * @default
+             */
             slug: string;
+        };
+        /** EvalHeader */
+        EvalHeader: {
+            artifact_identity?: components["schemas"]["ArtifactIdentity"] | null;
+            /** Checkpoint */
+            checkpoint?: string | null;
+            /** Evaluation Split */
+            evaluation_split?: string | null;
+            objective_manifest?: components["schemas"]["ObjectiveManifest"] | null;
+            /** Schema Version */
+            schema_version?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** EvalOutcomeData */
+        "EvalOutcomeData-Input": {
+            /** Artifact */
+            artifact?: string | null;
+            /**
+             * Comparisons
+             * @default []
+             */
+            comparisons: components["schemas"]["EvalComparison"][];
+            /** Evaluated At */
+            evaluated_at?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: components["schemas"]["MetricRow-Input"][];
+            /** Name */
+            name: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Passed */
+            passed?: boolean | null;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** EvalOutcomeData */
+        "EvalOutcomeData-Output": {
+            /** Artifact */
+            artifact?: string | null;
+            /**
+             * Comparisons
+             * @default []
+             */
+            comparisons: components["schemas"]["EvalComparison"][];
+            /** Evaluated At */
+            evaluated_at?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+            /** Name */
+            name: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Passed */
+            passed?: boolean | null;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * EvalPrediction
          * @description One per-example prediction record inside the eval envelope.
-         *
-         *     The affect block (``target_vad_api`` onward) rides only on rows whose
-         *     targets were finite human labels; acoustic-state fields ride on every
-         *     row.
          */
         EvalPrediction: {
             /** Absolute Error */
@@ -5842,6 +7106,16 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** EvalProvenance */
+        EvalProvenance: {
+            counts?: components["schemas"]["EvalCounts"] | null;
+            /** Source Duplicate Resolutions */
+            source_duplicate_resolutions?: components["schemas"]["SourceDuplicateResolution"][];
+            /** Source Exclusions */
+            source_exclusions?: components["schemas"]["SourceExclusion"][];
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * EvalRecord
          * @description The envelope as served: ``predictions`` null means elided, empty means
@@ -5873,10 +7147,19 @@ export interface components {
             /** Evals */
             evals?: components["schemas"]["EvalSummary-Output"][];
         };
-        /**
-         * EvalSpecEntry
-         * @description One evaluation definition addressed by deterministic `UUIDv5`.
-         */
+        /** EvalRunLinks */
+        EvalRunLinks: {
+            /**
+             * Benchmarks
+             * @default []
+             */
+            benchmarks: components["schemas"]["BenchmarkRef"][];
+            /** Run Id */
+            run_id?: string | null;
+            /** Training Run Url */
+            training_run_url?: string | null;
+        };
+        /** EvalSpecEntry */
         EvalSpecEntry: {
             /**
              * Benchmarks
@@ -5890,7 +7173,7 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Label */
             label: string;
             model?: components["schemas"]["ModelRef"] | null;
@@ -5904,12 +7187,25 @@ export interface components {
             /** Specs */
             specs?: components["schemas"]["EvalSpecEntry"][];
         };
-        /**
-         * EvalSuitePresence
-         * @description Which eval artifacts a run actually produced.
-         *
-         *     ``errors`` maps each failed eval's name to its message.
-         */
+        /** EvalSubjectRefs */
+        EvalSubjectRefs: {
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Agent Version */
+            agent_version?: string | null;
+            /** Checkpoint Unit */
+            checkpoint_unit?: string | null;
+            /** Deployment Id */
+            deployment_id?: string | null;
+            /** Eval Job Id */
+            eval_job_id?: string | null;
+            /** Subject Job Id */
+            subject_job_id?: string | null;
+            subject_kind?: components["schemas"]["EvaluationSubjectKind"] | null;
+            /** Training Run Id */
+            training_run_id?: string | null;
+        };
+        /** EvalSuitePresence */
         EvalSuitePresence: {
             /** Errors */
             errors?: {
@@ -5948,11 +7244,12 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /**
-         * EvalSummary
-         * @description First-class UUID-addressed evaluation object linked to `Model`, `EvalGroup`, `TrainingRun`, and `Benchmark`s.
-         */
+        /** EvalSummary */
         "EvalSummary-Input": {
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Agent Version */
+            agent_version?: string | null;
             /** Artifact */
             artifact?: string | null;
             /**
@@ -5962,11 +7259,22 @@ export interface components {
             benchmarks: components["schemas"]["BenchmarkRef"][];
             /** Checkpoint Id */
             checkpoint_id?: string | null;
+            /** Checkpoint Unit */
+            checkpoint_unit?: string | null;
+            /**
+             * Comparisons
+             * @default []
+             */
+            comparisons: components["schemas"]["EvalComparison"][];
             /**
              * Created At
              * Format: date-time
              */
             created_at?: string;
+            /** Deployment Id */
+            deployment_id?: string | null;
+            /** Eval Job Id */
+            eval_job_id?: string | null;
             /** Evaluated At */
             evaluated_at?: string | null;
             group?: components["schemas"]["EvalGroupRef"] | null;
@@ -5976,7 +7284,7 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Label */
             label: string;
             /**
@@ -6006,22 +7314,26 @@ export interface components {
              * Spec Id
              * Format: uuid
              */
-            spec_id: string;
+            spec_id?: string;
+            /** Subject Job Id */
+            subject_job_id?: string | null;
+            subject_kind?: components["schemas"]["EvaluationSubjectKind"] | null;
             /**
              * Target Id
              * Format: uuid
              */
-            target_id: string;
+            target_id?: string;
             /** Training Run Id */
             training_run_id?: string | null;
             /** Training Run Url */
             training_run_url?: string | null;
         };
-        /**
-         * EvalSummary
-         * @description First-class UUID-addressed evaluation object linked to `Model`, `EvalGroup`, `TrainingRun`, and `Benchmark`s.
-         */
+        /** EvalSummary */
         "EvalSummary-Output": {
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Agent Version */
+            agent_version?: string | null;
             /** Artifact */
             artifact?: string | null;
             /**
@@ -6031,11 +7343,22 @@ export interface components {
             benchmarks: components["schemas"]["BenchmarkRef"][];
             /** Checkpoint Id */
             checkpoint_id?: string | null;
+            /** Checkpoint Unit */
+            checkpoint_unit?: string | null;
+            /**
+             * Comparisons
+             * @default []
+             */
+            comparisons: components["schemas"]["EvalComparison"][];
             /**
              * Created At
              * Format: date-time
              */
             created_at?: string;
+            /** Deployment Id */
+            deployment_id?: string | null;
+            /** Eval Job Id */
+            eval_job_id?: string | null;
             /** Evaluated At */
             evaluated_at?: string | null;
             group?: components["schemas"]["EvalGroupRef"] | null;
@@ -6045,14 +7368,14 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Label */
             label: string;
             /**
              * Metrics
              * @default []
              */
-            metrics: components["schemas"]["prosody_inference__runtime__MetricRow"][];
+            metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
             model?: components["schemas"]["ModelRef"] | null;
             /** Model Id */
             model_id?: string | null;
@@ -6075,12 +7398,15 @@ export interface components {
              * Spec Id
              * Format: uuid
              */
-            spec_id: string;
+            spec_id?: string;
+            /** Subject Job Id */
+            subject_job_id?: string | null;
+            subject_kind?: components["schemas"]["EvaluationSubjectKind"] | null;
             /**
              * Target Id
              * Format: uuid
              */
-            target_id: string;
+            target_id?: string;
             /** Training Run Id */
             training_run_id?: string | null;
             /** Training Run Url */
@@ -6101,6 +7427,32 @@ export interface components {
             /** Total Source Rows */
             total_source_rows: number;
         };
+        /** EvalTargetRefs */
+        EvalTargetRefs: {
+            /** Checkpoint Id */
+            checkpoint_id?: string | null;
+            group?: components["schemas"]["EvalGroupRef"] | null;
+            /** Group Id */
+            group_id?: string | null;
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Model Id */
+            model_id?: string | null;
+            /**
+             * Spec Id
+             * Format: uuid
+             */
+            spec_id?: string;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id?: string;
+        };
+        /**
+         * EvaluationSubjectKind
+         * @enum {string}
+         */
+        EvaluationSubjectKind: "JOB_CHECKPOINT" | "DEPLOYMENT" | "AGENT_VERSION" | "ENGINE";
         /** EventRunList */
         EventRunList: {
             /** Runs */
@@ -6172,11 +7524,7 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /**
-         * FallbackCosineDiagnostic
-         * @description The labeled fallback's operating point; arms the serving fallback when
-         *     the generative point licenses nothing.
-         */
+        /** FallbackCosineDiagnostic */
         FallbackCosineDiagnostic: {
             /** Coverage At Budget */
             coverage_at_budget?: number | null;
@@ -6309,10 +7657,7 @@ export interface components {
         GetPolicyResponse: {
             policy?: components["schemas"]["DialoguePolicy-Output"] | null;
         };
-        /**
-         * GitPackageMount
-         * @description Companion Git repo bundled into `target` (default `packages`) inside a Truss archive.
-         */
+        /** GitPackageMount */
         GitPackageMount: {
             source: components["schemas"]["GitSource"];
             /**
@@ -6321,10 +7666,7 @@ export interface components {
              */
             target: string;
         };
-        /**
-         * GitSource
-         * @description Remote Git repository coordinates — pulled on-node or via HTTPS tarball API.
-         */
+        /** GitSource */
         GitSource: {
             /**
              * Ref
@@ -6379,6 +7721,57 @@ export interface components {
             parent: string;
             question?: components["schemas"]["SemTerm-Output"] | null;
         };
+        /** GoalSpec */
+        "GoalSpec-Input": {
+            /**
+             * Base Model
+             * @default
+             */
+            base_model: string;
+            /** Hyperparameters */
+            hyperparameters?: {
+                [key: string]: unknown;
+            };
+            lora?: components["schemas"]["LoRAConfig"] | null;
+            /**
+             * Objective
+             * @default
+             */
+            objective: string;
+            /**
+             * Target Metrics
+             * @default []
+             */
+            target_metrics: components["schemas"]["MetricRow-Input"][];
+        };
+        /** GoalSpec */
+        "GoalSpec-Output": {
+            /**
+             * Base Model
+             * @default
+             */
+            base_model: string;
+            /** Hyperparameters */
+            hyperparameters?: {
+                [key: string]: unknown;
+            };
+            lora?: components["schemas"]["LoRAConfig"] | null;
+            /**
+             * Objective
+             * @default
+             */
+            objective: string;
+            /**
+             * Target Metrics
+             * @default []
+             */
+            target_metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+        };
+        /**
+         * GpuClass
+         * @enum {string}
+         */
+        GpuClass: "L4" | "A10G" | "A100" | "H100" | "H200" | "B200" | "RTX-PRO-6000";
         /** Ground */
         Ground: {
             /**
@@ -6439,10 +7832,7 @@ export interface components {
              */
             url: string;
         };
-        /**
-         * IdentificationSummary
-         * @description Full-roster rank-1 over the enrolled identities.
-         */
+        /** IdentificationSummary */
         IdentificationSummary: {
             /** N Spans */
             n_spans?: number | null;
@@ -6453,6 +7843,11 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * IdentityBackend
+         * @enum {string}
+         */
+        IdentityBackend: "IDENTITY_BACKEND_NONE" | "IDENTITY_BACKEND_MAMBA_ENCODER";
         /**
          * IdentityCheck
          * @description The per-epoch identity read for one run.
@@ -6467,6 +7862,39 @@ export interface components {
             has_trials: boolean;
             /** Run Id */
             run_id: string;
+        };
+        /** IdentityCounts */
+        IdentityCounts: {
+            /** N Enroll Spans */
+            n_enroll_spans?: number | null;
+            /** N Identities Enrolled */
+            n_identities_enrolled?: number | null;
+            /** N New Speaker Spans */
+            n_new_speaker_spans?: number | null;
+            /** N Probe Spans */
+            n_probe_spans?: number | null;
+            /** N Target Trials */
+            n_target_trials?: number | null;
+            /** N Trials */
+            n_trials?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** IdentityDiagnostics */
+        IdentityDiagnostics: {
+            collisions?: components["schemas"]["CollisionSummary"] | null;
+            cosine?: components["schemas"]["CosineDiagnostic"] | null;
+            fallback_cosine?: components["schemas"]["FallbackCosineDiagnostic"] | null;
+            identification?: components["schemas"]["IdentificationSummary"] | null;
+            mechanism_vs_fallback?: components["schemas"]["MechanismVsFallback"] | null;
+            new_speaker?: components["schemas"]["NewSpeakerSummary"] | null;
+            /**
+             * Trials
+             * @default []
+             */
+            trials: components["schemas"]["IdentityTrialRow"][];
+        } & {
+            [key: string]: unknown;
         };
         /**
          * IdentityEpochCheck
@@ -6488,18 +7916,45 @@ export interface components {
             /** Recon Wins */
             recon_wins?: number | null;
         };
+        /** IdentityOperatingPoint */
+        IdentityOperatingPoint: {
+            /** Coverage At Zero Fa */
+            coverage_at_zero_fa?: number | null;
+            /** False Accept Budget */
+            false_accept_budget?: number | null;
+            /** Hardest Impostor Delta Mean */
+            hardest_impostor_delta_mean?: number | null;
+            /** Impostor Delta Mean */
+            impostor_delta_mean?: number | null;
+            /** Lane Delta Threshold */
+            lane_delta_threshold?: number | null;
+            /** Operating Point */
+            operating_point?: string | null;
+            /** Reconstruction Eer */
+            reconstruction_eer?: number | null;
+            /** Target Delta Mean */
+            target_delta_mean?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** IdentityProtocol */
+        IdentityProtocol: {
+            artifact_identity?: components["schemas"]["ArtifactIdentity"] | null;
+            /** Embedding Source */
+            embedding_source?: string | null;
+            /** Protocol */
+            protocol?: string | null;
+            /** Seeding */
+            seeding?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * IdentityRequirement
          * @enum {string}
          */
         IdentityRequirement: "IDENTITY_REQUIREMENT_ANYONE" | "IDENTITY_REQUIREMENT_RECOGNIZED" | "IDENTITY_REQUIREMENT_VERIFIED";
-        /**
-         * IdentityTrialRow
-         * @description One probe span's decision evidence, in both geometries.
-         *
-         *     In delta geometry a correct decision has ``own_delta < hardest_delta``;
-         *     in cosine geometry the directions invert.
-         */
+        /** IdentityTrialRow */
         IdentityTrialRow: {
             /** Hardest Cosine */
             hardest_cosine?: number | null;
@@ -6517,9 +7972,6 @@ export interface components {
         /**
          * IdentityVerificationReport
          * @description The identity_verification.json payload: the product's trial shape.
-         *
-         *     ``lane_delta_threshold`` is the operating point the calibration sidecar
-         *     publishes to serving; ``coverage_at_zero_fa`` is the recognition kept there.
          */
         IdentityVerificationReport: {
             artifact_identity?: components["schemas"]["ArtifactIdentity"] | null;
@@ -6583,10 +8035,7 @@ export interface components {
             delivery?: components["schemas"]["Delivery"] | null;
             realization?: components["schemas"]["Realization"] | null;
         };
-        /**
-         * InterviewCosineStats
-         * @description Cosine similarity over the probe profiles. A diagnostic column.
-         */
+        /** InterviewCosineStats */
         InterviewCosineStats: {
             /** Cross Cosine Max */
             cross_cosine_max?: number | null;
@@ -6599,10 +8048,7 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /**
-         * InterviewGenerativeStats
-         * @description Margin statistics from the clip-under-profile error matrix.
-         */
+        /** InterviewGenerativeStats */
         InterviewGenerativeStats: {
             /** Cross Delta Mean */
             cross_delta_mean?: number | null;
@@ -6641,10 +8087,7 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /**
-         * InterviewSubclipStats
-         * @description One subclip length's scores. ``generative`` rides only with a decoder.
-         */
+        /** InterviewSubclipStats */
         InterviewSubclipStats: {
             /** Clips Per Speaker */
             clips_per_speaker?: {
@@ -6720,6 +8163,58 @@ export interface components {
          * @enum {string}
          */
         IssueStatus: "ISSUE_STATUS_OPEN" | "ISSUE_STATUS_RESOLVED" | "ISSUE_STATUS_DROPPED";
+        /** JobLineage */
+        JobLineage: {
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            lineage_kind?: components["schemas"]["JobLineageKind"] | null;
+            /** Parent Job Id */
+            parent_job_id?: string | null;
+            /** Run Id */
+            run_id?: string | null;
+        };
+        /**
+         * JobLineageKind
+         * @enum {string}
+         */
+        JobLineageKind: "EVAL_OF" | "WARM_START" | "RESUME" | "RETRY" | "CAMPAIGN_STEP";
+        /** JobProvenance */
+        JobProvenance: {
+            /** Commit Sha */
+            commit_sha?: string | null;
+            /** Config Sha256 */
+            config_sha256?: string | null;
+            /** Deployment Id */
+            deployment_id?: string | null;
+            /** Image Digest */
+            image_digest?: string | null;
+            /** Metrics */
+            metrics?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Promoted To Production
+             * @default false
+             */
+            promoted_to_production: boolean;
+        };
+        /** JobTimestamps */
+        JobTimestamps: {
+            /** Completed At */
+            completed_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /** Started At */
+            started_at?: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at?: string;
+        };
         /** Judgment */
         Judgment: {
             answerhood?: components["schemas"]["Answerhood"] | null;
@@ -6792,6 +8287,56 @@ export interface components {
             text: string;
             when: components["schemas"]["Situation-Output"];
         };
+        /** KnowledgeBase */
+        KnowledgeBase: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Displayname
+             * @default
+             */
+            displayName: string;
+            /**
+             * Documents
+             * @default 0
+             */
+            documents: number;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Updatedat */
+            updatedAt?: string | null;
+        };
+        /** KnowledgeDocument */
+        KnowledgeDocument: {
+            /**
+             * Chars
+             * @default 0
+             */
+            chars: number;
+            /**
+             * Chunks
+             * @default 0
+             */
+            chunks: number;
+            /** Createdat */
+            createdAt?: string | null;
+            /**
+             * Documentid
+             * @default
+             */
+            documentId: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
         /** KnowledgeEntry */
         KnowledgeEntry: {
             /**
@@ -6804,6 +8349,43 @@ export interface components {
              * @default
              */
             title: string;
+        };
+        /** KnowledgePassage */
+        KnowledgePassage: {
+            /**
+             * Documentid
+             * @default
+             */
+            documentId: string;
+            /**
+             * Knowledgebase
+             * @default
+             */
+            knowledgeBase: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
+        /** KnowledgeSelection */
+        KnowledgeSelection: {
+            /**
+             * Knowledgebase
+             * @default
+             */
+            knowledgeBase: string;
+            requires?: components["schemas"]["IdentityRequirement"] | null;
+            /**
+             * Roles
+             * @default []
+             */
+            roles: string[];
         };
         /** KpiAdapterFitRequest */
         KpiAdapterFitRequest: {
@@ -7052,7 +8634,7 @@ export interface components {
             git?: components["schemas"]["GitSource"] | null;
             /**
              * Image
-             * @default pytorch/pytorch:2.6.0-cuda12.4-cudnn9-devel
+             * @default pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel
              */
             image: string;
             /** Loadcheckpointjobid */
@@ -7184,6 +8766,22 @@ export interface components {
              */
             nextPageToken: string;
         };
+        /** ListDocumentsResponse */
+        ListDocumentsResponse: {
+            /**
+             * Documents
+             * @default []
+             */
+            documents: components["schemas"]["KnowledgeDocument"][];
+        };
+        /** ListKnowledgeBasesResponse */
+        ListKnowledgeBasesResponse: {
+            /**
+             * Knowledgebases
+             * @default []
+             */
+            knowledgeBases: components["schemas"]["KnowledgeBase"][];
+        };
         /** ListNumbersResponse */
         ListNumbersResponse: {
             /**
@@ -7192,10 +8790,26 @@ export interface components {
              */
             numbers: components["schemas"]["PhoneNumber"][];
         };
+        /** ListPluginsResponse */
+        ListPluginsResponse: {
+            /**
+             * Plugins
+             * @default []
+             */
+            plugins: components["schemas"]["Plugin"][];
+        };
         /** ListSessionsResponse */
         ListSessionsResponse: {
             /** Sessions */
             sessions?: components["schemas"]["SessionSummary"][];
+        };
+        /** ListSkillsResponse */
+        ListSkillsResponse: {
+            /**
+             * Skills
+             * @default []
+             */
+            skills: components["schemas"]["Skill"][];
         };
         /** ListTransitionsResponse */
         ListTransitionsResponse: {
@@ -7212,16 +8826,28 @@ export interface components {
         };
         /** Listening */
         Listening: {
+            asrBackend?: components["schemas"]["AsrBackend"] | null;
+            /**
+             * Diarization
+             * @default false
+             */
+            diarization: boolean;
             /**
              * Identity
              * @default false
              */
             identity: boolean;
+            identityBackend?: components["schemas"]["IdentityBackend"] | null;
             /**
              * Memory
              * @default false
              */
             memory: boolean;
+            /**
+             * Prosody
+             * @default false
+             */
+            prosody: boolean;
         };
         /**
          * ListeningCapability
@@ -7378,6 +9004,23 @@ export interface components {
             /** Traceback */
             traceback?: string | null;
         };
+        /**
+         * LoopsCheckpointTarget
+         * @description Baseten Loops sampler checkpoint deployed directly via Loops API.
+         */
+        LoopsCheckpointTarget: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** @default hf_access_token */
+            hf_secret_name: components["schemas"]["SecretId"];
+            /** @default H100 */
+            instance_type_id: components["schemas"]["GpuClass"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "loops_checkpoint";
+        };
         /** LossCurve */
         LossCurve: {
             /** Train */
@@ -7387,10 +9030,7 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /**
-         * MechanismVsFallback
-         * @description Both coverages read at the same false-accept budget over the identical span set.
-         */
+        /** MechanismVsFallback */
         MechanismVsFallback: {
             /** Cosine Coverage At Budget */
             cosine_coverage_at_budget?: number | null;
@@ -7482,10 +9122,7 @@ export interface components {
             /** Value */
             value?: number | null;
         };
-        /**
-         * MetricRow
-         * @description One scalar measurement emitted by any Eval or Benchmark.
-         */
+        /** MetricRow */
         "MetricRow-Input": {
             /** Higher Is Better */
             higher_is_better?: boolean | null;
@@ -7525,12 +9162,7 @@ export interface components {
          * @enum {string}
          */
         MetricTrend: "improving" | "flat" | "regressing" | "unmeasured";
-        /**
-         * MetricVerdict
-         * @description One predicted metric against the number the eval actually wrote.
-         *
-         *     ``verdict`` is ``-1``, ``0``, or ``1``. Zero is holding.
-         */
+        /** MetricVerdict */
         MetricVerdict: {
             /** Actual */
             actual?: number | null;
@@ -7552,6 +9184,27 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** MintCallTokenRequest */
+        MintCallTokenRequest: {
+            /** Account */
+            account: string;
+            /** Agent */
+            agent: string;
+            /**
+             * Lifetime Seconds
+             * @default 3600
+             */
+            lifetime_seconds: number;
+            /** Organization */
+            organization: string;
+            /** Room */
+            room: string;
+        };
+        /** MintCallTokenResponse */
+        MintCallTokenResponse: {
+            /** Call Token */
+            call_token: string;
+        };
         /** ModelList */
         ModelList: {
             /** Models */
@@ -7562,10 +9215,7 @@ export interface components {
             /** Models */
             models: components["schemas"]["ServedModel"][];
         };
-        /**
-         * ModelRef
-         * @description First-class `Model` entity with its own minted UUID.
-         */
+        /** ModelRef */
         ModelRef: {
             /**
              * Architecture
@@ -7576,15 +9226,25 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /** Name */
             name: string;
+            /**
+             * Published
+             * @default false
+             */
+            published: boolean;
             /**
              * Route
              * @default
              */
             route: string;
-            /** Slug */
+            /** Serving Key */
+            serving_key?: string | null;
+            /**
+             * Slug
+             * @default
+             */
             slug: string;
         };
         /**
@@ -7671,10 +9331,7 @@ export interface components {
             /** Phrases */
             phrases: string[];
         };
-        /**
-         * NewSpeakerSummary
-         * @description Never-enrolled voices that no enrolled clone may explain.
-         */
+        /** NewSpeakerSummary */
         NewSpeakerSummary: {
             /** N Identities */
             n_identities?: number | null;
@@ -7709,6 +9366,43 @@ export interface components {
          * @enum {string}
          */
         NotificationSeverity: "error" | "warning" | "info";
+        /** ObjectActionRequest */
+        ObjectActionRequest: {
+            /** @default url */
+            action: components["schemas"]["ObjectBrowseAction"];
+            /** Key */
+            key: string;
+            /** @default datasets */
+            namespace: components["schemas"]["StorageNamespace"];
+        };
+        /** ObjectActionResponse */
+        ObjectActionResponse: {
+            /** Text */
+            text?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /**
+         * ObjectBrowseAction
+         * @description Operations supported on an object in the vendorless storage browser.
+         * @enum {string}
+         */
+        ObjectBrowseAction: "url" | "preview";
+        /**
+         * ObjectBrowseResponse
+         * @description One folder level of a logical storage namespace, returning canonical ``StorageObject``s.
+         */
+        ObjectBrowseResponse: {
+            namespace: components["schemas"]["StorageNamespace"];
+            /** Objects */
+            objects: components["schemas"]["StorageObject-Output"][];
+            /** Prefix */
+            prefix: string;
+            /** Prefixes */
+            prefixes: string[];
+            /** Total Count */
+            total_count: number;
+        };
         /**
          * Objection
          * @enum {string}
@@ -7847,6 +9541,94 @@ export interface components {
          * @enum {string}
          */
         Participant: "PARTICIPANT_CALLER" | "PARTICIPANT_AGENT";
+        /**
+         * PeftAdapterConfig
+         * @description Typed Hugging Face PEFT ``adapter_config.json`` with mandatory ``auto_mapping``.
+         */
+        PeftAdapterConfig: {
+            auto_mapping: components["schemas"]["PeftAutoMapping"];
+            /** Base Model Name Or Path */
+            base_model_name_or_path: string;
+            /**
+             * Bias
+             * @default none
+             * @enum {string}
+             */
+            bias: "none" | "all" | "lora_only";
+            /**
+             * Fan In Fan Out
+             * @default false
+             */
+            fan_in_fan_out: boolean;
+            /**
+             * Inference Mode
+             * @default true
+             */
+            inference_mode: boolean;
+            /** Lora Alpha */
+            lora_alpha: number;
+            /**
+             * Lora Dropout
+             * @default 0
+             */
+            lora_dropout: number;
+            /**
+             * Peft Type
+             * @default LORA
+             * @enum {string}
+             */
+            peft_type: "LORA" | "DORA";
+            /** R */
+            r: number;
+            /** Revision */
+            revision: string;
+            /**
+             * Target Modules
+             * @default []
+             */
+            target_modules: string[];
+            /**
+             * Task Type
+             * @default CAUSAL_LM
+             * @enum {string}
+             */
+            task_type: "CAUSAL_LM" | "SEQ_2_SEQ_LM" | "FEATURE_EXTRACTION";
+        };
+        /** PeftAutoMapping */
+        PeftAutoMapping: {
+            /** Base Model Class */
+            base_model_class: string;
+            /** Parent Library */
+            parent_library?: string | null;
+        };
+        /** PeftLoraParams */
+        PeftLoraParams: {
+            /**
+             * Bias
+             * @default none
+             * @enum {string}
+             */
+            bias: "none" | "all" | "lora_only";
+            /**
+             * Fan In Fan Out
+             * @default false
+             */
+            fan_in_fan_out: boolean;
+            /** Lora Alpha */
+            lora_alpha: number;
+            /**
+             * Lora Dropout
+             * @default 0
+             */
+            lora_dropout: number;
+            /** R */
+            r: number;
+            /**
+             * Target Modules
+             * @default []
+             */
+            target_modules: string[];
+        };
         /**
          * PerSpeakerAnalysis
          * @description Per-speaker attribution accounting, and this speaker's pooled affect.
@@ -8015,6 +9797,59 @@ export interface components {
             /** Start S */
             start_s: number;
         };
+        /** Plugin */
+        Plugin: {
+            /**
+             * Connectors
+             * @default []
+             */
+            connectors: components["schemas"]["ConnectorSelection"][];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Displayname
+             * @default
+             */
+            displayName: string;
+            /**
+             * Knowledgebases
+             * @default []
+             */
+            knowledgeBases: components["schemas"]["KnowledgeSelection"][];
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Skills
+             * @default []
+             */
+            skills: components["schemas"]["SkillSelection"][];
+            /** Updatedat */
+            updatedAt?: string | null;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+        };
+        /** PluginSelection */
+        PluginSelection: {
+            /**
+             * Plugin
+             * @default
+             */
+            plugin: string;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+        };
         /** Policy */
         Policy: {
             /**
@@ -8061,11 +9896,43 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
-        /**
-         * PostTrainingSession
-         * @description Step-level post-training session (Baseten Loops, Fireworks Training API, Together Post-Training).
-         */
+        /** PostTrainingHandles */
+        PostTrainingHandles: {
+            /** Base Checkpoint */
+            base_checkpoint?: string | null;
+            /** Reuse From Run Id */
+            reuse_from_run_id?: string | null;
+            /** Sampler Id */
+            sampler_id?: string | null;
+            /** Session Id */
+            session_id?: string | null;
+        };
+        /** PostTrainingPlacement */
+        PostTrainingPlacement: {
+            availability_model?: components["schemas"]["AvailabilityModel"] | null;
+            /**
+             * Current Step
+             * @default 0
+             */
+            current_step: number;
+            /** Max Seq Len */
+            max_seq_len?: number | null;
+            /**
+             * Placement
+             * @default serverless
+             * @enum {string}
+             */
+            placement: "serverless" | "dedicated";
+            /** Replicas */
+            replicas?: number | null;
+            /** Sampler Num Replicas */
+            sampler_num_replicas?: number | null;
+        };
+        /** PostTrainingSession */
         PostTrainingSession: {
+            availability_model?: components["schemas"]["AvailabilityModel"] | null;
+            /** Base Checkpoint */
+            base_checkpoint?: string | null;
             /** Base Model */
             base_model: string;
             /** Config Sha256 */
@@ -8086,11 +9953,13 @@ export interface components {
             dataset_id?: string | null;
             /** Error Message */
             error_message?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
             /**
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
             /**
              * Kind
              * @default post_training_session
@@ -8098,6 +9967,8 @@ export interface components {
              */
             kind: "post_training_session";
             lora?: components["schemas"]["LoRAConfig"] | null;
+            /** Max Seq Len */
+            max_seq_len?: number | null;
             /** Metadata */
             metadata?: {
                 [key: string]: unknown;
@@ -8107,7 +9978,7 @@ export interface components {
              * @default rl
              * @enum {string}
              */
-            method: "sft" | "dpo" | "rl" | "gdpo" | "know";
+            method: "sft" | "dpo" | "rl" | "gdpo";
             /** Name */
             name: string;
             /** Org Id */
@@ -8125,14 +9996,20 @@ export interface components {
             placement: "serverless" | "dedicated";
             /** Project Id */
             project_id: string;
-            /** Provider */
-            provider: string;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
             /** Provider Job Id */
             provider_job_id?: string | null;
             /** Provider Project Id */
             provider_project_id?: string | null;
+            /** Replicas */
+            replicas?: number | null;
+            /** Reuse From Run Id */
+            reuse_from_run_id?: string | null;
             /** Sampler Id */
             sampler_id?: string | null;
+            /** Sampler Num Replicas */
+            sampler_num_replicas?: number | null;
             /** Session Id */
             session_id?: string | null;
             /** @default PENDING */
@@ -8143,14 +10020,7 @@ export interface components {
              */
             updated_at?: string;
         };
-        /**
-         * PredictedMetric
-         * @description One number the run must hit, addressable so a machine can grade it.
-         *
-         *     ``path`` is dotted; its first segment names an artifact root in
-         *     ``PREDICTION_METRIC_ROOTS`` (``metrics`` is ``training_metrics.json``
-         *     with the eval suite merged).
-         */
+        /** PredictedMetric */
         PredictedMetric: {
             /**
              * Kind
@@ -8169,6 +10039,59 @@ export interface components {
             path: string;
             /** Target */
             target: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PredictionDuplicates */
+        PredictionDuplicates: {
+            /** Source Duplicate Deduplicated Count */
+            source_duplicate_deduplicated_count?: number | null;
+            /** Source Duplicate Group Count */
+            source_duplicate_group_count?: number | null;
+            /** Source Duplicate Input Count */
+            source_duplicate_input_count?: number | null;
+            /** Source Duplicate Quarantined Count */
+            source_duplicate_quarantined_count?: number | null;
+            /** Source Duplicate Resolution Manifest Sha256 */
+            source_duplicate_resolution_manifest_sha256?: string | null;
+            /** Source Duplicate Retained Count */
+            source_duplicate_retained_count?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PredictionIdentity */
+        PredictionIdentity: {
+            /** Audio Path */
+            audio_path?: string | null;
+            /** Audio Sha256 */
+            audio_sha256?: string | null;
+            /** Dataset */
+            dataset?: string | null;
+            /** Example Id */
+            example_id?: string | null;
+            /** Person Id */
+            person_id?: string | null;
+            /** Session Id */
+            session_id?: string | null;
+            /** Source Split */
+            source_split?: string | null;
+            /** Split */
+            split?: string | null;
+            /** Vad Source */
+            vad_source?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PredictionQuarantine */
+        PredictionQuarantine: {
+            /** Source Excluded Count */
+            source_excluded_count?: number | null;
+            /** Source Expected Count */
+            source_expected_count?: number | null;
+            /** Source Found Count */
+            source_found_count?: number | null;
+            /** Source Quarantine Manifest Sha256 */
+            source_quarantine_manifest_sha256?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -8209,6 +10132,29 @@ export interface components {
             schema_version?: string | null;
             /** Written At */
             written_at?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PredictionTargets */
+        PredictionTargets: {
+            /** Absolute Error */
+            absolute_error?: number[] | null;
+            /** Prediction Acoustic State */
+            prediction_acoustic_state?: number[];
+            /** Prediction Vad Api */
+            prediction_vad_api?: number[] | null;
+            /** Target Acoustic Mask */
+            target_acoustic_mask?: boolean[];
+            /** Target Acoustic State */
+            target_acoustic_state?: number[];
+            /** Target Provenance */
+            target_provenance?: {
+                [key: string]: unknown;
+            } | null;
+            /** Target Scale */
+            target_scale?: string | null;
+            /** Target Vad Api */
+            target_vad_api?: number[] | null;
         } & {
             [key: string]: unknown;
         };
@@ -8302,6 +10248,22 @@ export interface components {
         /** ProjTerm */
         "ProjTerm-Output": {
             of: components["schemas"]["SemTerm-Output"];
+        };
+        /** Project */
+        Project: {
+            binding?: components["schemas"]["ProviderBinding"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Name */
+            name: string;
+            /**
+             * Org Id
+             * @default prosodyai
+             */
+            org_id: string;
         };
         /** Prominence */
         Prominence: {
@@ -8479,6 +10441,33 @@ export interface components {
             /** Valence */
             valence?: number | null;
         };
+        /** ProviderBinding */
+        ProviderBinding: {
+            /** Console Url */
+            console_url?: string | null;
+            /** External Id */
+            external_id: string;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
+        };
+        /**
+         * ProviderId
+         * @enum {string}
+         */
+        ProviderId: "baseten" | "fireworks" | "together" | "eks" | "modal" | "local" | "custom";
+        /** ProviderRunRef */
+        ProviderRunRef: {
+            /** Config Sha256 */
+            config_sha256?: string | null;
+            /** Console Url */
+            console_url?: string | null;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
+            /** Provider Job Id */
+            provider_job_id?: string | null;
+            /** Provider Project Id */
+            provider_project_id?: string | null;
+        };
         /**
          * PublishDeploymentRequest
          * @description Publish a deployment remotely from Git or a `StorageObject` UUID (zero local paths).
@@ -8518,6 +10507,35 @@ export interface components {
              * @default false
              */
             preserveEnvInstanceType: boolean;
+        };
+        /**
+         * PublishabilityRejectionReason
+         * @enum {string}
+         */
+        PublishabilityRejectionReason: "spec_not_publishable_benchmark" | "simulation_run_not_benchmark" | "eval_not_passed" | "missing_model" | "model_spec_mismatch" | "missing_benchmark_ref" | "missing_primary_metric" | "metric_failed_or_unmet_target" | "missing_execution_provenance" | "subject_job_not_completed" | "eval_job_not_completed" | "training_run_not_completed";
+        /** PublishabilityVerdict */
+        PublishabilityVerdict: {
+            /** Eval Job Status */
+            eval_job_status?: string | null;
+            /** Expected Model Slug */
+            expected_model_slug?: string | null;
+            /** Model Slug */
+            model_slug?: string | null;
+            /** Publishable */
+            publishable: boolean;
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: components["schemas"]["PublishabilityRejectionReason"][];
+            /** Run Id */
+            run_id?: string | null;
+            /** Spec Slug */
+            spec_slug: string;
+            /** Subject Job Status */
+            subject_job_status?: string | null;
+            /** Training Run Status */
+            training_run_status?: string | null;
         };
         /** Push */
         "Push-Input": {
@@ -8885,6 +10903,20 @@ export interface components {
             /** Session Id */
             session_id: string;
         };
+        /** ReasoningConfig */
+        ReasoningConfig: {
+            /** Baseurl */
+            baseUrl?: string | null;
+            /** Instructions */
+            instructions?: string | null;
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /** Secretref */
+            secretRef?: string | null;
+        };
         /** RecallRequest */
         RecallRequest: {
             /**
@@ -9216,6 +11248,29 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * RunEvalSummary
+         * @description Evaluations recorded in Postgres for a training run (Evaluation + EvalSpec).
+         */
+        RunEvalSummary: {
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+            /** Names */
+            names?: string[];
+            /**
+             * Passed
+             * @default 0
+             */
+            passed: number;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
+        /**
          * RunEvals
          * @description One run's evaluation record, with deterministic `UUIDv5`s for the run and every eval.
          */
@@ -9280,13 +11335,15 @@ export interface components {
         };
         /**
          * RunJobStatus
-         * @description The Baseten job's live phase, when the prediction names the job.
+         * @description The Baseten job's live phase, resolved from the prediction or job registry.
          */
         RunJobStatus: {
             /** Error */
             error?: string | null;
             /** Job Id */
             job_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
             run_progress?: components["schemas"]["RunProgress"] | null;
             /** Running */
             running?: boolean | null;
@@ -9305,6 +11362,7 @@ export interface components {
         RunListEntry: {
             /** Datasets */
             datasets?: components["schemas"]["CorpusClipCount"][];
+            evals?: components["schemas"]["RunEvalSummary"] | null;
             /** Evaluation Job Id */
             evaluation_job_id?: string | null;
             /** Evaluation Job Status */
@@ -9323,10 +11381,12 @@ export interface components {
             job_running: boolean;
             /** Metrics Size */
             metrics_size?: number | null;
+            model?: components["schemas"]["ModelRef"] | null;
             /** N Speakers */
             n_speakers?: number | null;
             /** Objective */
             objective?: string | null;
+            project?: components["schemas"]["TrainingProject"] | null;
             /** Project Id */
             project_id?: string | null;
             summary?: components["schemas"]["RunSummary"] | null;
@@ -9345,6 +11405,30 @@ export interface components {
              * @default 0
              */
             verdict: number;
+        };
+        /** RunOutcomeState */
+        RunOutcomeState: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /** Error Message */
+            error_message?: string | null;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Output Artifact Ids
+             * @default []
+             */
+            output_artifact_ids: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at?: string;
         };
         /**
          * RunPrediction
@@ -9550,6 +11634,27 @@ export interface components {
          * @enum {string}
          */
         Scope: "SCOPE_MOVE" | "SCOPE_COMMON_GROUND" | "SCOPE_CALLER_COMMITMENTS" | "SCOPE_TOP_ISSUE" | "SCOPE_ANY_ISSUE";
+        /** SearchKnowledgeRequest */
+        SearchKnowledgeRequest: {
+            /**
+             * Query
+             * @default
+             */
+            query: string;
+            /**
+             * Topk
+             * @default 5
+             */
+            topK: number;
+        };
+        /** SearchKnowledgeResponse */
+        SearchKnowledgeResponse: {
+            /**
+             * Passages
+             * @default []
+             */
+            passages: components["schemas"]["KnowledgePassage"][];
+        };
         /** SecretDeleteResponse */
         SecretDeleteResponse: {
             /**
@@ -9560,6 +11665,11 @@ export interface components {
             /** Secret Ref */
             secret_ref: string;
         };
+        /**
+         * SecretId
+         * @enum {string}
+         */
+        SecretId: "hf_access_token" | "gcp_credentials" | "baseten_api_key";
         /**
          * SecretKind
          * @enum {string}
@@ -9696,10 +11806,9 @@ export interface components {
         };
         /**
          * ServingComponent
-         * @description One model or engine component running inside a fleet service.
          * @enum {string}
          */
-        ServingComponent: "mimi" | "prosody_ssm" | "nemotron" | "sortformer" | "titanet" | "phonetics" | "personaplex" | "reasoning" | "encoder" | "know_adapter" | "semantics" | "gateway";
+        ServingComponent: "mimi" | "prosody_ssm" | "nemotron" | "sortformer" | "titanet" | "phonetics" | "semplex" | "reasoning" | "encoder" | "know_adapter" | "semantics" | "gateway";
         /**
          * ServingComponentState
          * @description One component this deployment runs, and the weights it loads.
@@ -9766,7 +11875,6 @@ export interface components {
         };
         /**
          * ServingMetricKey
-         * @description Canonical provider-agnostic serving metric keys exposed by ProsodyInference.
          * @enum {string}
          */
         ServingMetricKey: "response_time" | "requests" | "replicas" | "gpu" | "cpu";
@@ -10127,6 +12235,54 @@ export interface components {
             label: string;
             meaning: components["schemas"]["SemTerm-Output"];
         };
+        /** Skill */
+        Skill: {
+            /**
+             * Allowedtools
+             * @default []
+             */
+            allowedTools: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Instructions
+             * @default
+             */
+            instructions: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Triggers
+             * @default []
+             */
+            triggers: string[];
+            /** Updatedat */
+            updatedAt?: string | null;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+        };
+        /** SkillSelection */
+        SkillSelection: {
+            /**
+             * Skill
+             * @default
+             */
+            skill: string;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+        };
         /** SlotSession */
         SlotSession: {
             /**
@@ -10376,10 +12532,7 @@ export interface components {
          * @enum {string}
          */
         SpeechKind: "personaplex" | "gpt-live" | "phonic";
-        /**
-         * SpeechPresenceCurve
-         * @description Per-epoch frame-level speech presence: ranking plus both error rates.
-         */
+        /** SpeechPresenceCurve */
         SpeechPresenceCurve: {
             /** Auc */
             auc?: number[];
@@ -10403,7 +12556,7 @@ export interface components {
              * @default rl
              * @enum {string}
              */
-            method: "sft" | "dpo" | "rl" | "gdpo" | "know";
+            method: "sft" | "dpo" | "rl" | "gdpo";
             /** Name */
             name: string;
             /**
@@ -10486,6 +12639,73 @@ export interface components {
              */
             version: string;
         };
+        /** StateActivity */
+        StateActivity: {
+            /**
+             * Awaiting
+             * @default []
+             */
+            awaiting: string[];
+            floor?: components["schemas"]["Participant"] | null;
+            /**
+             * Observations
+             * @default []
+             */
+            observations: components["schemas"]["Observation"][];
+            /**
+             * Utterances
+             * @default []
+             */
+            utterances: components["schemas"]["Utterance"][];
+        };
+        /** StateHeader */
+        StateHeader: {
+            /**
+             * Call
+             * @default
+             */
+            call: string;
+            /**
+             * Session
+             * @default
+             */
+            session: string;
+            /** Updated */
+            updated?: string | null;
+            /**
+             * Version
+             * @default 0
+             */
+            version: string;
+        };
+        /** StateRecords */
+        StateRecords: {
+            /**
+             * Commitments
+             * @default []
+             */
+            commitments: components["schemas"]["Commitment"][];
+            /**
+             * Pending
+             * @default []
+             */
+            pending: components["schemas"]["Presupposition"][];
+            /**
+             * Referents
+             * @default []
+             */
+            referents: components["schemas"]["Referent"][];
+            /**
+             * Table
+             * @default []
+             */
+            table: components["schemas"]["Issue"][];
+            /**
+             * Tasks
+             * @default []
+             */
+            tasks: components["schemas"]["Task-Output"][];
+        };
         /** StopJobReceipt */
         StopJobReceipt: {
             /** Job Id */
@@ -10498,10 +12718,16 @@ export interface components {
             status: string;
         };
         /**
-         * StorageObject
-         * @description Canonical Prosody storage handle identified by deterministic `UUIDv5` (no S3 required).
+         * StorageNamespace
+         * @description Logical storage namespace — callers never specify vendor bucket names or URI schemes.
+         * @enum {string}
          */
-        StorageObject: {
+        StorageNamespace: "datasets" | "models" | "org_data";
+        /**
+         * StorageObject
+         * @description Canonical Prosody storage handle owning its UUID.
+         */
+        "StorageObject-Input": {
             /**
              * Content Type
              * @default application/octet-stream
@@ -10516,7 +12742,43 @@ export interface components {
              * Id
              * Format: uuid
              */
-            id: string;
+            id?: string;
+            /** Inline Bytes */
+            inline_bytes?: string | null;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Sha256 */
+            sha256?: string | null;
+            /** Size Bytes */
+            size_bytes?: number | null;
+            /** Tenant Id */
+            tenant_id?: string | null;
+            /** Uri */
+            uri?: string | null;
+        };
+        /**
+         * StorageObject
+         * @description Canonical Prosody storage handle owning its UUID.
+         */
+        "StorageObject-Output": {
+            /**
+             * Content Type
+             * @default application/octet-stream
+             */
+            content_type: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
             /**
              * Name
              * @default
@@ -10721,10 +12983,67 @@ export interface components {
          */
         TaskStatus: "TASK_STATUS_PENDING" | "TASK_STATUS_BLOCKED" | "TASK_STATUS_ACTIVE" | "TASK_STATUS_DONE" | "TASK_STATUS_DECLINED" | "TASK_STATUS_FAILED";
         /**
+         * TelemetryRole
+         * @enum {string}
+         */
+        TelemetryRole: "customer" | "enterprise" | "self_serve" | "superadmin" | "agent" | "system";
+        /**
+         * TelemetryScope
+         * @enum {string}
+         */
+        TelemetryScope: "tenant" | "platform";
+        /**
+         * TelemetryWorkflow
+         * @enum {string}
+         */
+        TelemetryWorkflow: "voice_call" | "agent_runtime" | "stream_analysis" | "batch_analysis" | "simulation" | "api_request" | "inference" | "training" | "coding" | "platform_ops";
+        /**
          * TenancyLevel
          * @enum {string}
          */
         TenancyLevel: "TENANCY_LEVEL_PLATFORM" | "TENANCY_LEVEL_ORGANIZATION" | "TENANCY_LEVEL_ACCOUNT";
+        /** TenantInferenceRun */
+        TenantInferenceRun: {
+            /** Audio Seconds */
+            audio_seconds?: number | null;
+            /** Ended At */
+            ended_at?: string | null;
+            /**
+             * Error Count
+             * @default 0
+             */
+            error_count: number;
+            /** Frames */
+            frames?: number | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Session Id */
+            session_id?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** Status */
+            status: string;
+            /** Timings */
+            timings?: {
+                [key: string]: components["schemas"]["TenantStageTiming"];
+            };
+        };
+        /** TenantInferenceRunPage */
+        TenantInferenceRunPage: {
+            /** Runs */
+            runs?: components["schemas"]["TenantInferenceRun"][];
+            /**
+             * Runs Total
+             * @default 0
+             */
+            runs_total: number;
+            /** Stages */
+            stages?: {
+                [key: string]: components["schemas"]["TenantStageTiming"];
+            };
+        };
         /** TenantListItem */
         TenantListItem: {
             /** Id */
@@ -10735,6 +13054,37 @@ export interface components {
             name: string;
             /** Slug */
             slug: string;
+        };
+        /** TenantStageTiming */
+        TenantStageTiming: {
+            /** Count */
+            count: number;
+            /** Max */
+            max: number;
+            /** P50 */
+            p50: number;
+            /** P95 */
+            p95: number;
+            /** P99 */
+            p99: number;
+        };
+        /** TenantTelemetryStatus */
+        TenantTelemetryStatus: {
+            /**
+             * Recent Error Count
+             * @default 0
+             */
+            recent_error_count: number;
+            /**
+             * Recent Trace Count
+             * @default 0
+             */
+            recent_trace_count: number;
+            /** Services */
+            services?: string[];
+            status: components["schemas"]["ClickHouseStatus"];
+            /** Workflows */
+            workflows?: components["schemas"]["TelemetryWorkflow"][];
         };
         /**
          * Terminal
@@ -10792,6 +13142,11 @@ export interface components {
             effect?: components["schemas"]["ToolEffect"] | null;
             http?: components["schemas"]["HttpTarget"] | null;
             /**
+             * Limits
+             * @default []
+             */
+            limits: components["schemas"]["ArgumentLimit"][];
+            /**
              * Name
              * @default
              */
@@ -10846,6 +13201,33 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** TrainingCurves */
+        TrainingCurves: {
+            /** All Checks Passed */
+            all_checks_passed?: boolean | null;
+            /** Error */
+            error?: string | null;
+            /** Health Checks */
+            health_checks?: components["schemas"]["Check"][];
+            loss_curve?: components["schemas"]["LossCurve"] | null;
+            speech_presence_curve?: components["schemas"]["SpeechPresenceCurve"] | null;
+            vad_curve?: components["schemas"]["VadCurve"] | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** TrainingEvalBundle */
+        TrainingEvalBundle: {
+            acoustic_eval?: components["schemas"]["AcousticEvalReport"] | null;
+            eval_suite?: components["schemas"]["EvalSuitePresence"] | null;
+            identity_verification?: components["schemas"]["IdentityVerificationReport"] | null;
+            /** Source Duplicate Resolutions */
+            source_duplicate_resolutions?: components["schemas"]["SourceDuplicateResolution"][];
+            /** Source Exclusions */
+            source_exclusions?: components["schemas"]["SourceExclusion"][];
+            vad_eval?: components["schemas"]["VadReport"] | null;
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * TrainingEvent
          * @description One structured fact a training job emitted.
@@ -10870,6 +13252,112 @@ export interface components {
             /** Events */
             events: components["schemas"]["TrainingEvent"][];
         };
+        /** TrainingGoal */
+        "TrainingGoal-Input": {
+            /**
+             * Base Model
+             * @default
+             */
+            base_model: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /** Hyperparameters */
+            hyperparameters?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** @default POST_TRAINING */
+            kind: components["schemas"]["ComputeJobKind"];
+            lora?: components["schemas"]["LoRAConfig"] | null;
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Objective
+             * @default
+             */
+            objective: string;
+            project: components["schemas"]["Project"];
+            /** Slug */
+            slug: string;
+            /** @default ACTIVE */
+            status: components["schemas"]["TrainingGoalStatus"];
+            /**
+             * Target Metrics
+             * @default []
+             */
+            target_metrics: components["schemas"]["MetricRow-Input"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at?: string;
+        };
+        /** TrainingGoal */
+        "TrainingGoal-Output": {
+            /**
+             * Base Model
+             * @default
+             */
+            base_model: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at?: string;
+            /** Hyperparameters */
+            hyperparameters?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** @default POST_TRAINING */
+            kind: components["schemas"]["ComputeJobKind"];
+            lora?: components["schemas"]["LoRAConfig"] | null;
+            model?: components["schemas"]["ModelRef"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Objective
+             * @default
+             */
+            objective: string;
+            project: components["schemas"]["Project"];
+            /** Slug */
+            slug: string;
+            /** @default ACTIVE */
+            status: components["schemas"]["TrainingGoalStatus"];
+            /**
+             * Target Metrics
+             * @default []
+             */
+            target_metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at?: string;
+        };
+        /** TrainingGoalList */
+        TrainingGoalList: {
+            /** Goals */
+            goals?: components["schemas"]["TrainingGoal-Output"][];
+        };
+        /**
+         * TrainingGoalStatus
+         * @enum {string}
+         */
+        TrainingGoalStatus: "ACTIVE" | "ACHIEVED" | "PAUSED" | "RETIRED";
         /**
          * TrainingJobMetricsResponse
          * @description Provider-agnostic training job telemetry series.
@@ -10897,6 +13385,44 @@ export interface components {
             replica?: string | null;
             /** Time */
             time?: string | null;
+        };
+        /**
+         * TrainingProject
+         * @description External provider training project summary (provider id + display name).
+         */
+        TrainingProject: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** TrainingRunMeta */
+        TrainingRunMeta: {
+            artifact_identity?: components["schemas"]["ArtifactIdentity"] | null;
+            /** Baseten Job Id */
+            baseten_job_id?: string | null;
+            /** Eval Job Id */
+            eval_job_id?: string | null;
+            objective_manifest?: components["schemas"]["ObjectiveManifest"] | null;
+            /** Run Id */
+            run_id?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** TrainingRunTiming */
+        TrainingRunTiming: {
+            best_epoch?: components["schemas"]["EpochSummary"] | null;
+            final_epoch?: components["schemas"]["EpochSummary"] | null;
+            /** Loss Scales */
+            loss_scales?: {
+                [key: string]: number;
+            } | null;
+            /** Total Epochs */
+            total_epochs?: number | null;
+            /** Total Time Min */
+            total_time_min?: number | null;
+        } & {
+            [key: string]: unknown;
         };
         /** TrainingSchema */
         TrainingSchema: {
@@ -10965,6 +13491,32 @@ export interface components {
             task?: components["schemas"]["TaskChange"] | null;
             utterance?: components["schemas"]["Utterance"] | null;
         };
+        /** TransitionMeta */
+        TransitionMeta: {
+            /** At */
+            at?: string | null;
+            delta?: components["schemas"]["DialogueStateDelta"] | null;
+            /**
+             * Rules
+             * @default []
+             */
+            rules: string[];
+            /**
+             * Seq
+             * @default 0
+             */
+            seq: string;
+        };
+        /** TransitionPayload */
+        TransitionPayload: {
+            delivered?: components["schemas"]["Delivered"] | null;
+            observation?: components["schemas"]["Observation"] | null;
+            policy?: components["schemas"]["DialoguePolicy-Output"] | null;
+            selection?: components["schemas"]["Selection"] | null;
+            slotSession?: components["schemas"]["SlotSession"] | null;
+            task?: components["schemas"]["TaskChange"] | null;
+            utterance?: components["schemas"]["Utterance"] | null;
+        };
         /** UpdateAgentRequest */
         UpdateAgentRequest: {
             /**
@@ -10987,6 +13539,26 @@ export interface components {
         /** UpdateAgentResponse */
         UpdateAgentResponse: {
             agent?: components["schemas"]["Agent"] | null;
+        };
+        /**
+         * UpdateComputeJobRequest
+         * @description Bind provider execution identity and update lifecycle state on a `ComputeJob`.
+         */
+        UpdateComputeJobRequest: {
+            binding?: components["schemas"]["ProviderBinding"] | null;
+            /** Completed At */
+            completed_at?: string | null;
+            /** Deployment Id */
+            deployment_id?: string | null;
+            /** Metrics */
+            metrics?: {
+                [key: string]: unknown;
+            } | null;
+            /** Promoted To Production */
+            promoted_to_production?: boolean | null;
+            /** Started At */
+            started_at?: string | null;
+            status?: components["schemas"]["RunStatus"] | null;
         };
         /** UpdateTenantBetaRequest */
         UpdateTenantBetaRequest: {
@@ -11067,6 +13639,50 @@ export interface components {
             target_mean?: number | null;
             /** Target Std */
             target_std?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VadDistribution */
+        VadDistribution: {
+            /** Bootstrap Ci 95 */
+            bootstrap_ci_95?: {
+                [key: string]: number[];
+            } | null;
+            /**
+             * Gateable
+             * @description Human-continuous labels and enough target variance for CCC to mean anything.
+             */
+            gateable?: boolean | null;
+            /**
+             * Gateable Source
+             * @description The labels for this dimension are human-continuous.
+             */
+            gateable_source?: boolean | null;
+            /** Minimum Target Std */
+            minimum_target_std?: number | null;
+            /** Prediction Mean */
+            prediction_mean?: number | null;
+            /** Prediction Std */
+            prediction_std?: number | null;
+            /** Target Mean */
+            target_mean?: number | null;
+            /** Target Std */
+            target_std?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VadErrorStats */
+        VadErrorStats: {
+            /** Ccc */
+            ccc?: number | null;
+            /** Mae */
+            mae?: number | null;
+            /** Mse */
+            mse?: number | null;
+            /** N */
+            n?: number | null;
+            /** Pearson R */
+            pearson_r?: number | null;
         } & {
             [key: string]: unknown;
         };
@@ -11241,13 +13857,7 @@ export interface components {
         VoiceAuthenticationSignerCapacity: "subject" | "legally_authorized_representative";
         /**
          * VoxCelebAnchorReport
-         * @description The public-protocol anchor: the state-tip profile scored as a plain
-         *     embedding over the cleaned ``veri_test2.txt`` trials, zero-shot.
-         *
-         *     The top-level numbers are the shipped readout. ``readouts`` carries every
-         *     readout scored on the same clips and trials through the same head, so a
-         *     weak representation is distinguishable from a key that reads one frame of
-         *     a span.
+         * @description The public-protocol anchor scored over cleaned veri_test2.txt trials, zero-shot.
          */
         VoxCelebAnchorReport: {
             /** Benchmark */
@@ -11286,9 +13896,6 @@ export interface components {
         /**
          * VoxCelebReadoutRow
          * @description One readout of the same scan scored over the same trials.
-         *
-         *     Rows differ only in how many frames of the clip the key was read from,
-         *     which is what ``frames_read`` names.
          */
         VoxCelebReadoutRow: {
             /** Eer */
@@ -11306,6 +13913,46 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** VoxCelebScores */
+        VoxCelebScores: {
+            /** Eer */
+            eer: number;
+            /** Eer Threshold */
+            eer_threshold: number;
+            /** Min Dcf */
+            min_dcf: number;
+            /** Min Dcf P Target */
+            min_dcf_p_target: number;
+            /** Min Dcf Threshold */
+            min_dcf_threshold: number;
+            /** Readouts */
+            readouts?: {
+                [key: string]: components["schemas"]["VoxCelebReadoutRow"];
+            };
+        } & {
+            [key: string]: unknown;
+        };
+        /** VoxCelebSetup */
+        VoxCelebSetup: {
+            /** Benchmark */
+            benchmark: string;
+            /** Embedding Dim */
+            embedding_dim: number;
+            /** Embedding Source */
+            embedding_source: string;
+            /** N Clips */
+            n_clips: number;
+            /** N Target Trials */
+            n_target_trials: number;
+            /** N Trials */
+            n_trials: number;
+            /** Trial List */
+            trial_list: string;
+            /** Zero Shot */
+            zero_shot: boolean;
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * WorkloadService
          * @description Log surfaces the operator console can tail. The wire values are the
@@ -11315,9 +13962,7 @@ export interface components {
         WorkloadService: "prosody-api";
         /**
          * MetricRow
-         * @description One graded curve the event declares: where to read it, what it is
-         *     called. ``key`` is a dotted path from the payload root, where a numeric
-         *     segment indexes a list.
+         * @description One graded curve the event declares: where to read it and what it is called.
          */
         admin__inference__models__reports__MetricRow: {
             /**
@@ -11357,11 +14002,8 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /**
-         * MetricRow
-         * @description One scalar measurement emitted by any Eval or Benchmark.
-         */
-        prosody_inference__runtime__MetricRow: {
+        /** MetricRow */
+        prosody_inference__models__evals__MetricRow: {
             /** Higher Is Better */
             higher_is_better?: boolean | null;
             /** Key */
@@ -12403,6 +15045,151 @@ export interface operations {
             };
         };
     };
+    list_adapter_artifacts_v1_admin_adapters_get: {
+        parameters: {
+            query?: {
+                goal_id?: string | null;
+                model_id?: string | null;
+                organization_id?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdapterArtifactList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upsert_adapter_artifact_v1_admin_adapters_post: {
+        parameters: {
+            query?: {
+                model_id?: string | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdapterArtifact-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdapterArtifact-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_adapter_artifact_v1_admin_adapters__adapter_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                adapter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdapterArtifact-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mint_admin_call_token_v1_admin_call_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MintCallTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MintCallTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     code_index_state_v1_admin_code_index_get: {
         parameters: {
             query?: never;
@@ -12823,6 +15610,43 @@ export interface operations {
             };
         };
     };
+    list_publishable_evals_v1_admin_evals_publishable_get: {
+        parameters: {
+            query?: {
+                model_id?: string | null;
+                group_id?: string | null;
+                spec_id?: string | null;
+                limit?: number | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalRecordList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_eval_specs_v1_admin_evals_specs_get: {
         parameters: {
             query?: never;
@@ -12911,6 +15735,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvalSummary-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_eval_publishability_v1_admin_evals__eval_id__publishability_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                eval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishabilityVerdict"];
                 };
             };
             /** @description Validation Error */
@@ -13124,6 +15982,155 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_compute_jobs_v1_admin_jobs_get: {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["ComputeJobKind"] | null;
+                status?: components["schemas"]["RunStatus"] | null;
+                model_id?: string | null;
+                goal_id?: string | null;
+                organization_id?: string | null;
+                run_id?: string | null;
+                provider?: components["schemas"]["ProviderId"] | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputeJobList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_compute_job_v1_admin_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateComputeJobRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputeJob"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_compute_job_v1_admin_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputeJob"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_compute_job_v1_admin_jobs__job_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateComputeJobRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputeJob"];
                 };
             };
             /** @description Validation Error */
@@ -13657,7 +16664,78 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StorageObject"];
+                    "application/json": components["schemas"]["StorageObject-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    browse_objects_v1_admin_objects_browse_get: {
+        parameters: {
+            query?: {
+                namespace?: components["schemas"]["StorageNamespace"];
+                prefix?: string;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectBrowseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    object_browse_action_v1_admin_objects_browse_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13691,7 +16769,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StorageObject"];
+                    "application/json": components["schemas"]["StorageObject-Output"];
                 };
             };
             /** @description Validation Error */
@@ -14058,6 +17136,11 @@ export interface operations {
         parameters: {
             query?: {
                 service?: string | null;
+                organization_id?: string | null;
+                scope?: components["schemas"]["TelemetryScope"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
+                include_noise?: boolean;
                 minutes?: number;
             };
             header?: {
@@ -14094,8 +17177,13 @@ export interface operations {
             query?: {
                 trace_id?: string | null;
                 service?: string | null;
+                organization_id?: string | null;
+                scope?: components["schemas"]["TelemetryScope"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
                 min_severity?: number | null;
                 session_id?: string | null;
+                include_noise?: boolean;
                 minutes?: number;
                 limit?: number;
             };
@@ -14128,14 +17216,59 @@ export interface operations {
             };
         };
     };
+    telemetry_workflow_summary_v1_admin_telemetry_summary_get: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+                scope?: components["schemas"]["TelemetryScope"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
+                include_noise?: boolean;
+                minutes?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseWorkflowSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_telemetry_traces_v1_admin_telemetry_traces_get: {
         parameters: {
             query?: {
                 service?: string | null;
                 span_name?: string | null;
                 session_id?: string | null;
+                organization_id?: string | null;
+                scope?: components["schemas"]["TelemetryScope"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
                 status_code?: components["schemas"]["OtelSpanStatus"] | null;
                 min_duration_ms?: number | null;
+                root_only?: boolean;
+                include_noise?: boolean;
                 minutes?: number;
                 limit?: number;
             };
@@ -14586,6 +17719,113 @@ export interface operations {
             };
         };
     };
+    list_training_goals_v1_admin_training_goals_get: {
+        parameters: {
+            query?: {
+                model_id?: string | null;
+                status?: components["schemas"]["TrainingGoalStatus"] | null;
+                organization_id?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingGoalList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upsert_training_goal_v1_admin_training_goals_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingGoal-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingGoal-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_training_goal_v1_admin_training_goals__goal_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingGoal-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_training_runs_v1_admin_training_runs_get: {
         parameters: {
             query?: never;
@@ -14841,6 +18081,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveTrainingJobs"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_live_training_job_v1_admin_training_runs_live__project_id___job_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContainerTrainingJob"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_live_training_artifact_json_v1_admin_training_runs_live__project_id___job_id__artifacts__filename__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                job_id: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_live_training_checkpoints_v1_admin_training_runs_live__project_id___job_id__checkpoints_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -16624,6 +19974,333 @@ export interface operations {
             };
         };
     };
+    list_knowledge_bases_v1_knowledge_bases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListKnowledgeBasesResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_knowledge_base_v1_knowledge_bases__name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeBase"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_knowledge_base_v1_knowledge_bases__name__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnowledgeBase"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeBase"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_knowledge_base_v1_knowledge_bases__name__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_documents_v1_knowledge_bases__name__documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListDocumentsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    add_document_v1_knowledge_bases__name__documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeDocument"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_document_v1_knowledge_bases__name__documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    search_knowledge_base_v1_knowledge_bases__name__search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchKnowledgeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchKnowledgeResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_adapters_v1_kpi_adapters_get: {
         parameters: {
             query?: never;
@@ -16984,6 +20661,168 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plugins_v1_plugins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPluginsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_plugin_v1_plugins__name__get: {
+        parameters: {
+            query?: {
+                version?: number;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plugin"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_plugin_v1_plugins__name__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Plugin"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plugin"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_plugin_v1_plugins__name__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -17386,6 +21225,168 @@ export interface operations {
             };
         };
     };
+    list_skills_v1_skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListSkillsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_skill_v1_skills__name__get: {
+        parameters: {
+            query?: {
+                version?: number;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Skill"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_skill_v1_skills__name__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Skill"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Skill"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_skill_v1_skills__name__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     streaming_health_v1_stream_health_get: {
         parameters: {
             query?: never;
@@ -17513,6 +21514,240 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tenant_telemetry_latency_v1_telemetry_latency_get: {
+        parameters: {
+            query?: {
+                service?: string | null;
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                include_noise?: boolean;
+                minutes?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseLatencyReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tenant_telemetry_logs_v1_telemetry_logs_get: {
+        parameters: {
+            query?: {
+                trace_id?: string | null;
+                service?: string | null;
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                min_severity?: number | null;
+                session_id?: string | null;
+                include_noise?: boolean;
+                minutes?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseLogPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tenant_telemetry_runs_v1_telemetry_runs_get: {
+        parameters: {
+            query?: {
+                hours?: number;
+                limit?: number;
+                /** @description stream | batch */
+                kind?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantInferenceRunPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tenant_telemetry_status_v1_telemetry_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantTelemetryStatus"];
+                };
+            };
+        };
+    };
+    tenant_telemetry_summary_v1_telemetry_summary_get: {
+        parameters: {
+            query?: {
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                include_noise?: boolean;
+                minutes?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseWorkflowSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tenant_telemetry_traces_v1_telemetry_traces_get: {
+        parameters: {
+            query?: {
+                service?: string | null;
+                span_name?: string | null;
+                session_id?: string | null;
+                workflow?: components["schemas"]["TelemetryWorkflow"] | null;
+                role?: components["schemas"]["TelemetryRole"] | null;
+                status_code?: components["schemas"]["OtelSpanStatus"] | null;
+                min_duration_ms?: number | null;
+                root_only?: boolean;
+                include_noise?: boolean;
+                minutes?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseTracePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tenant_telemetry_trace_detail_v1_telemetry_traces__trace_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickHouseTraceWaterfall"];
                 };
             };
             /** @description Validation Error */
