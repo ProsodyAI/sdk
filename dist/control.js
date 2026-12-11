@@ -65,4 +65,52 @@ export class ControlClient {
     setAccountLimits(account, limits, signal) {
         return callControl(endpoints.setAccountLimits, this.opts, { path: { account }, body: { accountId: account, limits } }, signal);
     }
+    listKnowledgeBases(signal) {
+        return callControl(endpoints.listKnowledgeBases, this.opts, {}, signal);
+    }
+    getKnowledgeBase(name, signal) {
+        return callControl(endpoints.getKnowledgeBase, this.opts, { path: { name } }, signal);
+    }
+    putKnowledgeBase(name, body, signal) {
+        return callControl(endpoints.putKnowledgeBase, this.opts, { path: { name }, body: { ...body, name } }, signal);
+    }
+    deleteKnowledgeBase(name, signal) {
+        return callControl(endpoints.deleteKnowledgeBase, this.opts, { path: { name } }, signal);
+    }
+    listKnowledgeDocuments(name, signal) {
+        return callControl(endpoints.listKnowledgeDocuments, this.opts, { path: { name } }, signal);
+    }
+    addKnowledgeDocument(name, body, signal) {
+        return callControl(endpoints.addKnowledgeDocument, this.opts, { path: { name }, body }, signal);
+    }
+    deleteKnowledgeDocument(name, documentId, signal) {
+        return callControl(endpoints.deleteKnowledgeDocument, this.opts, { path: { name, document_id: documentId } }, signal);
+    }
+    searchKnowledgeBase(name, body, signal) {
+        return callControl(endpoints.searchKnowledgeBase, this.opts, { path: { name }, body }, signal);
+    }
+    listSkills(signal) {
+        return callControl(endpoints.listSkills, this.opts, {}, signal);
+    }
+    getSkill(name, version, signal) {
+        return callControl(endpoints.getSkill, this.opts, { path: { name }, query: { version } }, signal);
+    }
+    putSkill(name, body, signal) {
+        return callControl(endpoints.putSkill, this.opts, { path: { name }, body: { ...body, name } }, signal);
+    }
+    deleteSkill(name, signal) {
+        return callControl(endpoints.deleteSkill, this.opts, { path: { name } }, signal);
+    }
+    listPlugins(signal) {
+        return callControl(endpoints.listPlugins, this.opts, {}, signal);
+    }
+    getPlugin(name, version, signal) {
+        return callControl(endpoints.getPlugin, this.opts, { path: { name }, query: { version } }, signal);
+    }
+    putPlugin(name, body, signal) {
+        return callControl(endpoints.putPlugin, this.opts, { path: { name }, body: { ...body, name } }, signal);
+    }
+    deletePlugin(name, signal) {
+        return callControl(endpoints.deletePlugin, this.opts, { path: { name } }, signal);
+    }
 }
