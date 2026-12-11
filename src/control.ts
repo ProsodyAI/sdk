@@ -34,6 +34,21 @@ export type SimulationRun = Schemas['SimulationRun'];
 export type SimulationRunList = Schemas['SimulationRunList'];
 export type SimulationSample = Schemas['SimulationSample'];
 export type SimulationRunStatus = Schemas['SimulationRunStatus'];
+export type KnowledgeBase = Schemas['KnowledgeBase'];
+export type ListKnowledgeBasesResponse = Schemas['ListKnowledgeBasesResponse'];
+export type KnowledgeDocument = Schemas['KnowledgeDocument'];
+export type ListDocumentsResponse = Schemas['ListDocumentsResponse'];
+export type AddDocumentRequest = Schemas['AddDocumentRequest'];
+export type KnowledgePassage = Schemas['KnowledgePassage'];
+export type KnowledgeSelection = Schemas['KnowledgeSelection'];
+export type SearchKnowledgeRequest = Schemas['SearchKnowledgeRequest'];
+export type SearchKnowledgeResponse = Schemas['SearchKnowledgeResponse'];
+export type Skill = Schemas['Skill'];
+export type SkillSelection = Schemas['SkillSelection'];
+export type ListSkillsResponse = Schemas['ListSkillsResponse'];
+export type Plugin = Schemas['Plugin'];
+export type PluginSelection = Schemas['PluginSelection'];
+export type ListPluginsResponse = Schemas['ListPluginsResponse'];
 
 export interface Precondition {
   ifMatch?: number;
@@ -60,7 +75,23 @@ type Named =
   | 'createSimulationRun'
   | 'getSimulationRun'
   | 'getAccount'
-  | 'setAccountLimits';
+  | 'setAccountLimits'
+  | 'listKnowledgeBases'
+  | 'getKnowledgeBase'
+  | 'putKnowledgeBase'
+  | 'deleteKnowledgeBase'
+  | 'listKnowledgeDocuments'
+  | 'addKnowledgeDocument'
+  | 'deleteKnowledgeDocument'
+  | 'searchKnowledgeBase'
+  | 'listSkills'
+  | 'getSkill'
+  | 'putSkill'
+  | 'deleteSkill'
+  | 'listPlugins'
+  | 'getPlugin'
+  | 'putPlugin'
+  | 'deletePlugin';
 
 type Result<Name extends Named> = Promise<ControlResult<ControlResponse<(typeof endpoints)[Name]>>>;
 
@@ -156,5 +187,69 @@ export class ControlClient {
 
   setAccountLimits(account: string, limits: Limits, signal?: AbortSignal): Result<'setAccountLimits'> {
     return callControl(endpoints.setAccountLimits, this.opts, { path: { account }, body: { accountId: account, limits } }, signal);
+  }
+
+  listKnowledgeBases(signal?: AbortSignal): Result<'listKnowledgeBases'> {
+    return callControl(endpoints.listKnowledgeBases, this.opts, {}, signal);
+  }
+
+  getKnowledgeBase(name: string, signal?: AbortSignal): Result<'getKnowledgeBase'> {
+    return callControl(endpoints.getKnowledgeBase, this.opts, { path: { name } }, signal);
+  }
+
+  putKnowledgeBase(name: string, body: KnowledgeBase, signal?: AbortSignal): Result<'putKnowledgeBase'> {
+    return callControl(endpoints.putKnowledgeBase, this.opts, { path: { name }, body: { ...body, name } }, signal);
+  }
+
+  deleteKnowledgeBase(name: string, signal?: AbortSignal): Result<'deleteKnowledgeBase'> {
+    return callControl(endpoints.deleteKnowledgeBase, this.opts, { path: { name } }, signal);
+  }
+
+  listKnowledgeDocuments(name: string, signal?: AbortSignal): Result<'listKnowledgeDocuments'> {
+    return callControl(endpoints.listKnowledgeDocuments, this.opts, { path: { name } }, signal);
+  }
+
+  addKnowledgeDocument(name: string, body: AddDocumentRequest, signal?: AbortSignal): Result<'addKnowledgeDocument'> {
+    return callControl(endpoints.addKnowledgeDocument, this.opts, { path: { name }, body }, signal);
+  }
+
+  deleteKnowledgeDocument(name: string, documentId: string, signal?: AbortSignal): Result<'deleteKnowledgeDocument'> {
+    return callControl(endpoints.deleteKnowledgeDocument, this.opts, { path: { name, document_id: documentId } }, signal);
+  }
+
+  searchKnowledgeBase(name: string, body: SearchKnowledgeRequest, signal?: AbortSignal): Result<'searchKnowledgeBase'> {
+    return callControl(endpoints.searchKnowledgeBase, this.opts, { path: { name }, body }, signal);
+  }
+
+  listSkills(signal?: AbortSignal): Result<'listSkills'> {
+    return callControl(endpoints.listSkills, this.opts, {}, signal);
+  }
+
+  getSkill(name: string, version?: number, signal?: AbortSignal): Result<'getSkill'> {
+    return callControl(endpoints.getSkill, this.opts, { path: { name }, query: { version } }, signal);
+  }
+
+  putSkill(name: string, body: Skill, signal?: AbortSignal): Result<'putSkill'> {
+    return callControl(endpoints.putSkill, this.opts, { path: { name }, body: { ...body, name } }, signal);
+  }
+
+  deleteSkill(name: string, signal?: AbortSignal): Result<'deleteSkill'> {
+    return callControl(endpoints.deleteSkill, this.opts, { path: { name } }, signal);
+  }
+
+  listPlugins(signal?: AbortSignal): Result<'listPlugins'> {
+    return callControl(endpoints.listPlugins, this.opts, {}, signal);
+  }
+
+  getPlugin(name: string, version?: number, signal?: AbortSignal): Result<'getPlugin'> {
+    return callControl(endpoints.getPlugin, this.opts, { path: { name }, query: { version } }, signal);
+  }
+
+  putPlugin(name: string, body: Plugin, signal?: AbortSignal): Result<'putPlugin'> {
+    return callControl(endpoints.putPlugin, this.opts, { path: { name }, body: { ...body, name } }, signal);
+  }
+
+  deletePlugin(name: string, signal?: AbortSignal): Result<'deletePlugin'> {
+    return callControl(endpoints.deletePlugin, this.opts, { path: { name } }, signal);
   }
 }
