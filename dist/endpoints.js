@@ -73,6 +73,22 @@ export const endpoints = {
     getSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}', 'get'),
     getAccount: control('/v1/accounts/{account}', 'get'),
     setAccountLimits: control('/v1/accounts/{account}/limits', 'put'),
+    listKnowledgeBases: control('/v1/knowledge-bases', 'get'),
+    getKnowledgeBase: control('/v1/knowledge-bases/{name}', 'get'),
+    putKnowledgeBase: control('/v1/knowledge-bases/{name}', 'put'),
+    deleteKnowledgeBase: control('/v1/knowledge-bases/{name}', 'delete'),
+    listKnowledgeDocuments: control('/v1/knowledge-bases/{name}/documents', 'get'),
+    addKnowledgeDocument: control('/v1/knowledge-bases/{name}/documents', 'post'),
+    deleteKnowledgeDocument: control('/v1/knowledge-bases/{name}/documents/{document_id}', 'delete'),
+    searchKnowledgeBase: control('/v1/knowledge-bases/{name}/search', 'post'),
+    listSkills: control('/v1/skills', 'get'),
+    getSkill: control('/v1/skills/{name}', 'get'),
+    putSkill: control('/v1/skills/{name}', 'put'),
+    deleteSkill: control('/v1/skills/{name}', 'delete'),
+    listPlugins: control('/v1/plugins', 'get'),
+    getPlugin: control('/v1/plugins/{name}', 'get'),
+    putPlugin: control('/v1/plugins/{name}', 'put'),
+    deletePlugin: control('/v1/plugins/{name}', 'delete'),
 };
 function fillTemplate(template, params) {
     return template.replace(/\{([a-z_]+)\}/g, (_, name) => {
@@ -94,7 +110,8 @@ export async function callControl(route, opts, call, signal) {
             .filter(([, value]) => value !== undefined && value !== null)
             .map(([key, value]) => [key, String(value)])).toString()
         : '';
-    const path = `${fillTemplate(route.path, call.path)}${query ? `?${query}` : ''}`;
+    const pathParams = (call.path ?? {});
+    const path = `${fillTemplate(route.path, pathParams)}${query ? `?${query}` : ''}`;
     const headers = {};
     if (call.body !== undefined)
         headers['Content-Type'] = 'application/json';
@@ -106,7 +123,7 @@ export async function callControl(route, opts, call, signal) {
         headers['Idempotency-Key'] = call.idempotencyKey;
     const response = await request(route.method.toUpperCase(), path, opts, call.body === undefined ? null : JSON.stringify(call.body), headers, signal);
     return {
-        body: (await response.json()),
+        body: (response.status === 204 ? undefined : await response.json()),
         version: versionOf(response.headers.get('etag')),
         replayed: response.headers.get('idempotent-replayed') === 'true',
         requestId: response.headers.get('x-request-id'),

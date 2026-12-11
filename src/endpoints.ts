@@ -48,7 +48,9 @@ type Success<Responses> = Responses extends { 200: infer Ok }
     ? Json<Created>
     : Responses extends { 202: infer Accepted }
       ? Json<Accepted>
-      : never;
+      : Responses extends { 204: unknown }
+        ? void
+        : never;
 
 export type ControlResponse<R extends ControlRoute> =
   Operation<R['path'], R['method']> extends { responses: infer Responses } ? Success<Responses> : never;
@@ -62,14 +64,13 @@ export type ControlPath<R extends ControlRoute> =
 export type ControlQuery<R extends ControlRoute> =
   Operation<R['path'], R['method']> extends { parameters: { query?: infer Query } } ? NonNullable<Query> : never;
 
-export interface ControlCall<R extends ControlRoute> {
-  path: ControlPath<R>;
+export type ControlCall<R extends ControlRoute> = {
   query?: ControlQuery<R>;
   body?: ControlBody<R>;
   ifMatch?: number;
   ifNoneMatch?: boolean;
   idempotencyKey?: string;
-}
+} & ([ControlPath<R>] extends [never] ? { path?: never } : { path: ControlPath<R> });
 
 export interface ControlResult<Body> {
   body: Body;
@@ -176,6 +177,22 @@ export const endpoints = {
   getSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}', 'get'),
   getAccount: control('/v1/accounts/{account}', 'get'),
   setAccountLimits: control('/v1/accounts/{account}/limits', 'put'),
+  listKnowledgeBases: control('/v1/knowledge-bases', 'get'),
+  getKnowledgeBase: control('/v1/knowledge-bases/{name}', 'get'),
+  putKnowledgeBase: control('/v1/knowledge-bases/{name}', 'put'),
+  deleteKnowledgeBase: control('/v1/knowledge-bases/{name}', 'delete'),
+  listKnowledgeDocuments: control('/v1/knowledge-bases/{name}/documents', 'get'),
+  addKnowledgeDocument: control('/v1/knowledge-bases/{name}/documents', 'post'),
+  deleteKnowledgeDocument: control('/v1/knowledge-bases/{name}/documents/{document_id}', 'delete'),
+  searchKnowledgeBase: control('/v1/knowledge-bases/{name}/search', 'post'),
+  listSkills: control('/v1/skills', 'get'),
+  getSkill: control('/v1/skills/{name}', 'get'),
+  putSkill: control('/v1/skills/{name}', 'put'),
+  deleteSkill: control('/v1/skills/{name}', 'delete'),
+  listPlugins: control('/v1/plugins', 'get'),
+  getPlugin: control('/v1/plugins/{name}', 'get'),
+  putPlugin: control('/v1/plugins/{name}', 'put'),
+  deletePlugin: control('/v1/plugins/{name}', 'delete'),
 } as const;
 
 function fillTemplate(template: string, params: Record<string, string>): string {
@@ -205,7 +222,8 @@ export async function callControl<R extends ControlRoute>(
           .map(([key, value]) => [key, String(value)]),
       ).toString()
     : '';
-  const path = `${fillTemplate(route.path, call.path as Record<string, string>)}${query ? `?${query}` : ''}`;
+  const pathParams = (call.path ?? {}) as Record<string, string>;
+  const path = `${fillTemplate(route.path, pathParams)}${query ? `?${query}` : ''}`;
   const headers: Record<string, string> = {};
   if (call.body !== undefined) headers['Content-Type'] = 'application/json';
   if (call.ifMatch !== undefined) headers['If-Match'] = `"${call.ifMatch}"`;
@@ -220,7 +238,7 @@ export async function callControl<R extends ControlRoute>(
     signal,
   );
   return {
-    body: (await response.json()) as ControlResponse<R>,
+    body: (response.status === 204 ? undefined : await response.json()) as ControlResponse<R>,
     version: versionOf(response.headers.get('etag')),
     replayed: response.headers.get('idempotent-replayed') === 'true',
     requestId: response.headers.get('x-request-id'),
