@@ -3100,7 +3100,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get a presigned playback URL for a session's stored audio
+         * @description Return a short-lived presigned read URL for the session's stored audio recording, scoped to the caller's organization.
+         */
+        get: operations["get_audio_v1_sessions__session_id__audio_get"];
         put?: never;
         /**
          * Register audio metadata for a session
@@ -3836,6 +3840,10 @@ export interface components {
              * @default
              */
             content: string;
+            /** Contentsha256 */
+            contentSha256?: string | null;
+            /** Sourceuri */
+            sourceUri?: string | null;
             /**
              * Title
              * @default
@@ -4323,6 +4331,12 @@ export interface components {
              */
             role_ids: string[];
         };
+        /**
+         * AudioContentType
+         * @description MIME content types served by presigned session audio URLs.
+         * @enum {string}
+         */
+        AudioContentType: "audio/wav" | "audio/mpeg" | "audio/ogg" | "audio/webm" | "audio/flac" | "audio/mp4" | "audio/opus" | "application/octet-stream";
         /** AudioRequest */
         AudioRequest: {
             /**
@@ -6733,7 +6747,7 @@ export interface components {
          * EffectKind
          * @enum {string}
          */
-        EffectKind: "EFFECT_KIND_SET" | "EFFECT_KIND_READER" | "EFFECT_KIND_WRITER" | "EFFECT_KIND_CONT";
+        EffectKind: "EFFECT_KIND_SET" | "EFFECT_KIND_READER" | "EFFECT_KIND_WRITER" | "EFFECT_KIND_CONT" | "EFFECT_KIND_MAYBE" | "EFFECT_KIND_FOCUS" | "EFFECT_KIND_STATE" | "EFFECT_KIND_DYNAMIC";
         /** Endpoint */
         Endpoint: {
             /** Active Deployment Id */
@@ -8362,6 +8376,8 @@ export interface components {
              * @default 0
              */
             chunks: number;
+            /** Contentsha256 */
+            contentSha256?: string | null;
             /** Createdat */
             createdAt?: string | null;
             /**
@@ -8369,6 +8385,8 @@ export interface components {
              * @default
              */
             documentId: string;
+            /** Sourceuri */
+            sourceUri?: string | null;
             /**
              * Title
              * @default
@@ -8390,6 +8408,8 @@ export interface components {
         };
         /** KnowledgePassage */
         KnowledgePassage: {
+            /** Contentsha256 */
+            contentSha256?: string | null;
             /**
              * Documentid
              * @default
@@ -8400,6 +8420,8 @@ export interface components {
              * @default
              */
             knowledgeBase: string;
+            /** Sourceuri */
+            sourceUri?: string | null;
             /**
              * Text
              * @default
@@ -11958,6 +11980,24 @@ export interface components {
             format?: string | null;
             /** Storage Path */
             storage_path?: string | null;
+        };
+        /**
+         * SessionAudioUrlResponse
+         * @description Short-lived presigned read URL for a session's stored audio.
+         */
+        SessionAudioUrlResponse: {
+            /** @description MIME content type of the stored audio object */
+            content_type: components["schemas"]["AudioContentType"];
+            /**
+             * Expires In
+             * @description Number of seconds until the presigned URL expires
+             */
+            expires_in: number;
+            /**
+             * Url
+             * @description Short-lived presigned read URL for the audio recording
+             */
+            url: string;
         };
         /**
          * SessionOutcomeRequest
@@ -21184,6 +21224,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionAnalysisResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_audio_v1_sessions__session_id__audio_get: {
+        parameters: {
+            query?: {
+                /** @description Presigned URL lifetime in seconds */
+                expires_in?: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionAudioUrlResponse"];
                 };
             };
             /** @description Validation Error */

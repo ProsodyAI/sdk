@@ -32,11 +32,26 @@ export type SimulationRun = Schemas['SimulationRun'];
 export type SimulationRunList = Schemas['SimulationRunList'];
 export type SimulationSample = Schemas['SimulationSample'];
 export type SimulationRunStatus = Schemas['SimulationRunStatus'];
+export type KnowledgeBase = Schemas['KnowledgeBase'];
+export type ListKnowledgeBasesResponse = Schemas['ListKnowledgeBasesResponse'];
+export type KnowledgeDocument = Schemas['KnowledgeDocument'];
+export type ListDocumentsResponse = Schemas['ListDocumentsResponse'];
+export type AddDocumentRequest = Schemas['AddDocumentRequest'];
+export type KnowledgePassage = Schemas['KnowledgePassage'];
+export type KnowledgeSelection = Schemas['KnowledgeSelection'];
+export type SearchKnowledgeRequest = Schemas['SearchKnowledgeRequest'];
+export type SearchKnowledgeResponse = Schemas['SearchKnowledgeResponse'];
+export type Skill = Schemas['Skill'];
+export type SkillSelection = Schemas['SkillSelection'];
+export type ListSkillsResponse = Schemas['ListSkillsResponse'];
+export type Plugin = Schemas['Plugin'];
+export type PluginSelection = Schemas['PluginSelection'];
+export type ListPluginsResponse = Schemas['ListPluginsResponse'];
 export interface Precondition {
     ifMatch?: number;
     ifNoneMatch?: boolean;
 }
-type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getSimulationDeck' | 'putSimulationDeck' | 'listSimulationRuns' | 'createSimulationRun' | 'getSimulationRun' | 'getAccount' | 'setAccountLimits';
+type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getSimulationDeck' | 'putSimulationDeck' | 'listSimulationRuns' | 'createSimulationRun' | 'getSimulationRun' | 'getAccount' | 'setAccountLimits' | 'listKnowledgeBases' | 'getKnowledgeBase' | 'putKnowledgeBase' | 'deleteKnowledgeBase' | 'listKnowledgeDocuments' | 'addKnowledgeDocument' | 'deleteKnowledgeDocument' | 'searchKnowledgeBase' | 'listSkills' | 'getSkill' | 'putSkill' | 'deleteSkill' | 'listPlugins' | 'getPlugin' | 'putPlugin' | 'deletePlugin';
 type Result<Name extends Named> = Promise<ControlResult<ControlResponse<(typeof endpoints)[Name]>>>;
 export declare class ControlClient {
     private readonly opts;
@@ -61,5 +76,21 @@ export declare class ControlClient {
     getSimulationRun(accountId: string, agentId: string, runId: string, signal?: AbortSignal): Result<'getSimulationRun'>;
     getAccount(account: string, signal?: AbortSignal): Result<'getAccount'>;
     setAccountLimits(account: string, limits: Limits, signal?: AbortSignal): Result<'setAccountLimits'>;
+    listKnowledgeBases(signal?: AbortSignal): Result<'listKnowledgeBases'>;
+    getKnowledgeBase(name: string, signal?: AbortSignal): Result<'getKnowledgeBase'>;
+    putKnowledgeBase(name: string, body: KnowledgeBase, signal?: AbortSignal): Result<'putKnowledgeBase'>;
+    deleteKnowledgeBase(name: string, signal?: AbortSignal): Result<'deleteKnowledgeBase'>;
+    listKnowledgeDocuments(name: string, signal?: AbortSignal): Result<'listKnowledgeDocuments'>;
+    addKnowledgeDocument(name: string, body: AddDocumentRequest, signal?: AbortSignal): Result<'addKnowledgeDocument'>;
+    deleteKnowledgeDocument(name: string, documentId: string, signal?: AbortSignal): Result<'deleteKnowledgeDocument'>;
+    searchKnowledgeBase(name: string, body: SearchKnowledgeRequest, signal?: AbortSignal): Result<'searchKnowledgeBase'>;
+    listSkills(signal?: AbortSignal): Result<'listSkills'>;
+    getSkill(name: string, version?: number, signal?: AbortSignal): Result<'getSkill'>;
+    putSkill(name: string, body: Skill, signal?: AbortSignal): Result<'putSkill'>;
+    deleteSkill(name: string, signal?: AbortSignal): Result<'deleteSkill'>;
+    listPlugins(signal?: AbortSignal): Result<'listPlugins'>;
+    getPlugin(name: string, version?: number, signal?: AbortSignal): Result<'getPlugin'>;
+    putPlugin(name: string, body: Plugin, signal?: AbortSignal): Result<'putPlugin'>;
+    deletePlugin(name: string, signal?: AbortSignal): Result<'deletePlugin'>;
 }
 export {};

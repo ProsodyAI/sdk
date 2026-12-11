@@ -29,7 +29,9 @@ type Success<Responses> = Responses extends {
     201: infer Created;
 } ? Json<Created> : Responses extends {
     202: infer Accepted;
-} ? Json<Accepted> : never;
+} ? Json<Accepted> : Responses extends {
+    204: unknown;
+} ? void : never;
 export type ControlResponse<R extends ControlRoute> = Operation<R['path'], R['method']> extends {
     responses: infer Responses;
 } ? Success<Responses> : never;
@@ -46,14 +48,17 @@ export type ControlQuery<R extends ControlRoute> = Operation<R['path'], R['metho
         query?: infer Query;
     };
 } ? NonNullable<Query> : never;
-export interface ControlCall<R extends ControlRoute> {
-    path: ControlPath<R>;
+export type ControlCall<R extends ControlRoute> = {
     query?: ControlQuery<R>;
     body?: ControlBody<R>;
     ifMatch?: number;
     ifNoneMatch?: boolean;
     idempotencyKey?: string;
-}
+} & ([ControlPath<R>] extends [never] ? {
+    path?: never;
+} : {
+    path: ControlPath<R>;
+});
 export interface ControlResult<Body> {
     body: Body;
     version: number | null;
@@ -352,6 +357,22 @@ export declare const endpoints: {
     readonly getSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}", "get">;
     readonly getAccount: ControlRoute<"/v1/accounts/{account}", "get">;
     readonly setAccountLimits: ControlRoute<"/v1/accounts/{account}/limits", "put">;
+    readonly listKnowledgeBases: ControlRoute<"/v1/knowledge-bases", "get">;
+    readonly getKnowledgeBase: ControlRoute<"/v1/knowledge-bases/{name}", "get">;
+    readonly putKnowledgeBase: ControlRoute<"/v1/knowledge-bases/{name}", "put">;
+    readonly deleteKnowledgeBase: ControlRoute<"/v1/knowledge-bases/{name}", "delete">;
+    readonly listKnowledgeDocuments: ControlRoute<"/v1/knowledge-bases/{name}/documents", "get">;
+    readonly addKnowledgeDocument: ControlRoute<"/v1/knowledge-bases/{name}/documents", "post">;
+    readonly deleteKnowledgeDocument: ControlRoute<"/v1/knowledge-bases/{name}/documents/{document_id}", "delete">;
+    readonly searchKnowledgeBase: ControlRoute<"/v1/knowledge-bases/{name}/search", "post">;
+    readonly listSkills: ControlRoute<"/v1/skills", "get">;
+    readonly getSkill: ControlRoute<"/v1/skills/{name}", "get">;
+    readonly putSkill: ControlRoute<"/v1/skills/{name}", "put">;
+    readonly deleteSkill: ControlRoute<"/v1/skills/{name}", "delete">;
+    readonly listPlugins: ControlRoute<"/v1/plugins", "get">;
+    readonly getPlugin: ControlRoute<"/v1/plugins/{name}", "get">;
+    readonly putPlugin: ControlRoute<"/v1/plugins/{name}", "put">;
+    readonly deletePlugin: ControlRoute<"/v1/plugins/{name}", "delete">;
 };
 export declare function callControl<R extends ControlRoute>(route: R, opts: RequestOptions, call: ControlCall<R>, signal?: AbortSignal): Promise<ControlResult<ControlResponse<R>>>;
 export declare function callJSON<Response>(target: Endpoint<Response>, opts: RequestOptions, payload: unknown, signal?: AbortSignal, params?: Record<string, string>): Promise<Response>;
