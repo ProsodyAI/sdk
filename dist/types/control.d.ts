@@ -4047,6 +4047,18 @@ export interface components {
                 [key: string]: unknown;
             }[] | null;
             /**
+             * Ipa
+             * @description Acoustic IPA decoded directly from frozen Mimi latents across the recording
+             */
+            ipa?: string | null;
+            /**
+             * Ladder Events
+             * @description Deterministic replayable-UUID 4-rung QuotientLadder events (RecordCreated, LocalReferentHeld, EnclosingReferentHeld, RecordManifested) minted for every speaker turn, barge-in, turn boundary, state delta, entity span, and phonetic word observation.
+             */
+            ladder_events?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
              * Per Speaker
              * @description Per-speaker attribution accounting: speaker_id, talk_ms, window_count, turn_count, plus identity when resolved.
              */
@@ -4101,11 +4113,37 @@ export interface components {
         AnalysisTurn: {
             /** End Ms */
             end_ms: number;
+            /** Ipa */
+            ipa?: string | null;
             prosody: components["schemas"]["ProsodyFeatures"];
             /** Speaker Id */
             speaker_id: string;
             /** Start Ms */
             start_ms: number;
+            /** Text */
+            text: string;
+            /** Words */
+            words?: components["schemas"]["AnalysisWord"][] | null;
+        };
+        /**
+         * AnalysisWord
+         * @description One word with acoustic IPA and ProsodySSM frame-aligned readouts.
+         */
+        AnalysisWord: {
+            /** End Ms */
+            end_ms: number;
+            /** Entity Kind */
+            entity_kind?: string | null;
+            /** Ipa */
+            ipa?: string | null;
+            /** Prominent */
+            prominent?: boolean | null;
+            /** Start Ms */
+            start_ms: number;
+            /** Tempo Sps */
+            tempo_sps?: number | null;
+            /** Terminal Glide St */
+            terminal_glide_st?: number | null;
             /** Text */
             text: string;
         };
@@ -11808,7 +11846,7 @@ export interface components {
          * ServingComponent
          * @enum {string}
          */
-        ServingComponent: "mimi" | "prosody_ssm" | "nemotron" | "sortformer" | "titanet" | "phonetics" | "semplex" | "reasoning" | "encoder" | "know_adapter" | "semantics" | "gateway";
+        ServingComponent: "mimi" | "prosody_ssm" | "nemotron" | "sortformer" | "phonetics" | "semplex" | "reasoning" | "encoder" | "know_adapter" | "semantics" | "gateway";
         /**
          * ServingComponentState
          * @description One component this deployment runs, and the weights it loads.
