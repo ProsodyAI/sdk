@@ -355,8 +355,14 @@ export declare const endpoints: {
     readonly listSimulationRuns: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs", "get">;
     readonly createSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs", "post">;
     readonly getSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}", "get">;
+    readonly listAccounts: ControlRoute<"/v1/accounts", "get">;
+    readonly upsertAccount: ControlRoute<"/v1/accounts/{account}", "put">;
     readonly getAccount: ControlRoute<"/v1/accounts/{account}", "get">;
     readonly setAccountLimits: ControlRoute<"/v1/accounts/{account}/limits", "put">;
+    readonly assignPhoneNumber: ControlRoute<"/v1/accounts/{account}/phone-numbers", "post">;
+    readonly listPhoneNumbers: ControlRoute<"/v1/accounts/{account}/phone-numbers", "get">;
+    readonly getPhoneNumber: ControlRoute<"/v1/accounts/{account}/phone-numbers/{number}", "get">;
+    readonly unassignPhoneNumber: ControlRoute<"/v1/accounts/{account}/phone-numbers/{number}", "delete">;
     readonly listKnowledgeBases: ControlRoute<"/v1/knowledge-bases", "get">;
     readonly getKnowledgeBase: ControlRoute<"/v1/knowledge-bases/{name}", "get">;
     readonly putKnowledgeBase: ControlRoute<"/v1/knowledge-bases/{name}", "put">;
