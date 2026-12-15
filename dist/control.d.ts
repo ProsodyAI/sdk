@@ -24,6 +24,13 @@ export type ConversationFlow = Schemas['Policy'];
 export type FlowStage = Schemas['PolicyState'];
 export type Limits = Schemas['Limits-Input'];
 export type Account = Schemas['Account'];
+export type UpsertAccountRequest = Schemas['UpsertAccountRequest'];
+export type UpsertAccountResponse = Schemas['UpsertAccountResponse'];
+export type ListAccountsResponse = Schemas['ListAccountsResponse'];
+export type PhoneNumber = Schemas['PhoneNumber'];
+export type AssignNumberRequest = Schemas['AssignNumberRequest'];
+export type AssignNumberResponse = Schemas['AssignNumberResponse'];
+export type ListNumbersResponse = Schemas['ListNumbersResponse'];
 export type ErrorEnvelope = Schemas['ErrorEnvelope'];
 export type SimulationDeck = Schemas['SimulationDeck'];
 export type SimulationScenario = Schemas['SimulationScenario'];
@@ -51,7 +58,7 @@ export interface Precondition {
     ifMatch?: number;
     ifNoneMatch?: boolean;
 }
-type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getSimulationDeck' | 'putSimulationDeck' | 'listSimulationRuns' | 'createSimulationRun' | 'getSimulationRun' | 'getAccount' | 'setAccountLimits' | 'listKnowledgeBases' | 'getKnowledgeBase' | 'putKnowledgeBase' | 'deleteKnowledgeBase' | 'listKnowledgeDocuments' | 'addKnowledgeDocument' | 'deleteKnowledgeDocument' | 'searchKnowledgeBase' | 'listSkills' | 'getSkill' | 'putSkill' | 'deleteSkill' | 'listPlugins' | 'getPlugin' | 'putPlugin' | 'deletePlugin';
+type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getSimulationDeck' | 'putSimulationDeck' | 'listSimulationRuns' | 'createSimulationRun' | 'getSimulationRun' | 'listAccounts' | 'upsertAccount' | 'getAccount' | 'setAccountLimits' | 'assignPhoneNumber' | 'listPhoneNumbers' | 'getPhoneNumber' | 'unassignPhoneNumber' | 'listKnowledgeBases' | 'getKnowledgeBase' | 'putKnowledgeBase' | 'deleteKnowledgeBase' | 'listKnowledgeDocuments' | 'addKnowledgeDocument' | 'deleteKnowledgeDocument' | 'searchKnowledgeBase' | 'listSkills' | 'getSkill' | 'putSkill' | 'deleteSkill' | 'listPlugins' | 'getPlugin' | 'putPlugin' | 'deletePlugin';
 type Result<Name extends Named> = Promise<ControlResult<ControlResponse<(typeof endpoints)[Name]>>>;
 export declare class ControlClient {
     private readonly opts;
@@ -74,8 +81,14 @@ export declare class ControlClient {
     listSimulationRuns(accountId: string, agentId: string, query?: ControlQuery<typeof endpoints.listSimulationRuns>, signal?: AbortSignal): Result<'listSimulationRuns'>;
     createSimulationRun(accountId: string, agentId: string, request?: CreateSimulationRunRequest, signal?: AbortSignal): Result<'createSimulationRun'>;
     getSimulationRun(accountId: string, agentId: string, runId: string, signal?: AbortSignal): Result<'getSimulationRun'>;
+    listAccounts(query?: ControlQuery<typeof endpoints.listAccounts>, signal?: AbortSignal): Result<'listAccounts'>;
+    upsertAccount(account: string, body: UpsertAccountRequest, signal?: AbortSignal): Result<'upsertAccount'>;
     getAccount(account: string, signal?: AbortSignal): Result<'getAccount'>;
     setAccountLimits(account: string, limits: Limits, signal?: AbortSignal): Result<'setAccountLimits'>;
+    assignPhoneNumber(account: string, number: PhoneNumber, signal?: AbortSignal): Result<'assignPhoneNumber'>;
+    listPhoneNumbers(account: string, signal?: AbortSignal): Result<'listPhoneNumbers'>;
+    getPhoneNumber(account: string, number: string, signal?: AbortSignal): Result<'getPhoneNumber'>;
+    unassignPhoneNumber(account: string, number: string, signal?: AbortSignal): Result<'unassignPhoneNumber'>;
     listKnowledgeBases(signal?: AbortSignal): Result<'listKnowledgeBases'>;
     getKnowledgeBase(name: string, signal?: AbortSignal): Result<'getKnowledgeBase'>;
     putKnowledgeBase(name: string, body: KnowledgeBase, signal?: AbortSignal): Result<'putKnowledgeBase'>;

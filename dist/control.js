@@ -59,11 +59,29 @@ export class ControlClient {
     getSimulationRun(accountId, agentId, runId, signal) {
         return callControl(endpoints.getSimulationRun, this.opts, { path: { account_id: accountId, agent_id: agentId, run_id: runId } }, signal);
     }
+    listAccounts(query, signal) {
+        return callControl(endpoints.listAccounts, this.opts, { query }, signal);
+    }
+    upsertAccount(account, body, signal) {
+        return callControl(endpoints.upsertAccount, this.opts, { path: { account }, body: { ...body, accountId: account } }, signal);
+    }
     getAccount(account, signal) {
         return callControl(endpoints.getAccount, this.opts, { path: { account } }, signal);
     }
     setAccountLimits(account, limits, signal) {
         return callControl(endpoints.setAccountLimits, this.opts, { path: { account }, body: { accountId: account, limits } }, signal);
+    }
+    assignPhoneNumber(account, number, signal) {
+        return callControl(endpoints.assignPhoneNumber, this.opts, { path: { account }, body: { number: { ...number, accountId: account } } }, signal);
+    }
+    listPhoneNumbers(account, signal) {
+        return callControl(endpoints.listPhoneNumbers, this.opts, { path: { account } }, signal);
+    }
+    getPhoneNumber(account, number, signal) {
+        return callControl(endpoints.getPhoneNumber, this.opts, { path: { account, number } }, signal);
+    }
+    unassignPhoneNumber(account, number, signal) {
+        return callControl(endpoints.unassignPhoneNumber, this.opts, { path: { account, number } }, signal);
     }
     listKnowledgeBases(signal) {
         return callControl(endpoints.listKnowledgeBases, this.opts, {}, signal);

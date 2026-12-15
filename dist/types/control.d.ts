@@ -63,6 +63,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List accounts in the organization */
+        get: operations["list_accounts_v1_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck": {
         parameters: {
             query?: never;
@@ -125,7 +142,8 @@ export interface paths {
         };
         /** Get Account */
         get: operations["get_account_v1_accounts__account__get"];
-        put?: never;
+        /** Create or update a connected tenant account */
+        put: operations["upsert_account_v1_accounts__account__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -306,7 +324,8 @@ export interface paths {
         get: operations["get_number_v1_accounts__account__phone_numbers__number__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Unassign a phone number from an account */
+        delete: operations["unassign_number_v1_accounts__account__phone_numbers__number__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -325,6 +344,50 @@ export interface paths {
         put: operations["put_policy_v1_accounts__account__policies__policy__put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account}/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Account Voices
+         * @description List custom uploaded voice clones for this account.
+         */
+        get: operations["list_account_voices_v1_accounts__account__voices_get"];
+        put?: never;
+        /**
+         * Upload Voice
+         * @description Upload a 2–20s speech recording to clone into PersonaPlex/SemPlex agents.
+         */
+        post: operations["upload_voice_v1_accounts__account__voices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account}/voices/{voice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Account Voice
+         * @description Delete a custom uploaded voice clone from this account.
+         */
+        delete: operations["delete_account_voice_v1_accounts__account__voices__voice_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -399,6 +462,86 @@ export interface paths {
         put?: never;
         /** Mint a short-lived signed call token for operator/simulator dispatches */
         post: operations["mint_admin_call_token_v1_admin_call_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/calls/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Call Logs
+         * @description List call-log directories for one organization, account, and UTC date.
+         */
+        get: operations["list_call_logs_v1_admin_calls_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/calls/logs/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Diagnose Call Logs Batch
+         * @description Diagnose up to 25 calls concurrently over ``ObjectStore`` with per-call error isolation.
+         */
+        post: operations["diagnose_call_logs_batch_v1_admin_calls_logs_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/calls/logs/{call_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Call Log
+         * @description Return composed diagnostics and canonical ``StorageObject`` artifacts for one call.
+         */
+        get: operations["get_call_log_v1_admin_calls_logs__call_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/calls/logs/{call_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Call Log Events
+         * @description Return filtered, cursor-paginated raw call-log events for one call.
+         */
+        get: operations["get_call_log_events_v1_admin_calls_logs__call_id__events_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -625,7 +768,7 @@ export interface paths {
         put?: never;
         /**
          * Sync Evals From Control Plane
-         * @description Reconcile all `control.eval_record` rows into Postgres `Evaluation` with accurate model attribution.
+         * @description Reconcile `control.eval_record` and Prisma `Evaluation` rows (including post-ComputeJob promotion).
          */
         post: operations["sync_evals_from_control_plane_v1_admin_evals_sync_post"];
         delete?: never;
@@ -868,6 +1011,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/model/chains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Model Chains
+         * @description List composed inference Chains configured in the provider workspace.
+         */
+        get: operations["list_model_chains_v1_admin_model_chains_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/chains/{chain_id}/deployments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chain Deployments
+         * @description List deployments for one composed Chain.
+         */
+        get: operations["list_chain_deployments_v1_admin_model_chains__chain_id__deployments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/chains/{chain_id}/deployments/{chain_deployment_id}/chainlets/{chainlet_id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chainlet Logs
+         * @description Fetch logs for one chainlet inside a Chain deployment.
+         */
+        get: operations["get_chainlet_logs_v1_admin_model_chains__chain_id__deployments__chain_deployment_id__chainlets__chainlet_id__logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/chains/{chain_id}/environments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chain Environments
+         * @description List environments for one composed Chain.
+         */
+        get: operations["list_chain_environments_v1_admin_model_chains__chain_id__environments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/chains/{chain_id}/environments/{environment}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Promote Chain Environment
+         * @description Promote one Chain deployment into a Chain environment.
+         */
+        post: operations["promote_chain_environment_v1_admin_model_chains__chain_id__environments__environment__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/model/deployments": {
         parameters: {
             query?: never;
@@ -932,6 +1175,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/model/environments/promotion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Control Environment Promotion
+         * @description Pause, resume, cancel, force-cancel, or roll forward an in-progress rolling promotion.
+         */
+        post: operations["control_environment_promotion_v1_admin_model_environments_promotion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/model/logs": {
         parameters: {
             query?: never;
@@ -987,6 +1250,46 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/replicas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Deployment Replicas
+         * @description Live replicas backing one deployment.
+         */
+        get: operations["deployment_replicas_v1_admin_model_replicas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/model/replicas/{replica_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Terminate Deployment Replica
+         * @description Terminate one unhealthy or stuck replica on a deployment.
+         */
+        delete: operations["terminate_deployment_replica_v1_admin_model_replicas__replica_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1110,7 +1413,7 @@ export interface paths {
         put?: never;
         /**
          * Object Browse Action
-         * @description Return a short-lived read URL or bounded UTF-8 text preview for one stored object.
+         * @description Return a short-lived read URL, 64 KB preview, or bounded UTF-8 read for one stored object.
          */
         post: operations["object_browse_action_v1_admin_objects_browse_post"];
         delete?: never;
@@ -1200,7 +1503,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Post Training Sessions
+         * @description List managed post-training (Loops) sessions across the organization.
+         */
+        get: operations["list_post_training_sessions_v1_admin_post_training_sessions_get"];
         put?: never;
         /**
          * Start Post Training Session
@@ -1227,7 +1534,11 @@ export interface paths {
         get: operations["get_post_training_session_v1_admin_post_training_sessions__run_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Post Training Session
+         * @description Delete an inactive post-training session and its unreferenced checkpoints.
+         */
+        delete: operations["delete_post_training_session_v1_admin_post_training_sessions__run_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1929,6 +2240,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/training-runs/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Training Projects
+         * @description List every training project configured in the compute provider workspace.
+         */
+        get: operations["list_training_projects_v1_admin_training_runs_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/training-runs/{run_id}": {
         parameters: {
             query?: never;
@@ -2342,6 +2673,126 @@ export interface paths {
          * @description Destroy voice authentication records past the public retention deadline.
          */
         post: operations["sweep_voice_authentication_records_v1_admin_voice_retention_sweep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/volumes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Volumes
+         * @description List BDN sealed volumes in one namespace.
+         */
+        get: operations["list_volumes_v1_admin_volumes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/volumes/namespaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Volume Namespaces
+         * @description List BDN sealed volume namespaces.
+         */
+        get: operations["list_volume_namespaces_v1_admin_volumes_namespaces_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/volumes/syncs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Volume Syncs
+         * @description List asynchronous BDN volume sync jobs.
+         */
+        get: operations["list_volume_syncs_v1_admin_volumes_syncs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/volumes/{namespace}/{volume}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Volume Tag
+         * @description Point a mutable tag on a BDN volume at an immutable sealed version.
+         */
+        post: operations["set_volume_tag_v1_admin_volumes__namespace___volume__tags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/volumes/{namespace}/{volume}/tags/{tag}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Volume Tag
+         * @description Delete a mutable tag from a BDN sealed volume.
+         */
+        delete: operations["delete_volume_tag_v1_admin_volumes__namespace___volume__tags__tag__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/volumes/{namespace}/{volume}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Volume Versions
+         * @description List immutable versions of one BDN sealed volume.
+         */
+        get: operations["list_volume_versions_v1_admin_volumes__namespace___volume__versions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3173,6 +3624,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/speech/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Speech Catalog
+         * @description Return typed speech backends, option schemas, defaults, custom cloned voices, and live reasoning models.
+         */
+        get: operations["get_speech_catalog_v1_speech_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/stream/health": {
         parameters: {
             query?: never;
@@ -3567,6 +4038,11 @@ export interface components {
              */
             displayName: string;
             /**
+             * Externalid
+             * @default
+             */
+            externalId: string;
+            /**
              * Id
              * @default
              */
@@ -3579,6 +4055,8 @@ export interface components {
              * @default
              */
             organizationId: string;
+            /** Updatedat */
+            updatedAt?: string | null;
         };
         /**
          * AcousticEvalReport
@@ -4366,6 +4844,8 @@ export interface components {
              * @default 1
              */
             max_replicas: number;
+            /** Max Scale Down Rate */
+            max_scale_down_rate?: number | null;
             /**
              * Min Replicas
              * @default 0
@@ -4373,6 +4853,10 @@ export interface components {
             min_replicas: number;
             /** Scale Down Delay */
             scale_down_delay?: number | null;
+            /** Target In Flight Tokens */
+            target_in_flight_tokens?: number | null;
+            /** Target Utilization Percentage */
+            target_utilization_percentage?: number | null;
         };
         /** AutoscalingRequest */
         AutoscalingRequest: {
@@ -4399,6 +4883,141 @@ export interface components {
         BasicType: {
             /** Name */
             name: string;
+        };
+        /** BatchCallItem */
+        BatchCallItem: {
+            /** Call Id */
+            call_id: string;
+            /** Error */
+            error?: string | null;
+            /** Label */
+            label?: string | null;
+            status: components["schemas"]["BatchItemStatus"];
+            summary?: components["schemas"]["CallLogSummary"] | null;
+        };
+        /** BatchCallLogsRequest */
+        BatchCallLogsRequest: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Date */
+            date?: string | null;
+            options?: components["schemas"]["SummaryOptions"];
+            /** Organization Id */
+            organization_id?: string | null;
+            /** Targets */
+            targets: components["schemas"]["BatchCallTarget"][];
+        };
+        /** BatchCallLogsResponse */
+        BatchCallLogsResponse: {
+            /** By Kind */
+            by_kind?: {
+                [key: string]: number;
+            };
+            counts: components["schemas"]["BatchStatusCounts"];
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["BatchCallItem"][];
+            totals: components["schemas"]["BatchMetricTotals"];
+        };
+        /** BatchCallTarget */
+        BatchCallTarget: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Call Id */
+            call_id: string;
+            /** Date */
+            date?: string | null;
+            /** Label */
+            label?: string | null;
+            /** Organization Id */
+            organization_id?: string | null;
+        };
+        /**
+         * BatchItemStatus
+         * @enum {string}
+         */
+        BatchItemStatus: "ok" | "not_found" | "oversized" | "error";
+        /** BatchMetricTotals */
+        BatchMetricTotals: {
+            /**
+             * Cut Short
+             * @default 0
+             */
+            cut_short: number;
+            /**
+             * Entity Deltas
+             * @default 0
+             */
+            entity_deltas: number;
+            /**
+             * Guided Cut
+             * @default 0
+             */
+            guided_cut: number;
+            /**
+             * Guided Delivered
+             * @default 0
+             */
+            guided_delivered: number;
+            /**
+             * Ipa Deltas
+             * @default 0
+             */
+            ipa_deltas: number;
+            /**
+             * Lines
+             * @default 0
+             */
+            lines: number;
+            /**
+             * Listening Transcripts
+             * @default 0
+             */
+            listening_transcripts: number;
+            /** Outcomes */
+            outcomes?: {
+                [key: string]: number;
+            };
+            /**
+             * Repetition Loops
+             * @default 0
+             */
+            repetition_loops: number;
+            /**
+             * Tool Errors
+             * @default 0
+             */
+            tool_errors: number;
+            /**
+             * Tool Results
+             * @default 0
+             */
+            tool_results: number;
+        };
+        /** BatchStatusCounts */
+        BatchStatusCounts: {
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+            /**
+             * Not Found
+             * @default 0
+             */
+            not_found: number;
+            /**
+             * Requested
+             * @default 0
+             */
+            requested: number;
+            /**
+             * Succeeded
+             * @default 0
+             */
+            succeeded: number;
         };
         /**
          * BdnHotloadTarget
@@ -4696,6 +5315,16 @@ export interface components {
              */
             file: string;
         };
+        /** Body_upload_voice_v1_accounts__account__voices_post */
+        Body_upload_voice_v1_accounts__account__voices_post: {
+            /** File */
+            file: string;
+            /**
+             * Name
+             * @default Custom voice
+             */
+            name: string;
+        };
         /** BrowserTarget */
         BrowserTarget: {
             /**
@@ -4844,6 +5473,145 @@ export interface components {
          * @enum {string}
          */
         CallDirection: "inbound" | "outbound";
+        /** CallLogArtifacts */
+        CallLogArtifacts: {
+            manifest?: components["schemas"]["StorageObject-Output"] | null;
+            /**
+             * Parts
+             * @default []
+             */
+            parts: components["schemas"]["StorageObject-Output"][];
+            status: components["schemas"]["CallLogStatus"];
+            /**
+             * Total Bytes
+             * @default 0
+             */
+            total_bytes: number;
+            transitions?: components["schemas"]["StorageObject-Output"] | null;
+        };
+        /** CallLogEventRow */
+        CallLogEventRow: {
+            /** At Ms */
+            at_ms: number;
+            /** Body */
+            body?: {
+                [key: string]: unknown;
+            };
+            /** Kind */
+            kind: string;
+            /** Part */
+            part: string;
+            /** Seq */
+            seq: number;
+        };
+        /** CallLogEventsResponse */
+        CallLogEventsResponse: {
+            /**
+             * Events
+             * @default []
+             */
+            events: components["schemas"]["CallLogEventRow"][];
+            identity: components["schemas"]["CallLogIdentity"];
+            /** Next Cursor */
+            next_cursor?: number | null;
+            /**
+             * Total Matched
+             * @default 0
+             */
+            total_matched: number;
+        };
+        /** CallLogIdentity */
+        CallLogIdentity: {
+            /** Account Id */
+            account_id: string;
+            /** Call Id */
+            call_id: string;
+            /** Date */
+            date: string;
+            /** Organization Id */
+            organization_id: string;
+        };
+        /**
+         * CallLogKind
+         * @description Exact ``prosodyai-call-log/1`` entry kinds (aligned to ``slot.proto`` & ``calls/log.ts``).
+         * @enum {string}
+         */
+        CallLogKind: "caller.words" | "agent.text" | "directive.firing" | "directive.read" | "tool.gate" | "tool.call" | "tool.result" | "thought" | "thought.done" | "slot.admitted" | "slot.bundle" | "slot.dropped" | "slot.degraded" | "slot.usage" | "listening.event";
+        /** CallLogListItem */
+        CallLogListItem: {
+            artifacts: components["schemas"]["CallLogArtifacts"];
+            /** Counts */
+            counts?: {
+                [key: string]: number;
+            };
+            identity: components["schemas"]["CallLogIdentity"];
+            timeframe: components["schemas"]["CallLogTimeframe"];
+        };
+        /** CallLogListResponse */
+        CallLogListResponse: {
+            /** Account Id */
+            account_id: string;
+            /**
+             * Calls
+             * @default []
+             */
+            calls: components["schemas"]["CallLogListItem"][];
+            /** Date */
+            date: string;
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Organization Id */
+            organization_id: string;
+        };
+        /** CallLogMetrics */
+        CallLogMetrics: {
+            counts: components["schemas"]["KindStats"];
+            delegation: components["schemas"]["DelegationStats"];
+            listening: components["schemas"]["ListeningStats"];
+            slot: components["schemas"]["SlotHealthStats"];
+            speech: components["schemas"]["SpeechStats"];
+            tools: components["schemas"]["ToolStats"];
+        };
+        /**
+         * CallLogStatus
+         * @enum {string}
+         */
+        CallLogStatus: "closed" | "open";
+        /** CallLogSummary */
+        CallLogSummary: {
+            artifacts: components["schemas"]["CallLogArtifacts"];
+            identity: components["schemas"]["CallLogIdentity"];
+            metrics: components["schemas"]["CallLogMetrics"];
+            /** Samples */
+            samples?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                }[];
+            };
+            timeframe: components["schemas"]["CallLogTimeframe"];
+        };
+        /** CallLogTimeframe */
+        CallLogTimeframe: {
+            /** Ended At */
+            ended_at?: string | null;
+            /** Started At */
+            started_at?: string | null;
+        };
+        /** CallerLine */
+        CallerLine: {
+            /** At Ms */
+            at_ms: number;
+            /** End Ms */
+            end_ms: number;
+            /** Entity Kind */
+            entity_kind?: string | null;
+            /** Ipa */
+            ipa?: string | null;
+            /** Start Ms */
+            start_ms: number;
+            /** Text */
+            text: string;
+        };
         /** Candidate */
         Candidate: {
             action?: components["schemas"]["Action-Output"] | null;
@@ -4858,8 +5626,91 @@ export interface components {
              */
             rule: string;
         };
+        /** CatalogChoice */
+        CatalogChoice: {
+            /** Label */
+            label: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Value */
+            value: string;
+        };
         /** Cede */
         Cede: Record<string, never>;
+        /** ChainDeploymentSummary */
+        ChainDeploymentSummary: {
+            /** Chain Id */
+            chain_id: string;
+            /**
+             * Chainlets
+             * @default []
+             */
+            chainlets: {
+                [key: string]: unknown;
+            }[];
+            /** Created At */
+            created_at?: string | null;
+            /** Environment */
+            environment?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Is Production
+             * @default false
+             */
+            is_production: boolean;
+            /** Status */
+            status: string;
+        };
+        /** ChainDeploymentsResponse */
+        ChainDeploymentsResponse: {
+            /** Deployments */
+            deployments?: components["schemas"]["ChainDeploymentSummary"][];
+        };
+        /** ChainEnvironmentSummary */
+        ChainEnvironmentSummary: {
+            /** Candidate Deployment Id */
+            candidate_deployment_id?: string | null;
+            /** Current Deployment Id */
+            current_deployment_id?: string | null;
+            /** Name */
+            name: string;
+            /** Promotion Status */
+            promotion_status?: string | null;
+            /** Raw */
+            raw?: {
+                [key: string]: unknown;
+            };
+        };
+        /** ChainEnvironmentsResponse */
+        ChainEnvironmentsResponse: {
+            /** Environments */
+            environments?: components["schemas"]["ChainEnvironmentSummary"][];
+        };
+        /** ChainListResponse */
+        ChainListResponse: {
+            /** Chains */
+            chains?: components["schemas"]["ChainSummary"][];
+        };
+        /** ChainSummary */
+        ChainSummary: {
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Deployments Count
+             * @default 0
+             */
+            deployments_count: number;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Team Name */
+            team_name?: string | null;
+        };
         /**
          * Channel
          * @enum {string}
@@ -6249,6 +7100,48 @@ export interface components {
          * @enum {string}
          */
         CrossRecordingAnalysisState: "not_computed";
+        /** DelegationStats */
+        DelegationStats: {
+            /**
+             * Cut Short
+             * @default 0
+             */
+            cut_short: number;
+            /**
+             * Guided Cut
+             * @default 0
+             */
+            guided_cut: number;
+            /**
+             * Guided Delivered
+             * @default 0
+             */
+            guided_delivered: number;
+            /** Outcomes */
+            outcomes?: {
+                [key: string]: number;
+            };
+            /** Outcomes By Intent */
+            outcomes_by_intent?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Thought By Intent */
+            thought_by_intent?: {
+                [key: string]: number;
+            };
+            /**
+             * Thought Count
+             * @default 0
+             */
+            thought_count: number;
+            /**
+             * Thoughts
+             * @default []
+             */
+            thoughts: components["schemas"]["ThoughtItem"][];
+        };
         /** DeleteOrganizationVoiceAuthenticationResponse */
         DeleteOrganizationVoiceAuthenticationResponse: {
             /** Deleted Storage Objects */
@@ -6437,6 +7330,22 @@ export interface components {
             /** Provider Deployment Id */
             provider_deployment_id: string;
         };
+        /** DeploymentReplica */
+        DeploymentReplica: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+        };
+        /** DeploymentReplicasResponse */
+        DeploymentReplicasResponse: {
+            /** Replicas */
+            replicas?: components["schemas"]["DeploymentReplica"][];
+        };
         /** DeploymentRuntimeState */
         DeploymentRuntimeState: {
             /**
@@ -6465,15 +7374,21 @@ export interface components {
         DeploymentStatus: "ACTIVE" | "SCALED_TO_ZERO" | "BUILDING" | "DEPLOYING" | "UPDATING" | "WAKING_UP" | "INACTIVE" | "FAILED" | "UNKNOWN";
         /**
          * DeploymentWeights
-         * @description The checkpoint or adapter pin this deployment was published with.
+         * @description The checkpoint, engine code SHA, BDN mounts, or adapter pin this deployment serves.
          */
         DeploymentWeights: {
             /** Adapter Injection */
             adapter_injection?: string | null;
+            /** Bdn Mounts */
+            bdn_mounts?: {
+                [key: string]: unknown;
+            }[];
             /** Candidate Run Id */
             candidate_run_id?: string | null;
             /** Deployment Id */
             deployment_id: string;
+            /** Engine Code Sha */
+            engine_code_sha?: string | null;
             /** Model */
             model: string;
             /** Model Code Sha */
@@ -6482,6 +7397,10 @@ export interface components {
             model_url?: string | null;
             /** Model Version */
             model_version?: string | null;
+            /** Neural Hamt */
+            neural_hamt?: string | null;
+            /** Reasoning Model */
+            reasoning_model?: string | null;
             /** Training Job Id */
             training_job_id?: string | null;
         };
@@ -7464,6 +8383,21 @@ export interface components {
             /** Training Run Url */
             training_run_url?: string | null;
         };
+        /** EvalSyncRequest */
+        EvalSyncRequest: {
+            /**
+             * Eval Ids
+             * @default []
+             */
+            eval_ids: string[];
+            /** Run Id */
+            run_id?: string | null;
+            /**
+             * Spec Slugs
+             * @default []
+             */
+            spec_slugs: string[];
+        };
         /** EvalSyncResult */
         EvalSyncResult: {
             /** By Model */
@@ -7818,6 +8752,31 @@ export interface components {
              * @default []
              */
             target_metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+        };
+        /** GptLiveSelection */
+        GptLiveSelection: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            component_id: "gpt-live";
+            options?: components["schemas"]["GptLiveSpeechOptions"];
+        };
+        /**
+         * GptLiveSpeechOptions
+         * @description Typed options for the GPT-Live full-duplex speech backend.
+         */
+        GptLiveSpeechOptions: {
+            /** Model */
+            model?: string | null;
+            reasoning_effort?: components["schemas"]["ReasoningEffort"] | null;
+            /** Reasoning Instructions */
+            reasoning_instructions?: string | null;
+            /** Reasoning Model */
+            reasoning_model?: string | null;
+            service_tier?: components["schemas"]["ServiceTier"] | null;
+            /** Voice */
+            voice?: string | null;
         };
         /**
          * GpuClass
@@ -8327,6 +9286,25 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** KindStats */
+        KindStats: {
+            /** By Kind */
+            by_kind?: {
+                [key: string]: number;
+            };
+            /** Manifest Counts Match */
+            manifest_counts_match?: boolean | null;
+            /**
+             * Parse Errors
+             * @default 0
+             */
+            parse_errors: number;
+            /**
+             * Total Lines
+             * @default 0
+             */
+            total_lines: number;
+        };
         /** Know */
         "Know-Input": {
             /** Text */
@@ -8800,6 +9778,19 @@ export interface components {
              */
             servingMicrosPerDay: string;
         };
+        /** ListAccountsResponse */
+        ListAccountsResponse: {
+            /**
+             * Accounts
+             * @default []
+             */
+            accounts: components["schemas"]["Account"][];
+            /**
+             * Nextpagetoken
+             * @default
+             */
+            nextPageToken: string;
+        };
         /** ListAgentsResponse */
         ListAgentsResponse: {
             /**
@@ -8919,6 +9910,18 @@ export interface components {
          * @enum {string}
          */
         ListeningCapability: "transcription" | "diarization" | "acoustic_state";
+        /** ListeningStats */
+        ListeningStats: {
+            /** By Sub Event */
+            by_sub_event?: {
+                [key: string]: number;
+            };
+            /**
+             * Transcripts
+             * @default 0
+             */
+            transcripts: number;
+        };
         /** LitTerm */
         "LitTerm-Input": {
             /** Boolean */
@@ -9447,7 +10450,7 @@ export interface components {
          * @description Operations supported on an object in the vendorless storage browser.
          * @enum {string}
          */
-        ObjectBrowseAction: "url" | "preview";
+        ObjectBrowseAction: "url" | "preview" | "read";
         /**
          * ObjectBrowseResponse
          * @description One folder level of a logical storage namespace, returning canonical ``StorageObject``s.
@@ -9857,6 +10860,55 @@ export interface components {
             /** Start S */
             start_s: number;
         };
+        /**
+         * PhonicDelegationTarget
+         * @enum {string}
+         */
+        PhonicDelegationTarget: "responses" | "client" | "decisions";
+        /**
+         * PhonicIntelligenceLevel
+         * @enum {string}
+         */
+        PhonicIntelligenceLevel: "standard" | "high";
+        /** PhonicSelection */
+        PhonicSelection: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            component_id: "phonic";
+            options?: components["schemas"]["PhonicSpeechOptions"];
+        };
+        /**
+         * PhonicSpeechOptions
+         * @description Typed options for the Phonic speech backend.
+         */
+        PhonicSpeechOptions: {
+            /** Audio Speed */
+            audio_speed?: number | null;
+            /** Default Language */
+            default_language?: string | null;
+            delegation?: components["schemas"]["PhonicDelegationTarget"] | null;
+            intelligence_level?: components["schemas"]["PhonicIntelligenceLevel"] | null;
+            /** Min Words To Interrupt */
+            min_words_to_interrupt?: number | null;
+            /** Model */
+            model?: string | null;
+            /** Phonic Agent */
+            phonic_agent?: string | null;
+            /** Project */
+            project?: string | null;
+            /** Reasoning Model */
+            reasoning_model?: string | null;
+            turn_taking?: components["schemas"]["PhonicTurnTaking"] | null;
+            /** Voice */
+            voice?: string | null;
+        };
+        /**
+         * PhonicTurnTaking
+         * @enum {string}
+         */
+        PhonicTurnTaking: "eager" | "standard" | "relaxed" | "measured" | "patient" | "very_patient";
         /** Plugin */
         Plugin: {
             /**
@@ -10079,6 +11131,11 @@ export interface components {
              * Format: date-time
              */
             updated_at?: string;
+        };
+        /** PostTrainingSessionListResponse */
+        PostTrainingSessionListResponse: {
+            /** Sessions */
+            sessions?: components["schemas"]["PostTrainingSession"][];
         };
         /** PredictedMetric */
         PredictedMetric: {
@@ -10363,6 +11420,22 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** PromoteChainEnvironmentRequest */
+        PromoteChainEnvironmentRequest: {
+            /** Chaindeploymentid */
+            chainDeploymentId: string;
+            /**
+             * Scaledownpreviousdeployment
+             * @default true
+             */
+            scaleDownPreviousDeployment: boolean;
+        };
+        /**
+         * PromotionAction
+         * @description Control signals for an in-progress rolling deployment promotion.
+         * @enum {string}
+         */
+        PromotionAction: "cancel" | "pause" | "resume" | "force_cancel" | "force_roll_forward";
         /**
          * PromotionBaseline
          * @description The promotion baseline: the promoted run's metrics, stamped at promotion.
@@ -10410,6 +11483,32 @@ export interface components {
             vad_eval?: components["schemas"]["VadReport"] | null;
         } & {
             [key: string]: unknown;
+        };
+        /** PromotionControlRequest */
+        PromotionControlRequest: {
+            action: components["schemas"]["PromotionAction"];
+            /**
+             * Environment
+             * @default production
+             */
+            environment: string;
+            /**
+             * Model
+             * @default prosody
+             */
+            model: string;
+        };
+        /** PromotionSignalResult */
+        PromotionSignalResult: {
+            action: components["schemas"]["PromotionAction"];
+            /** Environment */
+            environment: string;
+            /** Raw */
+            raw?: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
         };
         /** Prosody */
         Prosody: {
@@ -10572,7 +11671,7 @@ export interface components {
          * PublishabilityRejectionReason
          * @enum {string}
          */
-        PublishabilityRejectionReason: "spec_not_publishable_benchmark" | "simulation_run_not_benchmark" | "eval_not_passed" | "missing_model" | "model_spec_mismatch" | "missing_benchmark_ref" | "missing_primary_metric" | "metric_failed_or_unmet_target" | "missing_execution_provenance" | "subject_job_not_completed" | "eval_job_not_completed" | "training_run_not_completed";
+        PublishabilityRejectionReason: "spec_not_publishable_benchmark" | "simulation_run_not_benchmark" | "eval_not_passed" | "missing_model" | "model_spec_mismatch" | "missing_benchmark_ref" | "missing_primary_metric" | "metric_failed_or_unmet_target" | "missing_execution_provenance" | "subject_job_not_completed" | "eval_job_not_completed" | "training_run_not_completed" | "incomplete_benchmark_split" | "invalid_speech_complexity" | "missing_required_judge_metrics" | "missing_fleet_provenance";
         /** PublishabilityVerdict */
         PublishabilityVerdict: {
             /** Eval Job Status */
@@ -10977,6 +12076,11 @@ export interface components {
             /** Secretref */
             secretRef?: string | null;
         };
+        /**
+         * ReasoningEffort
+         * @enum {string}
+         */
+        ReasoningEffort: "low" | "medium" | "high";
         /** RecallRequest */
         RecallRequest: {
             /**
@@ -11101,6 +12205,16 @@ export interface components {
          * @enum {string}
          */
         Rendering: "RENDERING_WORDS" | "RENDERING_DIGITS";
+        /** ReplicaActionResponse */
+        ReplicaActionResponse: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /** Replica Id */
+            replica_id: string;
+        };
         /** Requirement */
         "Requirement-Input": {
             completed?: components["schemas"]["Completed"] | null;
@@ -11694,6 +12808,78 @@ export interface components {
          * @enum {string}
          */
         Scope: "SCOPE_MOVE" | "SCOPE_COMMON_GROUND" | "SCOPE_CALLER_COMMITMENTS" | "SCOPE_TOP_ISSUE" | "SCOPE_ANY_ISSUE";
+        /** SealedVolume */
+        SealedVolume: {
+            /** Expires At */
+            expires_at?: string | null;
+            /** Head Digest */
+            head_digest?: string | null;
+            /** Head Size Bytes */
+            head_size_bytes?: number | null;
+            ref: components["schemas"]["BdnRef"];
+            /**
+             * Sequence
+             * @default 0
+             */
+            sequence: number;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: components["schemas"]["SealedVolumeTag"][];
+            /** Updated At */
+            updated_at?: string | null;
+            /**
+             * Versions Alive
+             * @default 0
+             */
+            versions_alive: number;
+            /**
+             * Versions Tombstoned
+             * @default 0
+             */
+            versions_tombstoned: number;
+        };
+        /** SealedVolumeTag */
+        SealedVolumeTag: {
+            /** Digest */
+            digest: string;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** SealedVolumeVersion */
+        SealedVolumeVersion: {
+            /** Created At */
+            created_at?: string | null;
+            /** Digest */
+            digest: string;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Is Head
+             * @default false
+             */
+            is_head: boolean;
+            /**
+             * Lifecycle
+             * @default ALIVE
+             */
+            lifecycle: string;
+            ref: components["schemas"]["BdnRef"];
+            /** Sequence */
+            sequence?: number | null;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: string[];
+            /** Tombstoned At */
+            tombstoned_at?: string | null;
+            /** Total Size Bytes */
+            total_size_bytes?: number | null;
+        };
         /** SearchKnowledgeRequest */
         SearchKnowledgeRequest: {
             /**
@@ -11802,6 +12988,29 @@ export interface components {
              */
             judgments: components["schemas"]["Judgment"][];
         };
+        /** SemPlexSelection */
+        SemPlexSelection: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            component_id: "semplex";
+            options?: components["schemas"]["SemPlexSpeechOptions"];
+        };
+        /**
+         * SemPlexSpeechOptions
+         * @description Typed options for the self-hosted full-duplex speech slot.
+         */
+        SemPlexSpeechOptions: {
+            /** Directed */
+            directed?: boolean | null;
+            /** Reasoning Model */
+            reasoning_model?: string | null;
+            /** Seats */
+            seats?: number | null;
+            /** Voice */
+            voice?: string | null;
+        };
         /** SemTerm */
         "SemTerm-Input": {
             app?: components["schemas"]["AppTerm-Input"] | null;
@@ -11865,10 +13074,15 @@ export interface components {
             service?: string | null;
         };
         /**
+         * ServiceTier
+         * @enum {string}
+         */
+        ServiceTier: "priority" | "default" | "auto";
+        /**
          * ServingComponent
          * @enum {string}
          */
-        ServingComponent: "mimi" | "prosody_ssm" | "nemotron" | "sortformer" | "phonetics" | "semplex" | "reasoning" | "encoder" | "know_adapter" | "semantics" | "gateway";
+        ServingComponent: "mimi" | "prosody_ssm" | "generative_clone" | "nemotron" | "sortformer" | "phonetics" | "semplex" | "reasoning" | "encoder" | "know_adapter" | "neural_hamt" | "semantics" | "gateway";
         /**
          * ServingComponentState
          * @description One component this deployment runs, and the weights it loads.
@@ -12065,6 +13279,15 @@ export interface components {
         /** SetAccountLimitsResponse */
         SetAccountLimitsResponse: {
             account?: components["schemas"]["Account"] | null;
+        };
+        /** SetVolumeTagRequest */
+        SetVolumeTagRequest: {
+            /** Expiresat */
+            expiresAt?: string | null;
+            /** Tag */
+            tag: string;
+            /** Version */
+            version: string;
         };
         /** SimulationDeck */
         SimulationDeck: {
@@ -12361,6 +13584,25 @@ export interface components {
              */
             version: number;
         };
+        /** SlotHealthStats */
+        SlotHealthStats: {
+            /** Bundle */
+            bundle?: string | null;
+            /**
+             * Degraded Events
+             * @default 0
+             */
+            degraded_events: number;
+            /**
+             * Dropped Frames
+             * @default 0
+             */
+            dropped_frames: number;
+            /** Usage Frames */
+            usage_frames?: number | null;
+            /** Usage Session Ms */
+            usage_session_ms?: number | null;
+        };
         /** SlotSession */
         SlotSession: {
             /**
@@ -12604,12 +13846,81 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** SpeechBackendDescriptor */
+        SpeechBackendDescriptor: {
+            /** Default Selection */
+            default_selection: components["schemas"]["GptLiveSelection"] | components["schemas"]["PhonicSelection"] | components["schemas"]["SemPlexSelection"];
+            id: components["schemas"]["SpeechBackendId"];
+            /** Label */
+            label: string;
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["SpeechOptionDescriptor"][];
+            /** Summary */
+            summary: string;
+        };
+        /**
+         * SpeechBackendId
+         * @description Canonical catalog identifiers for agent speech backends.
+         * @enum {string}
+         */
+        SpeechBackendId: "gpt-live" | "semplex" | "phonic";
+        /** SpeechCatalogResponse */
+        SpeechCatalogResponse: {
+            /**
+             * Backends
+             * @default []
+             */
+            backends: components["schemas"]["SpeechBackendDescriptor"][];
+            default_backend: components["schemas"]["SpeechBackendId"];
+            /** Default Reasoning Model */
+            default_reasoning_model: string;
+            /**
+             * Reasoning Models
+             * @default []
+             */
+            reasoning_models: components["schemas"]["CatalogChoice"][];
+        };
         /**
          * SpeechKind
          * @description The speech services this gateway can bridge to.
          * @enum {string}
          */
         SpeechKind: "personaplex" | "gpt-live" | "phonic";
+        /** SpeechOptionDescriptor */
+        SpeechOptionDescriptor: {
+            /**
+             * Allow Custom
+             * @default false
+             */
+            allow_custom: boolean;
+            /**
+             * Choices
+             * @default []
+             */
+            choices: components["schemas"]["CatalogChoice"][];
+            /** Default Value */
+            default_value?: string | number | boolean | null;
+            /** Key */
+            key: string;
+            kind: components["schemas"]["SpeechOptionKind"];
+            /** Label */
+            label: string;
+            /** Min Value */
+            min_value?: number | null;
+            /**
+             * Placeholder
+             * @default
+             */
+            placeholder: string;
+        };
+        /**
+         * SpeechOptionKind
+         * @enum {string}
+         */
+        SpeechOptionKind: "choice" | "text" | "number" | "integer" | "boolean";
         /** SpeechPresenceCurve */
         SpeechPresenceCurve: {
             /** Auc */
@@ -12624,6 +13935,67 @@ export interface components {
             tolerance_ms?: number | null;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * SpeechRepetitionLoop
+         * @description Domain-agnostic n-gram repetition-loop witness over spoken agent text.
+         */
+        SpeechRepetitionLoop: {
+            /**
+             * Consecutive Repeats
+             * @default 0
+             */
+            consecutive_repeats: number;
+            /**
+             * Detected
+             * @default false
+             */
+            detected: boolean;
+            /** Phrase */
+            phrase?: string | null;
+            /**
+             * Window Repeats
+             * @default 0
+             */
+            window_repeats: number;
+        };
+        /** SpeechStats */
+        SpeechStats: {
+            /**
+             * Agent Char Count
+             * @default 0
+             */
+            agent_char_count: number;
+            /**
+             * Agent Text Preview
+             * @default
+             */
+            agent_text_preview: string;
+            /**
+             * Agent Text Tail
+             * @default
+             */
+            agent_text_tail: string;
+            /**
+             * Caller Lines
+             * @default []
+             */
+            caller_lines: components["schemas"]["CallerLine"][];
+            /**
+             * Entity Deltas
+             * @default 0
+             */
+            entity_deltas: number;
+            /** Entity Kinds */
+            entity_kinds?: {
+                [key: string]: number;
+            };
+            /**
+             * Ipa Deltas
+             * @default 0
+             */
+            ipa_deltas: number;
+            repetition_loop?: components["schemas"]["SpeechRepetitionLoop"];
         };
         /** StartPostTrainingRequest */
         StartPostTrainingRequest: {
@@ -12956,6 +14328,29 @@ export interface components {
              */
             parts: components["schemas"]["SemTerm-Output"][];
         };
+        /** SummaryOptions */
+        SummaryOptions: {
+            /**
+             * Include Lines
+             * @default false
+             */
+            include_lines: boolean;
+            /**
+             * Include Samples
+             * @default false
+             */
+            include_samples: boolean;
+            /**
+             * Include Thoughts
+             * @default false
+             */
+            include_thoughts: boolean;
+            /**
+             * Max Samples Per Kind
+             * @default 2
+             */
+            max_samples_per_kind: number;
+        };
         /**
          * SynthesisReferenceConsentCommand
          * @description Versioned, explicit consent mutation for one current model lane.
@@ -13189,6 +14584,25 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ThoughtItem */
+        ThoughtItem: {
+            /** At Ms */
+            at_ms: number;
+            /**
+             * Datom Deltas
+             * @default 0
+             */
+            datom_deltas: number;
+            /** Id */
+            id?: string | null;
+            /** Intent */
+            intent: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
         /**
          * TimeToIdentity
          * @description How much speech it takes before the identity stops changing.
@@ -13245,6 +14659,53 @@ export interface components {
          * @enum {string}
          */
         ToolEffect: "TOOL_EFFECT_READ" | "TOOL_EFFECT_WRITE";
+        /** ToolStats */
+        ToolStats: {
+            /**
+             * Calls
+             * @default 0
+             */
+            calls: number;
+            /**
+             * Errors
+             * @default 0
+             */
+            errors: number;
+            /**
+             * Gate Denied
+             * @default 0
+             */
+            gate_denied: number;
+            /**
+             * Results
+             * @default 0
+             */
+            results: number;
+            /**
+             * Traces
+             * @default []
+             */
+            traces: components["schemas"]["ToolTrace"][];
+        };
+        /** ToolTrace */
+        ToolTrace: {
+            /** At Ms */
+            at_ms: number;
+            /** Call Id */
+            call_id: string;
+            /** Error */
+            error?: string | null;
+            /** Gate Allowed */
+            gate_allowed?: boolean | null;
+            /** Gate Directive */
+            gate_directive?: string | null;
+            /** Output Preview */
+            output_preview?: string | null;
+            /** Result At Ms */
+            result_at_ms?: number | null;
+            /** Tool */
+            tool?: string | null;
+        };
         /**
          * TqdmProgress
          * @description One epoch bar frame, parsed out of the training loop's tqdm redraws.
@@ -13473,6 +14934,13 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /** @default baseten */
+            provider: components["schemas"]["ProviderId"];
+        };
+        /** TrainingProjectsResponse */
+        TrainingProjectsResponse: {
+            /** Projects */
+            projects?: components["schemas"]["TrainingProject"][];
         };
         /** TrainingRunMeta */
         TrainingRunMeta: {
@@ -13608,6 +15076,8 @@ export interface components {
              * @default
              */
             displayName: string;
+            /** Enabled */
+            enabled?: boolean | null;
             /**
              * Expectedversion
              * @default 0
@@ -13642,6 +15112,36 @@ export interface components {
         UpdateTenantBetaRequest: {
             /** Is Beta */
             is_beta: boolean;
+        };
+        /** UpsertAccountRequest */
+        UpsertAccountRequest: {
+            /**
+             * Accountid
+             * @default
+             */
+            accountId: string;
+            /**
+             * Allowedcomponents
+             * @default []
+             */
+            allowedComponents: string[];
+            /**
+             * Displayname
+             * @default
+             */
+            displayName: string;
+            /**
+             * Externalid
+             * @default
+             */
+            externalId: string;
+            limits?: components["schemas"]["Limits-Input"] | null;
+            /** Maxagents */
+            maxAgents?: number | null;
+        };
+        /** UpsertAccountResponse */
+        UpsertAccountResponse: {
+            account?: components["schemas"]["Account"] | null;
         };
         /** UpsertEvalsRequest */
         UpsertEvalsRequest: {
@@ -13858,6 +15358,28 @@ export interface components {
          * @enum {string}
          */
         Verdict: "VERDICT_ALLOW" | "VERDICT_HOLD" | "VERDICT_REJECT";
+        /** VoiceAsset */
+        VoiceAsset: {
+            /** Account Id */
+            account_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Name */
+            name: string;
+            /** Ref */
+            ref: string;
+            /** Sample Rate */
+            sample_rate: number;
+            /** Sha256 */
+            sha256: string;
+            /** Voice Id */
+            voice_id: string;
+        };
         /** VoiceAuthenticationNotice */
         VoiceAuthenticationNotice: {
             /** Notice */
@@ -13933,6 +15455,140 @@ export interface components {
          * @enum {string}
          */
         VoiceAuthenticationSignerCapacity: "subject" | "legally_authorized_representative";
+        /** VoiceDeleteResponse */
+        VoiceDeleteResponse: {
+            /** Deleted */
+            deleted: boolean;
+            /** Voice Id */
+            voice_id: string;
+        };
+        /** VoiceListResponse */
+        VoiceListResponse: {
+            /**
+             * Voices
+             * @default []
+             */
+            voices: components["schemas"]["VoiceAsset"][];
+        };
+        /** VoiceUploadResponse */
+        VoiceUploadResponse: {
+            voice: components["schemas"]["VoiceAsset"];
+        };
+        /**
+         * VolumeHosting
+         * @enum {string}
+         */
+        VolumeHosting: "BASETEN_CLOUD" | "SINGLE_TENANT" | "SELF_HOSTED";
+        /** VolumeNamespacesResponse */
+        VolumeNamespacesResponse: {
+            /** Namespaces */
+            namespaces?: string[];
+        };
+        /** VolumeSyncError */
+        VolumeSyncError: {
+            /** Code */
+            code: string;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+        };
+        /** VolumeSyncJob */
+        VolumeSyncJob: {
+            /** Completed At */
+            completed_at?: string | null;
+            /** Content Digest */
+            content_digest?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            destination: components["schemas"]["BdnRef"];
+            error?: components["schemas"]["VolumeSyncError"] | null;
+            hosting?: components["schemas"]["VolumeHosting"] | null;
+            /**
+             * Source Type
+             * @default
+             */
+            source_type: string;
+            /**
+             * Source Uri
+             * @default
+             */
+            source_uri: string;
+            status: components["schemas"]["VolumeSyncStatus"];
+            /** Sync Id */
+            sync_id: string;
+            /** Total Size Bytes */
+            total_size_bytes?: number | null;
+            version_ref?: components["schemas"]["BdnRef"] | null;
+            /** Volume Version Id */
+            volume_version_id?: string | null;
+        };
+        /** VolumeSyncResult */
+        VolumeSyncResult: {
+            /** Completed At */
+            completed_at?: string | null;
+            /** Content Digest */
+            content_digest?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            error?: components["schemas"]["VolumeSyncError"] | null;
+            /** Total Size Bytes */
+            total_size_bytes?: number | null;
+            version_ref?: components["schemas"]["BdnRef"] | null;
+            /** Volume Version Id */
+            volume_version_id?: string | null;
+        };
+        /** VolumeSyncSourceInfo */
+        VolumeSyncSourceInfo: {
+            hosting?: components["schemas"]["VolumeHosting"] | null;
+            /**
+             * Source Type
+             * @default
+             */
+            source_type: string;
+            /**
+             * Source Uri
+             * @default
+             */
+            source_uri: string;
+        };
+        /**
+         * VolumeSyncStatus
+         * @enum {string}
+         */
+        VolumeSyncStatus: "PENDING" | "SYNCING" | "READY" | "FAILED" | "CANCELED";
+        /** VolumeSyncsResponse */
+        VolumeSyncsResponse: {
+            /** Syncs */
+            syncs?: components["schemas"]["VolumeSyncJob"][];
+        };
+        /** VolumeTagActionResponse */
+        VolumeTagActionResponse: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /** Ref */
+            ref: string;
+            /** Tag */
+            tag: string;
+        };
+        /** VolumeVersionsResponse */
+        VolumeVersionsResponse: {
+            /** Ref */
+            ref: string;
+            /** Versions */
+            versions?: components["schemas"]["SealedVolumeVersion"][];
+        };
+        /** VolumesListResponse */
+        VolumesListResponse: {
+            /** Namespace */
+            namespace: string;
+            /** Volumes */
+            volumes?: components["schemas"]["SealedVolume"][];
+        };
         /**
          * VoxCelebAnchorReport
          * @description The public-protocol anchor scored over cleaned veri_test2.txt trials, zero-shot.
@@ -14165,6 +15821,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_accounts_v1_accounts_get: {
+        parameters: {
+            query?: {
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListAccountsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -14404,6 +16101,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GetAccountResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    upsert_account_v1_accounts__account__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsertAccountResponse"];
                 };
             };
             /** @description The request was refused. */
@@ -14996,6 +16737,45 @@ export interface operations {
             };
         };
     };
+    unassign_number_v1_accounts__account__phone_numbers__number__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     get_policy_v1_accounts__account__policies__policy__get: {
         parameters: {
             query?: {
@@ -15065,6 +16845,131 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PutPolicyResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_account_voices_v1_accounts__account__voices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceListResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    upload_voice_v1_accounts__account__voices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_voice_v1_accounts__account__voices_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceUploadResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_account_voice_v1_accounts__account__voices__voice_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+                voice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceDeleteResponse"];
                 };
             };
             /** @description The request was refused. */
@@ -15255,6 +17160,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MintCallTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_call_logs_v1_admin_calls_logs_get: {
+        parameters: {
+            query: {
+                organization_id: string;
+                account_id: string;
+                /** @description UTC date YYYY-MM-DD */
+                date: string;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    diagnose_call_logs_batch_v1_admin_calls_logs_batch_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchCallLogsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchCallLogsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_call_log_v1_admin_calls_logs__call_id__get: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+                account_id?: string | null;
+                date?: string | null;
+                include_lines?: boolean;
+                include_thoughts?: boolean;
+                include_samples?: boolean;
+                max_samples_per_kind?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_call_log_events_v1_admin_calls_logs__call_id__events_get: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+                account_id?: string | null;
+                date?: string | null;
+                kinds?: components["schemas"]["CallLogKind"][] | null;
+                after_ms?: number | null;
+                before_ms?: number | null;
+                cursor?: number;
+                limit?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogEventsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -15767,7 +17832,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EvalSyncRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -16329,6 +18398,185 @@ export interface operations {
             };
         };
     };
+    list_model_chains_v1_admin_model_chains_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chain_deployments_v1_admin_model_chains__chain_id__deployments_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                chain_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainDeploymentsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chainlet_logs_v1_admin_model_chains__chain_id__deployments__chain_deployment_id__chainlets__chainlet_id__logs_get: {
+        parameters: {
+            query?: {
+                hours?: number;
+                limit?: number;
+                level?: string | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                chain_id: string;
+                chain_deployment_id: string;
+                chainlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentLogsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chain_environments_v1_admin_model_chains__chain_id__environments_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                chain_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainEnvironmentsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promote_chain_environment_v1_admin_model_chains__chain_id__environments__environment__promote_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                chain_id: string;
+                environment: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoteChainEnvironmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainDeploymentSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     deployment_action_v1_admin_model_deployments_post: {
         parameters: {
             query?: never;
@@ -16471,6 +18719,42 @@ export interface operations {
             };
         };
     };
+    control_environment_promotion_v1_admin_model_environments_promotion_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromotionControlRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionSignalResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     deployment_logs_v1_admin_model_logs_get: {
         parameters: {
             query: {
@@ -16564,6 +18848,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deployment_replicas_v1_admin_model_replicas_get: {
+        parameters: {
+            query: {
+                model: string;
+                deployment: string;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentReplicasResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    terminate_deployment_replica_v1_admin_model_replicas__replica_id__delete: {
+        parameters: {
+            query: {
+                model: string;
+                deployment: string;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                replica_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplicaActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -16829,7 +19185,9 @@ export interface operations {
     };
     get_storage_object_v1_admin_objects__object_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                namespace?: components["schemas"]["StorageNamespace"] | null;
+            };
             header?: {
                 "X-Admin-Key"?: string | null;
                 authorization?: string | null;
@@ -16863,7 +19221,9 @@ export interface operations {
     };
     get_storage_object_bytes_v1_admin_objects__object_id__bytes_get: {
         parameters: {
-            query?: never;
+            query?: {
+                namespace?: components["schemas"]["StorageNamespace"] | null;
+            };
             header?: {
                 "X-Admin-Key"?: string | null;
                 authorization?: string | null;
@@ -16967,6 +19327,41 @@ export interface operations {
             };
         };
     };
+    list_post_training_sessions_v1_admin_post_training_sessions_get: {
+        parameters: {
+            query?: {
+                base_model?: string | null;
+                org_scope?: boolean;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostTrainingSessionListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_post_training_session_v1_admin_post_training_sessions_post: {
         parameters: {
             query?: never;
@@ -17024,6 +19419,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PostTrainingSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_post_training_session_v1_admin_post_training_sessions__run_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -17938,7 +20369,9 @@ export interface operations {
     };
     get_baseline_v1_admin_training_runs_baseline_get: {
         parameters: {
-            query?: never;
+            query?: {
+                model?: string | null;
+            };
             header?: {
                 "X-Admin-Key"?: string | null;
                 authorization?: string | null;
@@ -17970,7 +20403,9 @@ export interface operations {
     };
     set_baseline_v1_admin_training_runs_baseline_post: {
         parameters: {
-            query?: never;
+            query?: {
+                model?: string | null;
+            };
             header?: {
                 "X-Admin-Key"?: string | null;
                 authorization?: string | null;
@@ -18110,6 +20545,7 @@ export interface operations {
         parameters: {
             query?: {
                 include_predictions?: boolean;
+                model?: string | null;
             };
             header?: {
                 "X-Admin-Key"?: string | null;
@@ -18142,7 +20578,9 @@ export interface operations {
     };
     get_live_training_jobs_v1_admin_training_runs_live_get: {
         parameters: {
-            query?: never;
+            query?: {
+                project_id?: string | null;
+            };
             header?: {
                 "X-Admin-Key"?: string | null;
                 authorization?: string | null;
@@ -18415,6 +20853,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StopJobReceipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_training_projects_v1_admin_training_runs_projects_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingProjectsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -19272,6 +21742,218 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceAuthenticationRetentionSweep"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_volumes_v1_admin_volumes_get: {
+        parameters: {
+            query: {
+                namespace: string;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolumesListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_volume_namespaces_v1_admin_volumes_namespaces_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolumeNamespacesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_volume_syncs_v1_admin_volumes_syncs_get: {
+        parameters: {
+            query?: {
+                ref?: string | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolumeSyncsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_volume_tag_v1_admin_volumes__namespace___volume__tags_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                namespace: string;
+                volume: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetVolumeTagRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolumeTagActionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_volume_tag_v1_admin_volumes__namespace___volume__tags__tag__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                namespace: string;
+                volume: string;
+                tag: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolumeTagActionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_volume_versions_v1_admin_volumes__namespace___volume__versions_get: {
+        parameters: {
+            query?: {
+                include_tombstoned?: boolean;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                namespace: string;
+                volume: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolumeVersionsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -21478,6 +24160,46 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_speech_catalog_v1_speech_catalog_get: {
+        parameters: {
+            query?: {
+                account_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechCatalogResponse"];
+                };
             };
             /** @description The request was refused. */
             "4XX": {

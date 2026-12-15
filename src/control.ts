@@ -26,6 +26,13 @@ export type ConversationFlow = Schemas['Policy'];
 export type FlowStage = Schemas['PolicyState'];
 export type Limits = Schemas['Limits-Input'];
 export type Account = Schemas['Account'];
+export type UpsertAccountRequest = Schemas['UpsertAccountRequest'];
+export type UpsertAccountResponse = Schemas['UpsertAccountResponse'];
+export type ListAccountsResponse = Schemas['ListAccountsResponse'];
+export type PhoneNumber = Schemas['PhoneNumber'];
+export type AssignNumberRequest = Schemas['AssignNumberRequest'];
+export type AssignNumberResponse = Schemas['AssignNumberResponse'];
+export type ListNumbersResponse = Schemas['ListNumbersResponse'];
 export type ErrorEnvelope = Schemas['ErrorEnvelope'];
 export type SimulationDeck = Schemas['SimulationDeck'];
 export type SimulationScenario = Schemas['SimulationScenario'];
@@ -74,8 +81,14 @@ type Named =
   | 'listSimulationRuns'
   | 'createSimulationRun'
   | 'getSimulationRun'
+  | 'listAccounts'
+  | 'upsertAccount'
   | 'getAccount'
   | 'setAccountLimits'
+  | 'assignPhoneNumber'
+  | 'listPhoneNumbers'
+  | 'getPhoneNumber'
+  | 'unassignPhoneNumber'
   | 'listKnowledgeBases'
   | 'getKnowledgeBase'
   | 'putKnowledgeBase'
@@ -181,12 +194,41 @@ export class ControlClient {
     return callControl(endpoints.getSimulationRun, this.opts, { path: { account_id: accountId, agent_id: agentId, run_id: runId } }, signal);
   }
 
+  listAccounts(query?: ControlQuery<typeof endpoints.listAccounts>, signal?: AbortSignal): Result<'listAccounts'> {
+    return callControl(endpoints.listAccounts, this.opts, { query }, signal);
+  }
+
+  upsertAccount(account: string, body: UpsertAccountRequest, signal?: AbortSignal): Result<'upsertAccount'> {
+    return callControl(endpoints.upsertAccount, this.opts, { path: { account }, body: { ...body, accountId: account } }, signal);
+  }
+
   getAccount(account: string, signal?: AbortSignal): Result<'getAccount'> {
     return callControl(endpoints.getAccount, this.opts, { path: { account } }, signal);
   }
 
   setAccountLimits(account: string, limits: Limits, signal?: AbortSignal): Result<'setAccountLimits'> {
     return callControl(endpoints.setAccountLimits, this.opts, { path: { account }, body: { accountId: account, limits } }, signal);
+  }
+
+  assignPhoneNumber(account: string, number: PhoneNumber, signal?: AbortSignal): Result<'assignPhoneNumber'> {
+    return callControl(
+      endpoints.assignPhoneNumber,
+      this.opts,
+      { path: { account }, body: { number: { ...number, accountId: account } } },
+      signal,
+    );
+  }
+
+  listPhoneNumbers(account: string, signal?: AbortSignal): Result<'listPhoneNumbers'> {
+    return callControl(endpoints.listPhoneNumbers, this.opts, { path: { account } }, signal);
+  }
+
+  getPhoneNumber(account: string, number: string, signal?: AbortSignal): Result<'getPhoneNumber'> {
+    return callControl(endpoints.getPhoneNumber, this.opts, { path: { account, number } }, signal);
+  }
+
+  unassignPhoneNumber(account: string, number: string, signal?: AbortSignal): Result<'unassignPhoneNumber'> {
+    return callControl(endpoints.unassignPhoneNumber, this.opts, { path: { account, number } }, signal);
   }
 
   listKnowledgeBases(signal?: AbortSignal): Result<'listKnowledgeBases'> {
