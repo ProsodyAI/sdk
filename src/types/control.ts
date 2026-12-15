@@ -13290,6 +13290,79 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * SimulationAcousticReadouts
+         * @description Physical acoustic, affect, prosody-grid, and causal IPA readouts from ProsodySSM.
+         */
+        SimulationAcousticReadouts: {
+            /** Arousal */
+            arousal?: number | null;
+            /** Clipping Ratio */
+            clipping_ratio?: number | null;
+            /** Dominance */
+            dominance?: number | null;
+            /**
+             * Entity Spans
+             * @default 0
+             */
+            entity_spans: number;
+            /** F0 Median Hz */
+            f0_median_hz?: number | null;
+            /** F0 Range Semitones */
+            f0_range_semitones?: number | null;
+            /** F0 Semitone Change */
+            f0_semitone_change?: number | null;
+            /** F0 Slope Semitones Per Second */
+            f0_slope_semitones_per_second?: number | null;
+            /**
+             * Frames
+             * @default 0
+             */
+            frames: number;
+            /**
+             * Intonation Phrases
+             * @default 0
+             */
+            intonation_phrases: number;
+            /**
+             * Ipa Frames
+             * @default 0
+             */
+            ipa_frames: number;
+            /**
+             * Ipa Phoneme Count
+             * @default 0
+             */
+            ipa_phoneme_count: number;
+            /** Ipa Preview */
+            ipa_preview?: string | null;
+            /** Pause Ratio */
+            pause_ratio?: number | null;
+            /** Peak Dbfs */
+            peak_dbfs?: number | null;
+            /**
+             * Prominence Events
+             * @default 0
+             */
+            prominence_events: number;
+            /** Rms Db Change */
+            rms_db_change?: number | null;
+            /** Rms Dbfs */
+            rms_dbfs?: number | null;
+            /** Tempo Sps */
+            tempo_sps?: number | null;
+            /** Valence */
+            valence?: number | null;
+            /** Voice Onset Rate Hz */
+            voice_onset_rate_hz?: number | null;
+            /**
+             * Voiced Frames
+             * @default 0
+             */
+            voiced_frames: number;
+            /** Voiced Ratio */
+            voiced_ratio?: number | null;
+        };
         /** SimulationDeck */
         SimulationDeck: {
             /**
@@ -13309,9 +13382,10 @@ export interface components {
         };
         /**
          * SimulationProsodyReadouts
-         * @description Acoustic state readouts tapped from ProsodySSM during a simulated call.
+         * @description Acoustic, timbre, identity, and turn-taking readouts tapped from ProsodySSM during a simulated call.
          */
         SimulationProsodyReadouts: {
+            acoustics?: components["schemas"]["SimulationAcousticReadouts"] | null;
             /**
              * Barge Ins
              * @default 0
@@ -13359,6 +13433,7 @@ export interface components {
              * @default 0
              */
             state_deltas: number;
+            timbre?: components["schemas"]["SimulationTimbreReadouts"] | null;
             /**
              * Turn Boundaries
              * @default 0
@@ -13414,17 +13489,25 @@ export interface components {
         /** SimulationSample */
         SimulationSample: {
             channel: components["schemas"]["Channel"];
+            /** Close Reason */
+            close_reason?: string | null;
             direction: components["schemas"]["CallDirection"];
+            /** Duration Ms */
+            duration_ms?: number | null;
             /**
              * Failures
              * @default []
              */
             failures: string[];
+            /** First Word Ms */
+            first_word_ms?: number | null;
             /** Model */
             model?: string | null;
             /** Passed */
             passed?: boolean | null;
             prosody?: components["schemas"]["SimulationProsodyReadouts"] | null;
+            /** Ready Ms */
+            ready_ms?: number | null;
             /** Room */
             room: string;
             /** Sample */
@@ -13445,6 +13528,12 @@ export interface components {
             verdicts: components["schemas"]["SimulationVerdict"][];
             /** Voice Name */
             voice_name?: string | null;
+            /** Word Lag Max Ms */
+            word_lag_max_ms?: number | null;
+            /** Word Lag P50 Ms */
+            word_lag_p50_ms?: number | null;
+            /** Word Lag P95 Ms */
+            word_lag_p95_ms?: number | null;
         };
         /**
          * SimulationSampleState
@@ -13492,13 +13581,57 @@ export interface components {
             /** Voice Name */
             voice_name?: string | null;
         };
+        /**
+         * SimulationTimbreReadouts
+         * @description Vocal-tract timbre & prosody-moment readouts from ProsodySSM (`speaker_profile`, `spectral_tilt`).
+         */
+        SimulationTimbreReadouts: {
+            /** Dispersion */
+            dispersion?: number | null;
+            /**
+             * Frames
+             * @default 0
+             */
+            frames: number;
+            /** Max Shift */
+            max_shift?: number | null;
+            /** Profile Dim */
+            profile_dim?: number | null;
+            /** Prosody Embedding Dispersion */
+            prosody_embedding_dispersion?: number | null;
+            /**
+             * Prosody Embedding Frames
+             * @default 0
+             */
+            prosody_embedding_frames: number;
+            /** Spectral Tilt Change */
+            spectral_tilt_change?: number | null;
+            /** Spectral Tilt Db Per Octave */
+            spectral_tilt_db_per_octave?: number | null;
+        };
         /** SimulationTurn */
         SimulationTurn: {
+            /** Arousal */
+            arousal?: number | null;
             /** At Ms */
             at_ms: number;
+            /** Dominance */
+            dominance?: number | null;
+            /** F0 Median Hz */
+            f0_median_hz?: number | null;
+            /** Ipa */
+            ipa?: string | null;
+            /** Rms Dbfs */
+            rms_dbfs?: number | null;
             role: components["schemas"]["SimulationTurnRole"];
+            /** Spectral Tilt Db Per Octave */
+            spectral_tilt_db_per_octave?: number | null;
+            /** Tempo Sps */
+            tempo_sps?: number | null;
             /** Text */
             text: string;
+            /** Valence */
+            valence?: number | null;
         };
         /**
          * SimulationTurnRole
