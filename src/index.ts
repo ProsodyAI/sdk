@@ -111,6 +111,11 @@ export {
   type SimulationRunList,
   type SimulationSample,
   type SimulationRunStatus,
+  type SimulationProsodyReadouts,
+  type SimulationTimbreReadouts,
+  type SimulationAcousticReadouts,
+  type SimulationTurn,
+  type SimulationVerdict,
 } from './control.js';
 export {
   endpoints,
