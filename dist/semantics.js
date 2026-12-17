@@ -224,7 +224,9 @@ export class SemanticToolDispatcher {
                     error = cause instanceof Error ? cause.message : String(cause);
                 }
                 await this.#effects.mark(derivation.effectId);
-                const stateRootAfter = this.#engine.recordToolEffect(derivation.taskId, derivation.effectId, ok, facts);
+                const stateRootAfter = this.#engine.recordToolResult !== undefined && facts.length === 0 && ok
+                    ? this.#engine.recordToolResult(derivation.taskId, derivation.effectId, ok, output ?? {})
+                    : this.#engine.recordToolEffect(derivation.taskId, derivation.effectId, ok, facts);
                 executed.push({
                     tool: derivation.tool,
                     taskId: derivation.taskId,
