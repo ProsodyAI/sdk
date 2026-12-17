@@ -35,6 +35,8 @@ export type ErrorEnvelope = Schemas['ErrorEnvelope'];
 export type SimulationDeck = Schemas['SimulationDeck'];
 export type SimulationScenario = Schemas['SimulationScenario'];
 export type CreateSimulationRunRequest = Schemas['CreateSimulationRunRequest'];
+export type RecordSimulationRunBody = Schemas['RecordSimulationRunBody'];
+export type RecordSimulationSampleBody = Schemas['RecordSimulationSampleBody'];
 export type SimulationRun = Schemas['SimulationRun'];
 export type SimulationRunList = Schemas['SimulationRunList'];
 export type SimulationSample = Schemas['SimulationSample'];
@@ -63,7 +65,7 @@ export interface Precondition {
     ifMatch?: number;
     ifNoneMatch?: boolean;
 }
-type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getSimulationDeck' | 'putSimulationDeck' | 'listSimulationRuns' | 'createSimulationRun' | 'getSimulationRun' | 'listAccounts' | 'upsertAccount' | 'getAccount' | 'setAccountLimits' | 'assignPhoneNumber' | 'listPhoneNumbers' | 'getPhoneNumber' | 'unassignPhoneNumber' | 'listKnowledgeBases' | 'getKnowledgeBase' | 'putKnowledgeBase' | 'deleteKnowledgeBase' | 'listKnowledgeDocuments' | 'addKnowledgeDocument' | 'deleteKnowledgeDocument' | 'searchKnowledgeBase' | 'listSkills' | 'getSkill' | 'putSkill' | 'deleteSkill' | 'listPlugins' | 'getPlugin' | 'putPlugin' | 'deletePlugin';
+type Named = 'putDirective' | 'listDirectives' | 'putLexicon' | 'createBundle' | 'getBundle' | 'putPolicy' | 'getPolicy' | 'getCallState' | 'listTransitions' | 'createAgent' | 'updateAgent' | 'getAgent' | 'listAgents' | 'getSimulationDeck' | 'putSimulationDeck' | 'listSimulationRuns' | 'createSimulationRun' | 'getSimulationRun' | 'putSimulationRun' | 'postSimulationSample' | 'listAccounts' | 'upsertAccount' | 'getAccount' | 'setAccountLimits' | 'assignPhoneNumber' | 'listPhoneNumbers' | 'getPhoneNumber' | 'unassignPhoneNumber' | 'listKnowledgeBases' | 'getKnowledgeBase' | 'putKnowledgeBase' | 'deleteKnowledgeBase' | 'listKnowledgeDocuments' | 'addKnowledgeDocument' | 'deleteKnowledgeDocument' | 'searchKnowledgeBase' | 'listSkills' | 'getSkill' | 'putSkill' | 'deleteSkill' | 'listPlugins' | 'getPlugin' | 'putPlugin' | 'deletePlugin';
 type Result<Name extends Named> = Promise<ControlResult<ControlResponse<(typeof endpoints)[Name]>>>;
 export declare class ControlClient {
     private readonly opts;
@@ -86,6 +88,8 @@ export declare class ControlClient {
     listSimulationRuns(accountId: string, agentId: string, query?: ControlQuery<typeof endpoints.listSimulationRuns>, signal?: AbortSignal): Result<'listSimulationRuns'>;
     createSimulationRun(accountId: string, agentId: string, request?: CreateSimulationRunRequest, signal?: AbortSignal): Result<'createSimulationRun'>;
     getSimulationRun(accountId: string, agentId: string, runId: string, signal?: AbortSignal): Result<'getSimulationRun'>;
+    putSimulationRun(accountId: string, agentId: string, runId: string, body: RecordSimulationRunBody, signal?: AbortSignal): Result<'putSimulationRun'>;
+    postSimulationSample(accountId: string, agentId: string, runId: string, body: RecordSimulationSampleBody, signal?: AbortSignal): Result<'postSimulationSample'>;
     listAccounts(query?: ControlQuery<typeof endpoints.listAccounts>, signal?: AbortSignal): Result<'listAccounts'>;
     upsertAccount(account: string, body: UpsertAccountRequest, signal?: AbortSignal): Result<'upsertAccount'>;
     getAccount(account: string, signal?: AbortSignal): Result<'getAccount'>;

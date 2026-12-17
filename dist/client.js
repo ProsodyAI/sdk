@@ -3,6 +3,7 @@ import { Conversation } from './conversation.js';
 import { resolveConfig } from './config.js';
 import { callDelete, callDeleteVoid, callForm, callJSON, callPatch, callPostVoid, callPut, callQuery, endpoints, } from './endpoints.js';
 import { ControlClient } from './control.js';
+import { SimulationClient } from './simulate/client.js';
 import { audioFormData, isAudioUrl } from './forms.js';
 import { ProsodyRealtimeStream, } from './realtime.js';
 import { createWavBuffer } from './wav.js';
@@ -35,12 +36,20 @@ export class ProsodyClient {
     /** Stored sessions, audio metadata, transcripts, and post-call analysis (`/v1/sessions/*`). */
     sessions;
     control;
+    /** First-class ProsodySSM simulation observer, grader, and control-plane simulation decks/runs. */
+    simulations;
     constructor(config) {
         const resolved = resolveConfig(config);
         this.apiKey = resolved.apiKey;
         this.baseUrl = resolved.baseUrl;
         this.opts = resolved;
         this.control = new ControlClient(resolved);
+        this.simulations = new SimulationClient({
+            apiKey: this.apiKey,
+            baseUrl: this.baseUrl,
+            control: this.control,
+            analyzeAudio: this.analyze.bind(this),
+        });
         this.conversations = Object.freeze({
             analyze: this.analyzeConversation.bind(this),
         });

@@ -4,6 +4,9 @@ import type {
   DirectiveEvent,
   FrameAckEvent,
   IdentityResolvedEvent,
+  LiveEntitySpanEvent,
+  LiveIntonationPhraseEvent,
+  LiveProminenceEvent,
   MomentRecordEvent,
   ProsodyEvent,
   ServerErrorEvent,
@@ -74,6 +77,12 @@ export interface ProsodyRealtimeHandlers {
   onTurnBoundary?: (event: TurnBoundaryEvent) => void;
   /** A second voice entered against held speech. */
   onBargeIn?: (event: BargeInEvent) => void;
+  /** ProsodySSM committed a spoken entity span. */
+  onEntitySpan?: (event: LiveEntitySpanEvent) => void;
+  /** ProsodySSM committed an intonation phrase boundary. */
+  onIntonationPhrase?: (event: LiveIntonationPhraseEvent) => void;
+  /** ProsodySSM committed a prominent/stressed span. */
+  onProminence?: (event: LiveProminenceEvent) => void;
   /** Voice-reference capture progress for one speaker, and its consent state. */
   onSynthesisReferenceStatus?: (event: SynthesisReferenceStatusEvent) => void;
   /** Reply to a synthesis-reference consent update control frame. */
@@ -364,6 +373,15 @@ export class ProsodyRealtimeStream {
         break;
       case 'barge_in':
         this.handlers.onBargeIn?.(event);
+        break;
+      case 'entity_span':
+        this.handlers.onEntitySpan?.(event);
+        break;
+      case 'intonation_phrase':
+        this.handlers.onIntonationPhrase?.(event);
+        break;
+      case 'prominence':
+        this.handlers.onProminence?.(event);
         break;
       case 'synthesis_reference_status':
         this.handlers.onSynthesisReferenceStatus?.(event);

@@ -175,6 +175,8 @@ export const endpoints = {
   listSimulationRuns: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs', 'get'),
   createSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs', 'post'),
   getSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}', 'get'),
+  putSimulationRun: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}', 'put'),
+  postSimulationSample: control('/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}/samples', 'post'),
   listAccounts: control('/v1/accounts', 'get'),
   upsertAccount: control('/v1/accounts/{account}', 'put'),
   getAccount: control('/v1/accounts/{account}', 'get'),

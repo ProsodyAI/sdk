@@ -14,4 +14,5 @@ export { isProsodyEventType, parseProsodyEvent } from './events.js';
 export { ProsodyRealtimeStream, realtimeWsUrl, } from './realtime.js';
 export { createWavBuffer } from './wav.js';
 export { SemanticToolDispatcher, defineSemanticTool, parseToolDerivations, resolvedToolArguments, describeBlockedDerivation, semanticToolAsRoomTool, } from './semantics.js';
+export { CallProfiler, ProsodyReadoutGrader, ProsodySsmObserver, SimulationClient, emptyCallProfile, emptyProsodyReadouts, evaluateTurns, formatProsodyForJudge, gradeAttribution, gradeInterims, gradeMustHear, gradeSpeakers, gradeTurnCompletion, gradeWords, normalizedTokens, percentile, profileCall, resamplePcm16, roomTranscript, serializeProsodyReadouts, summarizeDeckProfiles, } from './simulate/index.js';
 export { ProsodyClient as default } from './client.js';

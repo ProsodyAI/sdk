@@ -53,6 +53,9 @@ export type ProsodyEventType =
   | 'moment_record'
   | 'turn_boundary'
   | 'barge_in'
+  | 'entity_span'
+  | 'intonation_phrase'
+  | 'prominence'
   | 'synthesis_reference_status'
   | 'synthesis_reference.consent_ack'
   | 'voice_profile_update_ack'
@@ -102,6 +105,10 @@ export interface DirectiveEvent extends ProsodyEventEnvelope<'directive'> {
   ipa_transcript: string;
   /** Acoustic contour data for spectrogram rendering. */
   prosody_embedding: ProsodyEmbedding | null;
+  /** L2-normalized vocal-tract timbre vector from ProsodySSM on this frame. */
+  speaker_profile?: number[] | null;
+  /** Pooled ProsodySSM state embedding vector for streaming dispersion / moment geometry. */
+  prosody_vector?: number[] | null;
 }
 
 /** Segments sharing a `result_id` replace the prior interim; `is_final: true` commits it. */
@@ -214,6 +221,30 @@ export interface BargeInEvent extends ProsodyEventEnvelope<'barge_in'> {
   resolved: boolean;
 }
 
+/** ProsodySSM's entity_span_head committed a spoken entity span. */
+export interface LiveEntitySpanEvent extends ProsodyEventEnvelope<'entity_span'> {
+  frame_ms: number;
+  commit_ms: number;
+  duration_ms: number;
+  kind: string;
+}
+
+/** ProsodySSM's prosody_grid_head committed a phrase-final tune. */
+export interface LiveIntonationPhraseEvent extends ProsodyEventEnvelope<'intonation_phrase'> {
+  frame_ms: number;
+  commit_ms: number;
+  duration_ms: number;
+  terminal: string;
+  glide_st: number;
+}
+
+/** ProsodySSM's prosody_grid_head committed a stressed/emphasized span. */
+export interface LiveProminenceEvent extends ProsodyEventEnvelope<'prominence'> {
+  frame_ms: number;
+  commit_ms: number;
+  duration_ms: number;
+}
+
 /** Voice-reference capture progress for one speaker, and its consent state. */
 export type SynthesisReferenceStatusEvent = Omit<SynthesisReferenceStatus, 'type'> & {
   type: 'synthesis_reference_status';
@@ -273,6 +304,9 @@ export type ProsodyEvent =
   | MomentRecordEvent
   | TurnBoundaryEvent
   | BargeInEvent
+  | LiveEntitySpanEvent
+  | LiveIntonationPhraseEvent
+  | LiveProminenceEvent
   | SynthesisReferenceStatusEvent
   | SynthesisReferenceConsentAckEvent
   | VoiceProfileUpdateAckEvent

@@ -59,6 +59,12 @@ export class ControlClient {
     getSimulationRun(accountId, agentId, runId, signal) {
         return callControl(endpoints.getSimulationRun, this.opts, { path: { account_id: accountId, agent_id: agentId, run_id: runId } }, signal);
     }
+    putSimulationRun(accountId, agentId, runId, body, signal) {
+        return callControl(endpoints.putSimulationRun, this.opts, { path: { account_id: accountId, agent_id: agentId, run_id: runId }, body }, signal);
+    }
+    postSimulationSample(accountId, agentId, runId, body, signal) {
+        return callControl(endpoints.postSimulationSample, this.opts, { path: { account_id: accountId, agent_id: agentId, run_id: runId }, body }, signal);
+    }
     listAccounts(query, signal) {
         return callControl(endpoints.listAccounts, this.opts, { query }, signal);
     }

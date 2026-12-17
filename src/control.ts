@@ -37,6 +37,8 @@ export type ErrorEnvelope = Schemas['ErrorEnvelope'];
 export type SimulationDeck = Schemas['SimulationDeck'];
 export type SimulationScenario = Schemas['SimulationScenario'];
 export type CreateSimulationRunRequest = Schemas['CreateSimulationRunRequest'];
+export type RecordSimulationRunBody = Schemas['RecordSimulationRunBody'];
+export type RecordSimulationSampleBody = Schemas['RecordSimulationSampleBody'];
 export type SimulationRun = Schemas['SimulationRun'];
 export type SimulationRunList = Schemas['SimulationRunList'];
 export type SimulationSample = Schemas['SimulationSample'];
@@ -86,6 +88,8 @@ type Named =
   | 'listSimulationRuns'
   | 'createSimulationRun'
   | 'getSimulationRun'
+  | 'putSimulationRun'
+  | 'postSimulationSample'
   | 'listAccounts'
   | 'upsertAccount'
   | 'getAccount'
@@ -197,6 +201,36 @@ export class ControlClient {
 
   getSimulationRun(accountId: string, agentId: string, runId: string, signal?: AbortSignal): Result<'getSimulationRun'> {
     return callControl(endpoints.getSimulationRun, this.opts, { path: { account_id: accountId, agent_id: agentId, run_id: runId } }, signal);
+  }
+
+  putSimulationRun(
+    accountId: string,
+    agentId: string,
+    runId: string,
+    body: RecordSimulationRunBody,
+    signal?: AbortSignal,
+  ): Result<'putSimulationRun'> {
+    return callControl(
+      endpoints.putSimulationRun,
+      this.opts,
+      { path: { account_id: accountId, agent_id: agentId, run_id: runId }, body },
+      signal,
+    );
+  }
+
+  postSimulationSample(
+    accountId: string,
+    agentId: string,
+    runId: string,
+    body: RecordSimulationSampleBody,
+    signal?: AbortSignal,
+  ): Result<'postSimulationSample'> {
+    return callControl(
+      endpoints.postSimulationSample,
+      this.opts,
+      { path: { account_id: accountId, agent_id: agentId, run_id: runId }, body },
+      signal,
+    );
   }
 
   listAccounts(query?: ControlQuery<typeof endpoints.listAccounts>, signal?: AbortSignal): Result<'listAccounts'> {

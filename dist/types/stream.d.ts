@@ -1,5 +1,5 @@
 /** Generated from api/stream_schema.json. Do not edit. */
-export type Event = ConfigAck | Directive | FrameAck | TranscriptUpdate | TranscriptRevision | SpeakerUpdate | SpeakerProfiles | IdentityResolved | StateDelta | MomentRecord | TurnBoundary | BargeIn | SynthesisReferenceStatus | SessionEnd | VoiceProfileUpdateAck | SynthesisReferenceConsentAck | StreamWarning | StreamError | Keepalive | Pong;
+export type Event = ConfigAck | Directive | FrameAck | TranscriptUpdate | TranscriptRevision | SpeakerUpdate | SpeakerProfiles | IdentityResolved | StateDelta | MomentRecord | TurnBoundary | BargeIn | EntitySpan | IntonationPhrase | Prominence | SynthesisReferenceStatus | SessionEnd | VoiceProfileUpdateAck | SynthesisReferenceConsentAck | StreamWarning | StreamError | Keepalive | Pong;
 export type Channels = number;
 export type Container = string | null;
 export type Encoding = string;
@@ -77,9 +77,11 @@ export type LogMelMeans = number[] | null;
 export type MelContour = number[] | null;
 export type NFrames = number | null;
 export type NMels = number | null;
+export type ProsodyVector = number[] | null;
 export type SessionId1 = string | null;
 export type SpeakerChanged = boolean;
 export type SpeakerId = string;
+export type SpeakerProfile = number[] | null;
 export type Text = string;
 export type TimestampMs = number;
 export type Type1 = "directive";
@@ -190,6 +192,24 @@ export type FrameMs2 = number;
 export type Resolved1 = boolean;
 export type SessionId12 = string | null;
 export type Type11 = "barge_in";
+export type CommitMs3 = number;
+export type DurationMs2 = number;
+export type FrameMs3 = number;
+export type Kind1 = string;
+export type SessionId13 = string | null;
+export type Type12 = "entity_span";
+export type CommitMs4 = number;
+export type DurationMs3 = number;
+export type FrameMs4 = number;
+export type GlideSt = number;
+export type SessionId14 = string | null;
+export type Terminal = string;
+export type Type13 = "intonation_phrase";
+export type CommitMs5 = number;
+export type DurationMs4 = number;
+export type FrameMs5 = number;
+export type SessionId15 = string | null;
+export type Type14 = "prominence";
 export type ArtifactId = string | null;
 export type CapturedSeconds = number;
 export type ConsentStatus = string | null;
@@ -205,9 +225,9 @@ export type TranscriptCoverage = number | null;
 export type Quarantined = boolean;
 export type ReferenceReady = boolean;
 export type RequiredSeconds = number | null;
-export type SessionId13 = string | null;
+export type SessionId16 = string | null;
 export type SpeakerId7 = string;
-export type Type12 = "synthesis_reference_status";
+export type Type15 = "synthesis_reference_status";
 export type Version = string | null;
 export type AudioSilent = boolean | null;
 export type BytesReceived = number | null;
@@ -220,32 +240,32 @@ export type PerSpeaker = {
 export type ProsodyTimeline = {
     [k: string]: unknown;
 }[] | null;
-export type SessionId14 = string | null;
+export type SessionId17 = string | null;
 export type SynthesisReferences = SynthesisReferenceStatus[];
-export type Type13 = "session_end";
+export type Type16 = "session_end";
 export type Error = string | null;
 export type Ok = boolean;
 export type Profile = {
     [k: string]: unknown;
 } | null;
-export type SessionId15 = string | null;
-export type Type14 = "voice_profile_update_ack";
+export type SessionId18 = string | null;
+export type Type17 = "voice_profile_update_ack";
 export type Error1 = string | null;
 export type Ok1 = boolean;
-export type SessionId16 = string | null;
-export type Type15 = "synthesis_reference.consent_ack";
+export type SessionId19 = string | null;
+export type Type18 = "synthesis_reference.consent_ack";
 export type Code = string;
 export type Message = string;
-export type SessionId17 = string | null;
-export type Type16 = "warning";
+export type SessionId20 = string | null;
+export type Type19 = "warning";
 export type Code1 = string | null;
 export type Message1 = string;
-export type SessionId18 = string | null;
-export type Type17 = "error";
-export type SessionId19 = string | null;
-export type Type18 = "keepalive";
-export type SessionId20 = string | null;
-export type Type19 = "pong";
+export type SessionId21 = string | null;
+export type Type20 = "error";
+export type SessionId22 = string | null;
+export type Type21 = "keepalive";
+export type SessionId23 = string | null;
+export type Type22 = "pong";
 /**
  * Wrapper that exists only to give the union a schema to publish under.
  */
@@ -293,9 +313,11 @@ export interface Directive {
     phonemes?: Phonemes;
     prosody: Prosody;
     prosody_embedding?: ProsodyEmbedding | null;
+    prosody_vector?: ProsodyVector;
     session_id?: SessionId1;
     speaker_changed?: SpeakerChanged;
     speaker_id?: SpeakerId;
+    speaker_profile?: SpeakerProfile;
     text?: Text;
     timestamp_ms?: TimestampMs;
     timings_ms?: TimingsMs;
@@ -613,6 +635,39 @@ export interface BargeIn {
     type?: Type11;
 }
 /**
+ * ``entity_span``: ProsodySSM's entity_span_head committed a spoken entity span.
+ */
+export interface EntitySpan {
+    commit_ms: CommitMs3;
+    duration_ms: DurationMs2;
+    frame_ms: FrameMs3;
+    kind: Kind1;
+    session_id?: SessionId13;
+    type?: Type12;
+}
+/**
+ * ``intonation_phrase``: ProsodySSM's prosody_grid_head committed a phrase-final tune.
+ */
+export interface IntonationPhrase {
+    commit_ms: CommitMs4;
+    duration_ms: DurationMs3;
+    frame_ms: FrameMs4;
+    glide_st: GlideSt;
+    session_id?: SessionId14;
+    terminal: Terminal;
+    type?: Type13;
+}
+/**
+ * ``prominence``: ProsodySSM's prosody_grid_head committed a stressed/emphasized span.
+ */
+export interface Prominence {
+    commit_ms: CommitMs5;
+    duration_ms: DurationMs4;
+    frame_ms: FrameMs5;
+    session_id?: SessionId15;
+    type?: Type14;
+}
+/**
  * Voice-reference capture progress for one speaker, and its consent state.
  */
 export interface SynthesisReferenceStatus {
@@ -626,9 +681,9 @@ export interface SynthesisReferenceStatus {
     reference_ready?: ReferenceReady;
     rejection_counts?: RejectionCounts;
     required_seconds?: RequiredSeconds;
-    session_id?: SessionId13;
+    session_id?: SessionId16;
     speaker_id: SpeakerId7;
-    type?: Type12;
+    type?: Type15;
     version?: Version;
 }
 export interface SynthesisReferenceQuality {
@@ -651,10 +706,10 @@ export interface SessionEnd {
     frames_processed?: FramesProcessed1;
     per_speaker?: PerSpeaker;
     prosody_timeline?: ProsodyTimeline;
-    session_id?: SessionId14;
+    session_id?: SessionId17;
     synthesis_references?: SynthesisReferences;
     transcript?: Transcript;
-    type?: Type13;
+    type?: Type16;
 }
 export interface SessionDiagnostic {
     audio_silent?: AudioSilent;
@@ -670,15 +725,15 @@ export interface VoiceProfileUpdateAck {
     error?: Error;
     ok: Ok;
     profile?: Profile;
-    session_id?: SessionId15;
-    type?: Type14;
+    session_id?: SessionId18;
+    type?: Type17;
 }
 export interface SynthesisReferenceConsentAck {
     error?: Error1;
     ok: Ok1;
-    session_id?: SessionId16;
+    session_id?: SessionId19;
     status?: SynthesisReferenceStatus | null;
-    type?: Type15;
+    type?: Type18;
 }
 /**
  * Non-fatal: the stream continues, but the client is probably misconfigured.
@@ -687,8 +742,8 @@ export interface StreamWarning {
     code: Code;
     diagnostic?: SessionDiagnostic | null;
     message: Message;
-    session_id?: SessionId17;
-    type?: Type16;
+    session_id?: SessionId20;
+    type?: Type19;
 }
 /**
  * Fatal for the operation. The socket may close after this.
@@ -696,14 +751,14 @@ export interface StreamWarning {
 export interface StreamError {
     code?: Code1;
     message: Message1;
-    session_id?: SessionId18;
-    type?: Type17;
+    session_id?: SessionId21;
+    type?: Type20;
 }
 export interface Keepalive {
-    session_id?: SessionId19;
-    type?: Type18;
+    session_id?: SessionId22;
+    type?: Type21;
 }
 export interface Pong {
-    session_id?: SessionId20;
-    type?: Type19;
+    session_id?: SessionId23;
+    type?: Type22;
 }
