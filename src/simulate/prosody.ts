@@ -16,6 +16,7 @@ const BUCKET_MS = 1_000;
 const MAX_IPA_PREVIEW_CHARS = 180;
 const REALTIME_SAMPLE_RATE = 16_000;
 const REALTIME_FRAME_SAMPLES = 1_280; // 80 ms @ 16 kHz
+const MAX_PENDING_SAMPLES = REALTIME_SAMPLE_RATE * 60; // audio held until config_ack
 
 export interface ProsodyIdentityReadouts {
   readonly speakers: readonly string[];
@@ -395,6 +396,8 @@ export class ProsodySsmObserver {
   #sessionEndResolve: (() => void) | null = null;
   #pcmStash: Int16Array = new Int16Array(0);
   #pendingPcm: Int16Array[] = [];
+  #pendingSamples = 0;
+  #acknowledged = false;
   #unsubAudio?: () => void;
 
   constructor(options: ProsodyObserverOptions = {}) {
@@ -464,12 +467,15 @@ export class ProsodySsmObserver {
       .connect(signal)
       .then(() => {
         this.#connected = true;
+        this.#acknowledged = true;
         this.#flushPendingPcm();
         return true;
       })
       .catch(() => {
         this.#connected = false;
+        this.#acknowledged = false;
         this.#pendingPcm = [];
+        this.#pendingSamples = 0;
         return false;
       });
     return this.#connectPromise;
@@ -490,9 +496,10 @@ export class ProsodySsmObserver {
   sendAudio(pcm: Int16Array, inputSampleRate = this.#options.inputSampleRate ?? REALTIME_SAMPLE_RATE): void {
     if (pcm.length === 0) return;
     const pcm16k = resamplePcm16(pcm, inputSampleRate, REALTIME_SAMPLE_RATE);
-    if (!this.#stream || this.#stream.readyState !== WebSocket.OPEN) {
-      if (this.#connectPromise && this.#pendingPcm.length < 256) {
+    if (!this.#acknowledged || !this.#stream || this.#stream.readyState !== WebSocket.OPEN) {
+      if (this.#connectPromise && this.#pendingSamples + pcm16k.length <= MAX_PENDING_SAMPLES) {
         this.#pendingPcm.push(pcm16k);
+        this.#pendingSamples += pcm16k.length;
       }
       return;
     }
@@ -1038,6 +1045,7 @@ export class ProsodySsmObserver {
     if (!this.#stream || this.#stream.readyState !== WebSocket.OPEN) return;
     const queued = this.#pendingPcm;
     this.#pendingPcm = [];
+    this.#pendingSamples = 0;
     for (const chunk of queued) {
       this.#enqueueAndEmit16k(chunk);
     }
