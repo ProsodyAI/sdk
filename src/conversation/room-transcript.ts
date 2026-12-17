@@ -15,6 +15,7 @@ export const UNVERIFIED_CALLER_ROLE = 'caller';
 export const ROOM_TRANSCRIPT_EVENT = 'prosodyai.transcript';
 export const ROOM_SPEAKER_CHANGE_EVENT = 'prosodyai.speaker_change';
 export const ROOM_IDENTITY_RESOLVED_EVENT = 'prosodyai.identity_resolved';
+export const ROOM_SPEAKER_VERDICT_EVENT = 'prosodyai.speaker_verdict';
 /** The words on a room's data topic come from the ProsodyAI deployment. */
 const ROOM_PROVIDER = 'prosodyai';
 
@@ -35,6 +36,19 @@ export type RoomTranscriptEvent = {
   type: typeof ROOM_TRANSCRIPT_EVENT;
   speaker_id: string;
   deltas: RoomTranscriptDelta[];
+  speaker_authority?: 'unverified';
+  source_speaker_id?: string;
+};
+
+/** Exact membership verdict for one bound turn on the session audio clock. */
+export type RoomSpeakerVerdictEvent = {
+  type: typeof ROOM_SPEAKER_VERDICT_EVENT;
+  session_id: string;
+  start_ms: number;
+  end_ms: number;
+  source_speaker_id: string;
+  speaker_id: string;
+  authority: 'verified' | 'held';
 };
 
 /** Sortformer moved the caller surface; `timestamp_ms` is the new voice's onset. */
@@ -54,11 +68,15 @@ export type RoomIdentityResolvedEvent = {
   verified: boolean;
 };
 
-export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent | RoomIdentityResolvedEvent;
+export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent | RoomIdentityResolvedEvent | RoomSpeakerVerdictEvent;
 
 type RoomSegment = LiveSegment & {
   /** A floor visible when this word arrived is provisional until boundaries settle. */
   arrivalFloor: { speakerId: string; onsetMs: number } | null;
+  sourceSpeakerId: string | null;
+  explicitUnverified: boolean;
+  verdictAuthority: 'verified' | 'held' | null;
+  verdictSpeakerId: string | null;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -78,6 +96,11 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
   if (payload.type === ROOM_TRANSCRIPT_EVENT) {
     const speakerId = typeof payload.speaker_id === 'string' ? payload.speaker_id : null;
     if (speakerId === null || !Array.isArray(payload.deltas)) return null;
+    const authority = payload.speaker_authority;
+    const sourceSpeakerId = payload.source_speaker_id;
+    if (authority !== undefined && (authority !== 'unverified' || speakerId !== UNKNOWN_SPEAKER_ID
+      || typeof sourceSpeakerId !== 'string' || !sourceSpeakerId.trim()
+      || sourceSpeakerId === UNKNOWN_SPEAKER_ID)) return null;
     const deltas: RoomTranscriptDelta[] = [];
     for (const entry of payload.deltas) {
       if (!isRecord(entry) || typeof entry.text !== 'string') return null;
@@ -86,7 +109,24 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
       if (startMs === null || endMs === null) return null;
       deltas.push({ text: entry.text, start_ms: startMs, end_ms: endMs, final: entry.final !== false });
     }
-    return { type: ROOM_TRANSCRIPT_EVENT, speaker_id: speakerId, deltas };
+    return { type: ROOM_TRANSCRIPT_EVENT, speaker_id: speakerId, deltas,
+      ...(authority === 'unverified' ? { speaker_authority: authority, source_speaker_id: sourceSpeakerId as string } : {}) };
+  }
+  if (payload.type === ROOM_SPEAKER_VERDICT_EVENT) {
+    const startMs = finiteNumber(payload.start_ms);
+    const endMs = finiteNumber(payload.end_ms);
+    if (typeof payload.session_id !== 'string' || !payload.session_id.trim()
+      || typeof payload.source_speaker_id !== 'string' || !payload.source_speaker_id.trim()
+      || payload.source_speaker_id === UNKNOWN_SPEAKER_ID
+      || typeof payload.speaker_id !== 'string' || !payload.speaker_id.trim()
+      || payload.speaker_id === UNKNOWN_SPEAKER_ID
+      || startMs === null || endMs === null || startMs < 0 || endMs <= startMs
+      || !Number.isInteger(startMs) || !Number.isInteger(endMs)
+      || (payload.authority !== 'verified' && payload.authority !== 'held')) return null;
+    return { type: ROOM_SPEAKER_VERDICT_EVENT, session_id: payload.session_id,
+      start_ms: startMs, end_ms: endMs, source_speaker_id: payload.source_speaker_id,
+      speaker_id: payload.speaker_id,
+      authority: payload.authority };
   }
   if (payload.type === ROOM_SPEAKER_CHANGE_EVENT) {
     const timestampMs = finiteNumber(payload.timestamp_ms);
@@ -137,6 +177,7 @@ export class RoomTranscript {
   private segments: RoomSegment[] = [];
   private onsets: RoomSpeakerChangeEvent[] = [];
   private verified: RoomIdentityResolvedEvent[] = [];
+  private verdicts: RoomSpeakerVerdictEvent[] = [];
   private floor: RoomSpeakerChangeEvent | null = null;
   private agentSpeakerIds = new Set<string>([normalizeSpeakerId(AGENT_SPEAKER_ID)]);
   private openWordResult: string | null = null;
@@ -148,7 +189,8 @@ export class RoomTranscript {
     if (event === null) return;
     if (event.type === ROOM_TRANSCRIPT_EVENT) this.transcript(event);
     else if (event.type === ROOM_SPEAKER_CHANGE_EVENT) this.speakerChange(event);
-    else this.identityResolved(event);
+    else if (event.type === ROOM_IDENTITY_RESOLVED_EVENT) this.identityResolved(event);
+    else this.speakerVerdict(event);
   }
 
   /**
@@ -163,12 +205,13 @@ export class RoomTranscript {
       .sort((a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms);
     const callers = sorted.filter((segment) => !this.isAgent(segment.speaker_id));
     for (let index = 0; index < callers.length;) {
-      if (isKnownSpeaker(callers[index].speaker_id)) {
+      if (isKnownSpeaker(callers[index].speaker_id) || callers[index].explicitUnverified) {
         index += 1;
         continue;
       }
       const runStart = index;
-      while (index < callers.length && !isKnownSpeaker(callers[index].speaker_id)) index += 1;
+      while (index < callers.length && !isKnownSpeaker(callers[index].speaker_id)
+        && !callers[index].explicitUnverified) index += 1;
       const left = callers[runStart - 1];
       const right = callers[index];
       const run = callers.slice(runStart, index);
@@ -178,7 +221,9 @@ export class RoomTranscript {
       if (!bridged) continue;
       for (const segment of run) segment.speaker_id = owner;
     }
-    return sorted;
+    return sorted.map(({ arrivalFloor: _arrivalFloor, sourceSpeakerId: _sourceSpeakerId,
+      explicitUnverified: _explicitUnverified, verdictAuthority: _verdictAuthority,
+      verdictSpeakerId: _verdictSpeakerId, ...segment }) => segment);
   }
 
   /** The callers' whole words, in session-clock order. */
@@ -234,6 +279,10 @@ export class RoomTranscript {
           is_final: true,
           speaker_committed: true,
           arrivalFloor: null,
+          sourceSpeakerId: null,
+          explicitUnverified: false,
+          verdictAuthority: null,
+          verdictSpeakerId: null,
         })),
         '',
         true,
@@ -248,21 +297,26 @@ export class RoomTranscript {
       }
       this.openWordResult = delta.final ? null : resultId;
       const attributed = isKnownSpeaker(event.speaker_id);
+      const explicitUnverified = event.speaker_authority === 'unverified';
       const floor = this.floor;
-      const incoming: RoomSegment = {
+      const incoming: RoomSegment = this.applyVerdicts({
         start_ms: delta.start_ms,
         end_ms: delta.end_ms,
         text: delta.text,
-        speaker_id: attributed ? event.speaker_id : UNKNOWN_SPEAKER_ID,
+        speaker_id: attributed && !explicitUnverified ? event.speaker_id : UNKNOWN_SPEAKER_ID,
         provider: ROOM_PROVIDER,
         result_id: resultId,
         is_final: delta.final,
-        speaker_committed: attributed,
-        arrivalFloor: !attributed && floor !== null && !this.isAgent(floor.speaker_id)
+        speaker_committed: attributed && !explicitUnverified,
+        arrivalFloor: !attributed && !explicitUnverified && floor !== null && !this.isAgent(floor.speaker_id)
           && delta.start_ms >= floor.timestamp_ms
           ? { speakerId: floor.speaker_id, onsetMs: floor.timestamp_ms }
           : null,
-      };
+        sourceSpeakerId: explicitUnverified ? event.source_speaker_id! : null,
+        explicitUnverified,
+        verdictAuthority: null,
+        verdictSpeakerId: null,
+      });
       this.segments = mergeTranscriptUpdateSegments(
         this.segments,
         [incoming],
@@ -292,6 +346,38 @@ export class RoomTranscript {
     this.verified.push(event);
   }
 
+  private speakerVerdict(event: RoomSpeakerVerdictEvent): void {
+    if (this.isAgent(event.speaker_id)) return;
+    if (!this.verdicts.some((prior) => prior.session_id === event.session_id
+      && prior.start_ms === event.start_ms && prior.end_ms === event.end_ms
+      && prior.source_speaker_id === event.source_speaker_id
+      && prior.speaker_id === event.speaker_id && prior.authority === event.authority)) {
+      this.verdicts.push(event);
+      this.verdicts = this.verdicts.slice(-512);
+    }
+    this.segments = this.segments.map((segment) => this.applyVerdicts(segment));
+  }
+
+  private applyVerdicts(segment: RoomSegment): RoomSegment {
+    if (!segment.explicitUnverified || segment.sourceSpeakerId === null) return segment;
+    const matches = this.verdicts.filter((verdict) => verdict.source_speaker_id === segment.sourceSpeakerId
+      && segment.start_ms >= verdict.start_ms && segment.end_ms <= verdict.end_ms);
+    const targets = [...new Set(matches.filter((verdict) => verdict.authority === 'verified')
+      .map((verdict) => verdict.speaker_id))];
+    if (segment.verdictAuthority === 'held' || matches.some((verdict) => verdict.authority === 'held')
+      || targets.length > 1 || (segment.verdictSpeakerId !== null
+        && targets.length > 0 && targets[0] !== segment.verdictSpeakerId)) {
+      return { ...segment, speaker_id: UNKNOWN_SPEAKER_ID, speaker_committed: false,
+        verdictAuthority: 'held', verdictSpeakerId: null };
+    }
+    const target = targets[0] ?? segment.verdictSpeakerId;
+    if (target !== null) {
+      return { ...segment, speaker_id: target, speaker_committed: true,
+        verdictAuthority: 'verified', verdictSpeakerId: target };
+    }
+    return segment;
+  }
+
   private onsetIndexAt(timestampMs: number, speakerId?: string): number {
     for (let index = this.onsets.length - 1; index >= 0; index -= 1) {
       const onset = this.onsets[index]!;
@@ -303,8 +389,10 @@ export class RoomTranscript {
   }
 
   /** Rebuild inferred labels from raw words as retrodictive onsets arrive. */
-  private projectedSegments(): LiveSegment[] {
-    const projected = this.segments.map(({ arrivalFloor, ...segment }) => {
+  private projectedSegments(): RoomSegment[] {
+    const projected = this.segments.map((segment) => {
+      const { arrivalFloor } = segment;
+      if (segment.explicitUnverified) return segment;
       if (segment.speaker_committed || arrivalFloor === null) return segment;
       const currentFloor = this.onsets[this.onsetIndexAt(segment.start_ms)];
       return currentFloor?.speaker_id === arrivalFloor.speakerId
@@ -333,6 +421,12 @@ export class RoomTranscript {
         spans.push({ startMs: onset.timestamp_ms, endMs, speakerId: event.speaker_id });
       }
     }
-    return applyCommittedSpans(projected, spans);
+    // Generic floor spans must never claim words the model explicitly held.
+    const protectedWords = projected.map((segment) => segment.explicitUnverified
+      ? { ...segment, speaker_committed: true } : segment);
+    return (applyCommittedSpans(protectedWords, spans) as RoomSegment[]).map((segment) =>
+      segment.explicitUnverified && segment.verdictAuthority !== 'verified'
+        ? { ...segment, speaker_id: UNKNOWN_SPEAKER_ID, speaker_committed: false }
+        : segment);
   }
 }
