@@ -99,8 +99,8 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
     const authority = payload.speaker_authority;
     const sourceSpeakerId = payload.source_speaker_id;
     if (authority !== undefined && (authority !== 'unverified' || speakerId !== UNKNOWN_SPEAKER_ID
-      || typeof sourceSpeakerId !== 'string' || !sourceSpeakerId.trim()
-      || sourceSpeakerId === UNKNOWN_SPEAKER_ID)) return null;
+      || (sourceSpeakerId !== undefined && (typeof sourceSpeakerId !== 'string'
+        || !sourceSpeakerId.trim() || sourceSpeakerId === UNKNOWN_SPEAKER_ID)))) return null;
     const deltas: RoomTranscriptDelta[] = [];
     for (const entry of payload.deltas) {
       if (!isRecord(entry) || typeof entry.text !== 'string') return null;
@@ -110,7 +110,9 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
       deltas.push({ text: entry.text, start_ms: startMs, end_ms: endMs, final: entry.final !== false });
     }
     return { type: ROOM_TRANSCRIPT_EVENT, speaker_id: speakerId, deltas,
-      ...(authority === 'unverified' ? { speaker_authority: authority, source_speaker_id: sourceSpeakerId as string } : {}) };
+      ...(authority === 'unverified' ? { speaker_authority: authority } : {}),
+      ...(typeof sourceSpeakerId === 'string' && authority === 'unverified'
+        ? { source_speaker_id: sourceSpeakerId } : {}) };
   }
   if (payload.type === ROOM_SPEAKER_VERDICT_EVENT) {
     const startMs = finiteNumber(payload.start_ms);
@@ -312,7 +314,7 @@ export class RoomTranscript {
           && delta.start_ms >= floor.timestamp_ms
           ? { speakerId: floor.speaker_id, onsetMs: floor.timestamp_ms }
           : null,
-        sourceSpeakerId: explicitUnverified ? event.source_speaker_id! : null,
+        sourceSpeakerId: explicitUnverified ? event.source_speaker_id ?? null : null,
         explicitUnverified,
         verdictAuthority: null,
         verdictSpeakerId: null,

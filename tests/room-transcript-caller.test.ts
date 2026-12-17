@@ -153,6 +153,25 @@ describe('bound turn authority', () => {
     expect(transcript.text()).toBe('before conflict after');
   });
 
+  it('retains a mixed-source word without granting either source ownership', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 0, speaker_id: 'voice-a', is_agent: false });
+    transcript.observe({ type: 'prosodyai.identity_resolved', timestamp_ms: 640,
+      speaker_id: 'voice-a', person_id: 'person:a', verified: true });
+    transcript.observe(word('voice-a', 'before', 160));
+    transcript.observe({ type: 'prosodyai.transcript', speaker_id: 'unknown',
+      speaker_authority: 'unverified',
+      deltas: [{ text: 'mixed', start_ms: 320, end_ms: 400, final: true }] });
+    transcript.observe(word('voice-a', 'after', 480));
+    transcript.observe(verdict('voice-a', 'verified', 320, 400));
+    transcript.observe(verdict('voice-b', 'verified', 320, 400));
+    expect(transcript.words().map((segment) => [segment.text, segment.speaker_id])).toEqual([
+      ['before', 'voice-a'], ['mixed', 'unknown'], ['after', 'voice-a'],
+    ]);
+    expect(transcript.unattributedWords().map((segment) => segment.text)).toEqual(['mixed']);
+    expect(transcript.text()).toBe('before mixed after');
+  });
+
   it('relabels only exact source words fully covered by a verified verdict, including late arrivals', () => {
     const transcript = new RoomTranscript();
     transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 0, speaker_id: 'voice-a', is_agent: false });
@@ -180,6 +199,7 @@ describe('bound turn authority', () => {
   it('rejects malformed authority and verdict events', () => {
     const transcript = new RoomTranscript();
     transcript.observe({ ...unresolved('voice-a', 'bad', 80), source_speaker_id: '' });
+    transcript.observe({ ...unresolved('voice-a', 'bad', 120), source_speaker_id: null });
     transcript.observe({ ...word('unknown', 'bad', 160), speaker_authority: 'verified' });
     transcript.observe({ ...verdict('voice-a', 'verified', 240, 320), end_ms: 240 });
     expect(transcript.words()).toEqual([]);
