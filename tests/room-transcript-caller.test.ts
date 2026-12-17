@@ -123,3 +123,65 @@ describe('late verified speaker evidence', () => {
     expect(transcript.text()).toBe('first second');
   });
 });
+
+describe('bound turn authority', () => {
+  const unresolved = (source_speaker_id: string, text: string, start_ms: number, end_ms = start_ms + 80) => ({
+    type: 'prosodyai.transcript', speaker_id: 'unknown',
+    speaker_authority: 'unverified', source_speaker_id,
+    deltas: [{ text, start_ms, end_ms, final: true }],
+  });
+  const verdict = (source_speaker_id: string, authority: 'verified' | 'held', start_ms: number,
+    end_ms: number, speaker_id = source_speaker_id) => ({
+    type: 'prosodyai.speaker_verdict', session_id: 'call-1', source_speaker_id, speaker_id,
+    start_ms, end_ms, authority,
+  });
+
+  it('never lets a prior floor, bridge, or identity claim an explicitly held word', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 0, speaker_id: 'voice-a', is_agent: false });
+    transcript.observe({ type: 'prosodyai.identity_resolved', timestamp_ms: 160,
+      speaker_id: 'voice-a', person_id: 'person:a', verified: true });
+    transcript.observe(word('voice-a', 'before', 160));
+    transcript.observe(unresolved('voice-a', 'conflict', 320));
+    transcript.observe(word('voice-a', 'after', 480));
+    expect(transcript.words().map((segment) => segment.speaker_id)).toEqual(['voice-a', 'unknown', 'voice-a']);
+    transcript.observe(verdict('voice-a', 'held', 320, 400));
+    transcript.observe(verdict('voice-a', 'held', 320, 400));
+    transcript.observe(verdict('voice-a', 'verified', 320, 400));
+    expect(transcript.words().map((segment) => segment.speaker_id)).toEqual(['voice-a', 'unknown', 'voice-a']);
+    expect(transcript.unattributedWords().map((segment) => segment.text)).toEqual(['conflict']);
+    expect(transcript.text()).toBe('before conflict after');
+  });
+
+  it('relabels only exact source words fully covered by a verified verdict, including late arrivals', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 0, speaker_id: 'voice-a', is_agent: false });
+    transcript.observe(unresolved('voice-a', 'return', 320));
+    transcript.observe(unresolved('voice-b', 'other', 400));
+    transcript.observe(unresolved('voice-a', 'boundary', 480, 640));
+    transcript.observe(verdict('voice-a', 'verified', 320, 560));
+    transcript.observe(unresolved('voice-a', 'late', 480));
+    expect(transcript.words().map((segment) => [segment.text, segment.speaker_id])).toEqual([
+      ['return', 'voice-a'], ['other', 'unknown'], ['late', 'voice-a'], ['boundary', 'unknown'],
+    ]);
+    expect(transcript.speakers()).toEqual(['voice-a']);
+    expect(transcript.words()).toHaveLength(4);
+  });
+
+  it('uses the target lane only after a verified transfer and holds contradictory targets', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe(unresolved('voice-a', 'transfer', 800));
+    transcript.observe(verdict('voice-a', 'verified', 800, 880, 'voice-b'));
+    expect(transcript.words().map((segment) => segment.speaker_id)).toEqual(['voice-b']);
+    transcript.observe(verdict('voice-a', 'verified', 800, 880, 'voice-c'));
+    expect(transcript.words().map((segment) => segment.speaker_id)).toEqual(['unknown']);
+  });
+
+  it('rejects malformed authority and verdict events', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe({ ...unresolved('voice-a', 'bad', 80), source_speaker_id: '' });
+    transcript.observe({ ...word('unknown', 'bad', 160), speaker_authority: 'verified' });
+    transcript.observe({ ...verdict('voice-a', 'verified', 240, 320), end_ms: 240 });
+    expect(transcript.words()).toEqual([]);
+  });
+});

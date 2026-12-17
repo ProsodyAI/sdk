@@ -8,6 +8,7 @@ export declare const UNVERIFIED_CALLER_ROLE = "caller";
 export declare const ROOM_TRANSCRIPT_EVENT = "prosodyai.transcript";
 export declare const ROOM_SPEAKER_CHANGE_EVENT = "prosodyai.speaker_change";
 export declare const ROOM_IDENTITY_RESOLVED_EVENT = "prosodyai.identity_resolved";
+export declare const ROOM_SPEAKER_VERDICT_EVENT = "prosodyai.speaker_verdict";
 /**
  * One span of a speaker's words on the session audio clock. A final delta is
  * whole words and never changes. An interim delta (`final` false) is the word
@@ -24,6 +25,18 @@ export type RoomTranscriptEvent = {
     type: typeof ROOM_TRANSCRIPT_EVENT;
     speaker_id: string;
     deltas: RoomTranscriptDelta[];
+    speaker_authority?: 'unverified';
+    source_speaker_id?: string;
+};
+/** Exact membership verdict for one bound turn on the session audio clock. */
+export type RoomSpeakerVerdictEvent = {
+    type: typeof ROOM_SPEAKER_VERDICT_EVENT;
+    session_id: string;
+    start_ms: number;
+    end_ms: number;
+    source_speaker_id: string;
+    speaker_id: string;
+    authority: 'verified' | 'held';
 };
 /** Sortformer moved the caller surface; `timestamp_ms` is the new voice's onset. */
 export type RoomSpeakerChangeEvent = {
@@ -40,7 +53,7 @@ export type RoomIdentityResolvedEvent = {
     person_id: string | null;
     verified: boolean;
 };
-export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent | RoomIdentityResolvedEvent;
+export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent | RoomIdentityResolvedEvent | RoomSpeakerVerdictEvent;
 /**
  * Decode one room data-topic payload into the events this model reads, or
  * null for any other event type or a malformed one.
@@ -66,6 +79,7 @@ export declare class RoomTranscript {
     private segments;
     private onsets;
     private verified;
+    private verdicts;
     private floor;
     private agentSpeakerIds;
     private openWordResult;
@@ -96,6 +110,8 @@ export declare class RoomTranscript {
     private transcript;
     private speakerChange;
     private identityResolved;
+    private speakerVerdict;
+    private applyVerdicts;
     private onsetIndexAt;
     /** Rebuild inferred labels from raw words as retrodictive onsets arrive. */
     private projectedSegments;
