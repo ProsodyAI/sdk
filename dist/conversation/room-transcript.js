@@ -4,6 +4,8 @@ import { isKnownSpeaker, normalizeSpeakerId } from './turn-model.js';
 export const AGENT_SPEAKER_ID = 'agent';
 /** Caller words the deployment attributed to no speaker carry this label. */
 export const UNKNOWN_SPEAKER_ID = 'unknown';
+/** Speech slot fallback uses a role label before the listening model attributes a voice. */
+export const UNVERIFIED_CALLER_ROLE = 'caller';
 export const ROOM_TRANSCRIPT_EVENT = 'prosodyai.transcript';
 export const ROOM_SPEAKER_CHANGE_EVENT = 'prosodyai.speaker_change';
 /** The words on a room's data topic come from the ProsodyAI deployment. */
@@ -128,7 +130,7 @@ export class RoomTranscript {
     }
     /** The distinct caller speakers that own whole words. */
     speakers() {
-        return [...new Set(this.words().map((segment) => segment.speaker_id).filter((id) => isKnownSpeaker(id)))].sort();
+        return [...new Set(this.words().map((segment) => segment.speaker_id).filter((id) => isKnownSpeaker(id) && id !== UNVERIFIED_CALLER_ROLE))].sort();
     }
     /** The callers' transcript as text. */
     text() {
