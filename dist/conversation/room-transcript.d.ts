@@ -3,6 +3,8 @@ import { type LiveSegment } from './turn-model.js';
 export declare const AGENT_SPEAKER_ID = "agent";
 /** Caller words the deployment attributed to no speaker carry this label. */
 export declare const UNKNOWN_SPEAKER_ID = "unknown";
+/** Speech slot fallback uses a role label before the listening model attributes a voice. */
+export declare const UNVERIFIED_CALLER_ROLE = "caller";
 export declare const ROOM_TRANSCRIPT_EVENT = "prosodyai.transcript";
 export declare const ROOM_SPEAKER_CHANGE_EVENT = "prosodyai.speaker_change";
 /**

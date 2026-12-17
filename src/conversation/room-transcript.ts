@@ -10,6 +10,8 @@ import { isKnownSpeaker, normalizeSpeakerId, type LiveSegment } from './turn-mod
 export const AGENT_SPEAKER_ID = 'agent';
 /** Caller words the deployment attributed to no speaker carry this label. */
 export const UNKNOWN_SPEAKER_ID = 'unknown';
+/** Speech slot fallback uses a role label before the listening model attributes a voice. */
+export const UNVERIFIED_CALLER_ROLE = 'caller';
 
 export const ROOM_TRANSCRIPT_EVENT = 'prosodyai.transcript';
 export const ROOM_SPEAKER_CHANGE_EVENT = 'prosodyai.speaker_change';
@@ -163,7 +165,7 @@ export class RoomTranscript {
   /** The distinct caller speakers that own whole words. */
   speakers(): string[] {
     return [...new Set(
-      this.words().map((segment) => segment.speaker_id).filter((id) => isKnownSpeaker(id)),
+      this.words().map((segment) => segment.speaker_id).filter((id) => isKnownSpeaker(id) && id !== UNVERIFIED_CALLER_ROLE),
     )].sort();
   }
 
