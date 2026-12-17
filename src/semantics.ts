@@ -95,6 +95,8 @@ export interface SemanticEngine {
     ok: boolean,
     facts?: readonly SemanticFact[],
   ): string;
+  /** Prefer this: Rust `facts_from_tool_output` flattens nested tool JSON before admit. */
+  recordToolResult?(taskId: string, effectId: string, ok: boolean, output: unknown): string;
 }
 
 export interface SemanticToolContext {
@@ -409,12 +411,10 @@ export class SemanticToolDispatcher {
         }
 
         await this.#effects.mark(derivation.effectId);
-        const stateRootAfter = this.#engine.recordToolEffect(
-          derivation.taskId,
-          derivation.effectId,
-          ok,
-          facts,
-        );
+        const stateRootAfter =
+          this.#engine.recordToolResult !== undefined && facts.length === 0 && ok
+            ? this.#engine.recordToolResult(derivation.taskId, derivation.effectId, ok, output ?? {})
+            : this.#engine.recordToolEffect(derivation.taskId, derivation.effectId, ok, facts);
         executed.push({
           tool: derivation.tool,
           taskId: derivation.taskId,
