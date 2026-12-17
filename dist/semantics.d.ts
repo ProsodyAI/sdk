@@ -73,6 +73,8 @@ export interface SemanticEngine {
     stateRoot(): string;
     deriveTools(sessionOnly?: boolean): readonly ToolDerivation[];
     recordToolEffect(taskId: string, effectId: string, ok: boolean, facts?: readonly SemanticFact[]): string;
+    /** Prefer this: Rust `facts_from_tool_output` flattens nested tool JSON before admit. */
+    recordToolResult?(taskId: string, effectId: string, ok: boolean, output: unknown): string;
 }
 export interface SemanticToolContext {
     readonly taskId: string;
