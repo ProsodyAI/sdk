@@ -7,6 +7,7 @@ export declare const UNKNOWN_SPEAKER_ID = "unknown";
 export declare const UNVERIFIED_CALLER_ROLE = "caller";
 export declare const ROOM_TRANSCRIPT_EVENT = "prosodyai.transcript";
 export declare const ROOM_SPEAKER_CHANGE_EVENT = "prosodyai.speaker_change";
+export declare const ROOM_IDENTITY_RESOLVED_EVENT = "prosodyai.identity_resolved";
 /**
  * One span of a speaker's words on the session audio clock. A final delta is
  * whole words and never changes. An interim delta (`final` false) is the word
@@ -31,7 +32,15 @@ export type RoomSpeakerChangeEvent = {
     speaker_id: string;
     is_agent: boolean;
 };
-export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent;
+/** Verified membership settles the currently open lane through this audio time. */
+export type RoomIdentityResolvedEvent = {
+    type: typeof ROOM_IDENTITY_RESOLVED_EVENT;
+    timestamp_ms: number;
+    speaker_id: string;
+    person_id: string | null;
+    verified: boolean;
+};
+export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent | RoomIdentityResolvedEvent;
 /**
  * Decode one room data-topic payload into the events this model reads, or
  * null for any other event type or a malformed one.
@@ -44,15 +53,19 @@ export declare function parseRoomTranscriptInput(payload: unknown): RoomTranscri
  * takes the same id, so the whole word replaces the forming one, whichever
  * speaker either arrived under. A final with nothing forming is appended.
  *
- * Speakers: a `speaker_change` is an onset. The voice on the floor owns the
- * unattributed words from its onset until the next different onset; the first
- * onset also owns the unattributed words before it, since no other voice was
- * on the floor. A word the model already attributed keeps its speaker. The
- * agent's words arrive on their fixed lane and are never relabeled.
+ * Speakers: a `speaker_change` is an onset. Closed floor spans settle their
+ * unattributed words; the first onset also settles leading unknown words.
+ * Words arriving under the current floor display its
+ * provisional lane. A verified identity settles earlier unknown words from
+ * that lane's onset through its resolution, bounded by the next onset. Later
+ * retrodictive onsets rebuild inferred labels from the original word source.
+ * A word the model already attributed keeps its speaker, and agent words stay
+ * on their fixed lane. No event here assigns a person to words.
  */
 export declare class RoomTranscript {
     private segments;
-    private spans;
+    private onsets;
+    private verified;
     private floor;
     private agentSpeakerIds;
     private openWordResult;
@@ -81,8 +94,9 @@ export declare class RoomTranscript {
     agentText(): string;
     private isAgent;
     private transcript;
-    /** The voice on the floor at `startMs`, for a word the model left unattributed. */
-    private floorSpeakerFor;
     private speakerChange;
-    private commitSpan;
+    private identityResolved;
+    private onsetIndexAt;
+    /** Rebuild inferred labels from raw words as retrodictive onsets arrive. */
+    private projectedSegments;
 }

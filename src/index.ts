@@ -245,11 +245,13 @@ export {
 } from './conversation.js';
 export {
   AGENT_SPEAKER_ID,
+  ROOM_IDENTITY_RESOLVED_EVENT,
   ROOM_SPEAKER_CHANGE_EVENT,
   ROOM_TRANSCRIPT_EVENT,
   RoomTranscript,
   UNKNOWN_SPEAKER_ID,
   parseRoomTranscriptInput,
+  type RoomIdentityResolvedEvent,
   type RoomSpeakerChangeEvent,
   type RoomTranscriptDelta,
   type RoomTranscriptEvent,
