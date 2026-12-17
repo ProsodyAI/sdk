@@ -126,8 +126,32 @@ export interface paths {
         };
         /** Get Simulation Run */
         get: operations["get_simulation_run_v1_accounts__account_id__agents__agent_id__simulations_runs__run_id__get"];
-        put?: never;
+        /**
+         * Put Simulation Run
+         * @description Persist a completed or updated SDK simulation run (with ProsodySSM readouts).
+         */
+        put: operations["put_simulation_run_v1_accounts__account_id__agents__agent_id__simulations_runs__run_id__put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Simulation Sample
+         * @description Merge one completed SDK simulation sample (with ProsodySSM readouts) into a run.
+         */
+        post: operations["post_simulation_sample_v1_accounts__account_id__agents__agent_id__simulations_runs__run_id__samples_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2089,10 +2113,29 @@ export interface paths {
         };
         /**
          * Get Live Training Jobs
-         * @description Live training jobs straight from the compute provider, so a running job is
-         *     visible before any artifacts land in object storage.
+         * @description Live + recent training jobs delegated to ``prosody_inference.TrainingManager``.
          */
         get: operations["get_live_training_jobs_v1_admin_training_runs_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-runs/live/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream Live Training Jobs
+         * @description Thin SSE adapter over ``prosody_inference.TrainingManager.stream_live_jobs``.
+         */
+        get: operations["stream_live_training_jobs_v1_admin_training_runs_live_stream_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2170,9 +2213,29 @@ export interface paths {
         };
         /**
          * Get Live Training Logs
-         * @description Chronological tail of a training job's logs, viewable in the console.
+         * @description Chronological tail of one training job's logs via ``prosody_inference.TrainingManager``.
          */
         get: operations["get_live_training_logs_v1_admin_training_runs_live__project_id___job_id__logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/training-runs/live/{project_id}/{job_id}/logs/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream Live Training Logs
+         * @description Thin SSE adapter over ``prosody_inference.TrainingManager.stream_job_logs``.
+         */
+        get: operations["stream_live_training_logs_v1_admin_training_runs_live__project_id___job_id__logs_stream_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4872,6 +4935,30 @@ export interface components {
          * @enum {string}
          */
         AvailabilityModel: "standard" | "spot";
+        /** AwsAssumeRoleAuth */
+        AwsAssumeRoleAuth: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "AWS_ASSUME_ROLE";
+            /** Region */
+            region: string;
+            /** Role Arn */
+            role_arn: string;
+        };
+        /** AwsOidcAuth */
+        AwsOidcAuth: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "AWS_OIDC";
+            /** Region */
+            region: string;
+            /** Role Arn */
+            role_arn: string;
+        };
         /** BaselineRequest */
         BaselineRequest: {
             /**
@@ -5733,6 +5820,58 @@ export interface components {
             passed: boolean;
             /** Reason */
             reason?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * CheckpointMilestone
+         * @description One checkpoint-unit emission recorded in the event stream (e.g. ``know.unit``).
+         */
+        CheckpointMilestone: {
+            /** Emitted At */
+            emitted_at?: string | null;
+            /** Epoch */
+            epoch?: number | null;
+            /** Kind */
+            kind: string;
+            /** Seq */
+            seq: number;
+            /** Step */
+            step?: number | null;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * CheckpointSummary
+         * @description One synced training checkpoint unit with canonical deterministic ``UUIDv5``.
+         */
+        CheckpointSummary: {
+            /** Base Model */
+            base_model?: string | null;
+            /** Checkpoint Id */
+            checkpoint_id?: string | null;
+            /** Checkpoint Name */
+            checkpoint_name?: string | null;
+            /** Checkpoint Type */
+            checkpoint_type?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Size Bytes */
+            size_bytes?: number | null;
+            /** Status */
+            status?: string | null;
+            /** Sync Status */
+            sync_status?: string | null;
+            /** Training Job Id */
+            training_job_id?: string | null;
+            /** Uuid */
+            uuid?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -7101,6 +7240,16 @@ export interface components {
          * @enum {string}
          */
         CrossRecordingAnalysisState: "not_computed";
+        /** CustomSecretAuth */
+        CustomSecretAuth: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "CUSTOM_SECRET";
+            /** Secret Name */
+            secret_name: string;
+        };
         /** DelegationStats */
         DelegationStats: {
             /**
@@ -7400,8 +7549,12 @@ export interface components {
             model_version?: string | null;
             /** Neural Hamt */
             neural_hamt?: string | null;
+            /** Prosody Bridge */
+            prosody_bridge?: string | null;
             /** Reasoning Model */
             reasoning_model?: string | null;
+            /** Semantic Ssm */
+            semantic_ssm?: string | null;
             /** Training Job Id */
             training_job_id?: string | null;
         };
@@ -8447,7 +8600,7 @@ export interface components {
         };
         /**
          * EventRunSummary
-         * @description One run in the recent-emitters list.
+         * @description One run in the recent-emitters list, stamped with canonical ``UUIDv5``.
          */
         EventRunSummary: {
             /** Last Emitted At */
@@ -8458,6 +8611,8 @@ export interface components {
             n_events: number;
             /** Run Id */
             run_id: string;
+            /** Uuid */
+            uuid?: string | null;
         };
         /** EventWriteReceipt */
         EventWriteReceipt: {
@@ -8465,6 +8620,8 @@ export interface components {
             ok: boolean;
             /** Run Id */
             run_id: string;
+            /** Uuid */
+            uuid?: string | null;
             /** Written */
             written: number;
         };
@@ -8613,6 +8770,18 @@ export interface components {
         Form: {
             rendering: components["schemas"]["Rendering"];
             semiotic: components["schemas"]["SemioticClass"];
+        };
+        /** GcpOidcAuth */
+        GcpOidcAuth: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "GCP_OIDC";
+            /** Service Account */
+            service_account: string;
+            /** Workload Identity Provider */
+            workload_identity_provider: string;
         };
         /** GetAccountResponse */
         GetAccountResponse: {
@@ -8826,6 +8995,16 @@ export interface components {
             phone?: components["schemas"]["PhoneTransfer"] | null;
             sip?: components["schemas"]["SipTransfer"] | null;
         };
+        /** HfOidcAuth */
+        HfOidcAuth: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "HUGGING_FACE_OIDC";
+            /** Resource */
+            resource: string;
+        };
         /** HttpTarget */
         HttpTarget: {
             /**
@@ -8862,7 +9041,7 @@ export interface components {
         IdentityBackend: "IDENTITY_BACKEND_NONE" | "IDENTITY_BACKEND_MAMBA_ENCODER";
         /**
          * IdentityCheck
-         * @description The per-epoch identity read for one run.
+         * @description The per-epoch identity read for one run, stamped with canonical ``UUIDv5``.
          */
         IdentityCheck: {
             /** Epochs */
@@ -8874,6 +9053,8 @@ export interface components {
             has_trials: boolean;
             /** Run Id */
             run_id: string;
+            /** Uuid */
+            uuid?: string | null;
         };
         /** IdentityCounts */
         IdentityCounts: {
@@ -8910,23 +9091,33 @@ export interface components {
         };
         /**
          * IdentityEpochCheck
-         * @description One epoch's identity read, both geometries, reduced from the trials.
+         * @description One epoch's identity verification read across generative and cosine geometries.
          */
         IdentityEpochCheck: {
             /** Cosine Coverage */
             cosine_coverage?: number | null;
+            /** Cosine Eer Epoch */
+            cosine_eer_epoch?: number | null;
             /** Cosine Wins */
             cosine_wins?: number | null;
+            /** Eer Epoch */
+            eer_epoch?: number | null;
             /** Epoch */
             epoch: number;
+            /** Lane Delta Threshold */
+            lane_delta_threshold?: number | null;
             /** N Trials */
             n_trials: number;
+            /** Probe Spans */
+            probe_spans?: number | null;
             /** Recon Coverage */
             recon_coverage?: number | null;
             /** Recon Failed Speakers */
             recon_failed_speakers?: string[];
             /** Recon Wins */
             recon_wins?: number | null;
+            /** Roster Size */
+            roster_size?: number | null;
         };
         /** IdentityOperatingPoint */
         IdentityOperatingPoint: {
@@ -9226,6 +9417,19 @@ export interface components {
              * Format: date-time
              */
             updated_at?: string;
+        };
+        /** JobWeightSpec */
+        JobWeightSpec: {
+            /** Allow Patterns */
+            allow_patterns?: string[] | null;
+            /** Auth */
+            auth?: (components["schemas"]["CustomSecretAuth"] | components["schemas"]["AwsOidcAuth"] | components["schemas"]["AwsAssumeRoleAuth"] | components["schemas"]["GcpOidcAuth"] | components["schemas"]["HfOidcAuth"]) | components["schemas"]["WeightAuthSpec"] | null;
+            /** Ignore Patterns */
+            ignore_patterns?: string[] | null;
+            /** Mount Location */
+            mount_location: string;
+            /** Source */
+            source: string;
         };
         /** Judgment */
         Judgment: {
@@ -9692,6 +9896,8 @@ export interface components {
             secrets?: {
                 [key: string]: string;
             };
+            /** Weights */
+            weights?: components["schemas"]["JobWeightSpec"][];
         };
         /** LexicalEntry */
         LexicalEntry: {
@@ -9950,6 +10156,22 @@ export interface components {
          */
         LiveKitService: "livekit" | "livekit_sip" | "livekit_agent" | "agent_server";
         /**
+         * LiveTrainingCheckpointsResponse
+         * @description Provider checkpoints for one training job, stamped with canonical ``UUIDv5``s.
+         */
+        LiveTrainingCheckpointsResponse: {
+            /** Checkpoints */
+            checkpoints?: components["schemas"]["CheckpointSummary"][];
+            /** Job Id */
+            job_id: string;
+            /** Project Id */
+            project_id: string;
+            /** Project Uuid */
+            project_uuid?: string | null;
+            /** Uuid */
+            uuid?: string | null;
+        };
+        /**
          * LiveTrainingJob
          * @description One live training job as the console lists it, stamped with deterministic `UUIDv5`s.
          */
@@ -10013,7 +10235,13 @@ export interface components {
             /** Logs */
             logs?: components["schemas"]["TrainingLogEntry"][];
             progress?: components["schemas"]["TqdmProgress"] | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Project Uuid */
+            project_uuid?: string | null;
             run_progress?: components["schemas"]["RunProgress"] | null;
+            /** Uuid */
+            uuid?: string | null;
             /** Window Hours */
             window_hours: number;
         };
@@ -11359,6 +11587,66 @@ export interface components {
             left: components["schemas"]["SemType-Output"];
             right: components["schemas"]["SemType-Output"];
         };
+        /**
+         * ProgressionAxis
+         * @description Natural ordering coordinate of a training progression series.
+         * @enum {string}
+         */
+        ProgressionAxis: "epoch" | "step" | "seq";
+        /**
+         * ProgressionMetricSpec
+         * @description One scalar metric track inside a progression series.
+         */
+        ProgressionMetricSpec: {
+            /**
+             * Descent
+             * @default false
+             */
+            descent: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * ProgressionPoint
+         * @description One chronological sample (epoch or step) in a progression series.
+         */
+        ProgressionPoint: {
+            /** Emitted At */
+            emitted_at?: string | null;
+            /** Gate Failures */
+            gate_failures?: string[];
+            /** Seq */
+            seq: number;
+            /** Values */
+            values?: {
+                [key: string]: number;
+            };
+            /** X */
+            x: number;
+        };
+        /**
+         * ProgressionSeries
+         * @description One named telemetry curve family extracted structurally from run events.
+         */
+        ProgressionSeries: {
+            axis: components["schemas"]["ProgressionAxis"];
+            /** Baseline */
+            baseline?: {
+                [key: string]: number;
+            };
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Metrics */
+            metrics?: components["schemas"]["ProgressionMetricSpec"][];
+            /** Points */
+            points?: components["schemas"]["ProgressionPoint"][];
+        };
         /** ProjTerm */
         "ProjTerm-Input": {
             of: components["schemas"]["SemTerm-Input"];
@@ -11757,6 +12045,8 @@ export interface components {
             readings?: components["schemas"]["ReadingRecord"][];
             /** Run Id */
             run_id: string;
+            /** Uuid */
+            uuid?: string | null;
         };
         /** ReadingReceipt */
         ReadingReceipt: {
@@ -12116,6 +12406,50 @@ export interface components {
              */
             resumed: boolean;
         };
+        /**
+         * RecordSimulationRunBody
+         * @description SDK/client payload to persist a completed or in-progress simulation run.
+         */
+        RecordSimulationRunBody: {
+            /** Agent Version */
+            agent_version?: number | null;
+            /**
+             * Concurrency
+             * @default 1
+             */
+            concurrency: number;
+            /**
+             * Pstn Smoke
+             * @default false
+             */
+            pstn_smoke: boolean;
+            /**
+             * Samples
+             * @default []
+             */
+            samples: components["schemas"]["SimulationSample"][];
+            /**
+             * Source
+             * @default simulate-sdk
+             */
+            source: string;
+            /** @default completed */
+            status: components["schemas"]["SimulationRunStatus"];
+        };
+        /**
+         * RecordSimulationSampleBody
+         * @description SDK/client payload to merge one completed sample into a simulation run.
+         */
+        RecordSimulationSampleBody: {
+            /** Agent Version */
+            agent_version?: number | null;
+            sample: components["schemas"]["SimulationSample"];
+            /**
+             * Source
+             * @default simulate-sdk
+             */
+            source: string;
+        };
         /** Referent */
         Referent: {
             /**
@@ -12352,21 +12686,27 @@ export interface components {
         };
         /**
          * RunCheckpoints
-         * @description Checkpoints collected from a run's training job, with sync_status.
+         * @description Checkpoints collected from a run's training job, with sync_status and canonical UUIDs.
          */
         RunCheckpoints: {
             /** Checkpoints */
-            checkpoints?: {
-                [key: string]: unknown;
-            }[];
+            checkpoints?: components["schemas"]["CheckpointSummary"][];
             /** Evaluation Job Id */
             evaluation_job_id?: string | null;
+            /** Evaluation Job Uuid */
+            evaluation_job_uuid?: string | null;
             /** Project Id */
             project_id?: string | null;
+            /** Project Uuid */
+            project_uuid?: string | null;
             /** Run Id */
             run_id: string;
             /** Training Job Id */
             training_job_id?: string | null;
+            /** Training Job Uuid */
+            training_job_uuid?: string | null;
+            /** Uuid */
+            uuid?: string | null;
         };
         /**
          * RunDetail
@@ -12496,7 +12836,7 @@ export interface components {
         };
         /**
          * RunEventSeries
-         * @description A run's events in emission order, with per-kind counts.
+         * @description A run's events in emission order, with per-kind counts and typed progression.
          */
         RunEventSeries: {
             /** Events */
@@ -12505,25 +12845,41 @@ export interface components {
             kinds?: {
                 [key: string]: number;
             };
+            progression?: components["schemas"]["RunProgression"] | null;
             /** Run Id */
             run_id: string;
+            /** Uuid */
+            uuid?: string | null;
         };
         /**
          * RunJobStatus
-         * @description The Baseten job's live phase, resolved from the prediction or job registry.
+         * @description One execution stage's live phase, backed by ``prosody_inference`` `RunStatus`.
          */
         RunJobStatus: {
+            /** Console Url */
+            console_url?: string | null;
+            /** Created At */
+            created_at?: string | null;
             /** Error */
             error?: string | null;
             /** Job Id */
             job_id?: string | null;
             /** Project Id */
             project_id?: string | null;
+            /** Project Name */
+            project_name?: string | null;
+            /** Project Uuid */
+            project_uuid?: string | null;
             run_progress?: components["schemas"]["RunProgress"] | null;
+            run_status?: components["schemas"]["RunStatus"] | null;
             /** Running */
             running?: boolean | null;
             /** Status */
             status?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Uuid */
+            uuid?: string | null;
         };
         /** RunList */
         RunList: {
@@ -12542,6 +12898,8 @@ export interface components {
             evaluation_job_id?: string | null;
             /** Evaluation Job Status */
             evaluation_job_status?: string | null;
+            /** Evaluation Job Uuid */
+            evaluation_job_uuid?: string | null;
             /**
              * Has Metrics
              * @default false
@@ -12564,6 +12922,8 @@ export interface components {
             project?: components["schemas"]["TrainingProject"] | null;
             /** Project Id */
             project_id?: string | null;
+            /** Project Uuid */
+            project_uuid?: string | null;
             summary?: components["schemas"]["RunSummary"] | null;
             /** Targets */
             targets?: components["schemas"]["PredictedMetric"][];
@@ -12571,6 +12931,8 @@ export interface components {
             training_job_id?: string | null;
             /** Training Job Status */
             training_job_status?: string | null;
+            /** Training Job Uuid */
+            training_job_uuid?: string | null;
             /** Updated At */
             updated_at?: string | null;
             /** Uuid */
@@ -12581,6 +12943,12 @@ export interface components {
              */
             verdict: number;
         };
+        /**
+         * RunOutcome
+         * @description Canonical lifecycle/gate outcome for a training run (1:1 with `@prosodyai/inference`).
+         * @enum {string}
+         */
+        RunOutcome: "RUNNING" | "QUEUED" | "PENDING" | "PASSED" | "FAILED" | "COMPLETED" | "STOPPED" | "HOLDING";
         /** RunOutcomeState */
         RunOutcomeState: {
             /**
@@ -12673,6 +13041,16 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * RunProgression
+         * @description All numeric progression series and checkpoint milestones derived from a run's events.
+         */
+        RunProgression: {
+            /** Milestones */
+            milestones?: components["schemas"]["CheckpointMilestone"][];
+            /** Series */
+            series?: components["schemas"]["ProgressionSeries"][];
+        };
+        /**
          * RunReading
          * @description One analyst pass over a run, at one epoch or at the close.
          */
@@ -12708,15 +13086,22 @@ export interface components {
         RunStatus: "PENDING" | "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "STOPPED";
         /**
          * RunStatusReport
-         * @description Where the run is, and whether it hit its prediction.
+         * @description Where the run is across training & evaluation stages, plus its canonical outcome.
          */
         RunStatusReport: {
             /** Artifacts */
             artifacts?: string[];
+            /** Eval Errors */
+            eval_errors?: string[];
+            evaluation_job?: components["schemas"]["RunJobStatus"] | null;
             job?: components["schemas"]["RunJobStatus"] | null;
+            /** @default HOLDING */
+            outcome: components["schemas"]["RunOutcome"];
             prediction?: components["schemas"]["PredictionRecord"] | null;
             /** Run Id */
             run_id: string;
+            /** Uuid */
+            uuid?: string | null;
             /**
              * Verdict
              * @default 0
@@ -15821,6 +16206,28 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** WeightAuthSpec */
+        WeightAuthSpec: {
+            /** Aws Assume Role Arn */
+            aws_assume_role_arn?: string | null;
+            /** Aws Assume Role Region */
+            aws_assume_role_region?: string | null;
+            /** Aws Oidc Region */
+            aws_oidc_region?: string | null;
+            /** Aws Oidc Role Arn */
+            aws_oidc_role_arn?: string | null;
+            /** Gcp Oidc Service Account */
+            gcp_oidc_service_account?: string | null;
+            /** Gcp Oidc Workload Id Provider */
+            gcp_oidc_workload_id_provider?: string | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "AWS_OIDC" | "CUSTOM_SECRET" | "AWS_ASSUME_ROLE" | "GCP_OIDC" | "HUGGING_FACE_OIDC";
+            /** Secret Name */
+            secret_name?: string | null;
+        };
         /**
          * WorkloadService
          * @description Log surfaces the operator console can tail. The wire values are the
@@ -16187,6 +16594,98 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationRun"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_simulation_run_v1_accounts__account_id__agents__agent_id__simulations_runs__run_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordSimulationRunBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationRun"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    post_simulation_sample_v1_accounts__account_id__agents__agent_id__simulations_runs__run_id__samples_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordSimulationSampleBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -19827,6 +20326,7 @@ export interface operations {
                 min_severity?: number | null;
                 session_id?: string | null;
                 include_noise?: boolean;
+                since?: string | null;
                 minutes?: number;
                 limit?: number;
             };
@@ -19912,6 +20412,7 @@ export interface operations {
                 min_duration_ms?: number | null;
                 root_only?: boolean;
                 include_noise?: boolean;
+                since?: string | null;
                 minutes?: number;
                 limit?: number;
             };
@@ -20744,6 +21245,40 @@ export interface operations {
             };
         };
     };
+    stream_live_training_jobs_v1_admin_training_runs_live_stream_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_live_training_job_v1_admin_training_runs_live__project_id___job_id__get: {
         parameters: {
             query?: never;
@@ -20838,9 +21373,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["LiveTrainingCheckpointsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -20855,6 +21388,45 @@ export interface operations {
         };
     };
     get_live_training_logs_v1_admin_training_runs_live__project_id___job_id__logs_get: {
+        parameters: {
+            query?: {
+                tail?: number;
+                hours?: number;
+                since_epoch_millis?: number | null;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveTrainingLogs"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_live_training_logs_v1_admin_training_runs_live__project_id___job_id__logs_stream_get: {
         parameters: {
             query?: {
                 tail?: number;
@@ -20878,7 +21450,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LiveTrainingLogs"];
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -21139,7 +21711,9 @@ export interface operations {
     };
     get_run_evals_v1_admin_training_runs__run_id__evals_get: {
         parameters: {
-            query?: never;
+            query?: {
+                model?: string | null;
+            };
             header?: {
                 "X-Admin-Key"?: string | null;
                 authorization?: string | null;

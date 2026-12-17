@@ -1,4 +1,4 @@
-import type { BargeInEvent, ConfigAckEvent, DirectiveEvent, FrameAckEvent, IdentityResolvedEvent, MomentRecordEvent, ProsodyEvent, ServerErrorEvent, SessionEndEvent, SpeakerProfilesEvent, SpeakerUpdateEvent, StateDeltaEvent, SynthesisReferenceConsentAckEvent, SynthesisReferenceStatusEvent, TranscriptRevisionEvent, TranscriptUpdateEvent, TurnBoundaryEvent, VoiceProfileUpdateAckEvent, WarningEvent } from './types.js';
+import type { BargeInEvent, ConfigAckEvent, DirectiveEvent, FrameAckEvent, IdentityResolvedEvent, LiveEntitySpanEvent, LiveIntonationPhraseEvent, LiveProminenceEvent, MomentRecordEvent, ProsodyEvent, ServerErrorEvent, SessionEndEvent, SpeakerProfilesEvent, SpeakerUpdateEvent, StateDeltaEvent, SynthesisReferenceConsentAckEvent, SynthesisReferenceStatusEvent, TranscriptRevisionEvent, TranscriptUpdateEvent, TurnBoundaryEvent, VoiceProfileUpdateAckEvent, WarningEvent } from './types.js';
 import { VoiceFrame } from './step.js';
 import type { Conversation } from './conversation.js';
 export type RealtimeEncoding = 'pcm16' | 'linear16' | 'opus';
@@ -48,6 +48,12 @@ export interface ProsodyRealtimeHandlers {
     onTurnBoundary?: (event: TurnBoundaryEvent) => void;
     /** A second voice entered against held speech. */
     onBargeIn?: (event: BargeInEvent) => void;
+    /** ProsodySSM committed a spoken entity span. */
+    onEntitySpan?: (event: LiveEntitySpanEvent) => void;
+    /** ProsodySSM committed an intonation phrase boundary. */
+    onIntonationPhrase?: (event: LiveIntonationPhraseEvent) => void;
+    /** ProsodySSM committed a prominent/stressed span. */
+    onProminence?: (event: LiveProminenceEvent) => void;
     /** Voice-reference capture progress for one speaker, and its consent state. */
     onSynthesisReferenceStatus?: (event: SynthesisReferenceStatusEvent) => void;
     /** Reply to a synthesis-reference consent update control frame. */

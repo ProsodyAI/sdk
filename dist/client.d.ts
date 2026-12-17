@@ -6,6 +6,7 @@ import type { components } from './types/control.js';
 import { Conversation } from './conversation.js';
 import { type ActiveStreamSession, type ActiveStreamSessionsResponse, type StreamHealthResponse, type SynthesisReferenceConsentResponse } from './endpoints.js';
 import { ControlClient } from './control.js';
+import { SimulationClient } from './simulate/client.js';
 import { type AudioInput } from './forms.js';
 import { ProsodyRealtimeStream, type ProsodyRealtimeHandlers, type ListeningCapability, type RealtimeEncoding } from './realtime.js';
 import { LiveSession, type LiveSessionOptions, type LiveSessionStartOptions } from './live-session.js';
@@ -165,6 +166,8 @@ export declare class ProsodyClient {
         addTranscript: (sessionId: string, request: TranscriptRequest, signal?: AbortSignal) => Promise<void>;
     };
     readonly control: ControlClient;
+    /** First-class ProsodySSM simulation observer, grader, and control-plane simulation decks/runs. */
+    readonly simulations: SimulationClient;
     constructor(config?: ProsodyClientConfig | string);
     /** Transcribe a recording over REST; diarization and vocal measurement are options. */
     transcribe(audio: AudioInput, options?: TranscribeOptions, signal?: AbortSignal): Promise<Transcription>;

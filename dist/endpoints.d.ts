@@ -355,6 +355,8 @@ export declare const endpoints: {
     readonly listSimulationRuns: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs", "get">;
     readonly createSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs", "post">;
     readonly getSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}", "get">;
+    readonly putSimulationRun: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}", "put">;
+    readonly postSimulationSample: ControlRoute<"/v1/accounts/{account_id}/agents/{agent_id}/simulations/runs/{run_id}/samples", "post">;
     readonly listAccounts: ControlRoute<"/v1/accounts", "get">;
     readonly upsertAccount: ControlRoute<"/v1/accounts/{account}", "put">;
     readonly getAccount: ControlRoute<"/v1/accounts/{account}", "get">;
