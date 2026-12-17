@@ -80,6 +80,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/{account_id}/agents/{agent_id}/evals/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Eval Results */
+        get: operations["get_eval_results_v1_accounts__account_id__agents__agent_id__evals_results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/evals/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Score Agent Evals
+         * @description Score real stored call sessions against the agent's active Eval Suites.
+         */
+        post: operations["score_agent_evals_v1_accounts__account_id__agents__agent_id__evals_score_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/evals/suites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Eval Suites */
+        get: operations["list_eval_suites_v1_accounts__account_id__agents__agent_id__evals_suites_get"];
+        put?: never;
+        /** Create Eval Suite */
+        post: operations["create_eval_suite_v1_accounts__account_id__agents__agent_id__evals_suites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/evals/suites/{eval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Eval Suite */
+        put: operations["update_eval_suite_v1_accounts__account_id__agents__agent_id__evals_suites__eval_id__put"];
+        post?: never;
+        /** Delete Eval Suite */
+        delete: operations["delete_eval_suite_v1_accounts__account_id__agents__agent_id__evals_suites__eval_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/evals/taxonomy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Eval Taxonomy */
+        get: operations["get_eval_taxonomy_v1_accounts__account_id__agents__agent_id__evals_taxonomy_get"];
+        /** Put Eval Taxonomy */
+        put: operations["put_eval_taxonomy_v1_accounts__account_id__agents__agent_id__evals_taxonomy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/agents/{agent_id}/evals/turn-into-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Derive a repeatable simulation scenario from a real production session and add it to the agent's deck */
+        post: operations["turn_session_into_test_v1_accounts__account_id__agents__agent_id__evals_turn_into_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts/{account_id}/agents/{agent_id}/simulations/deck": {
         parameters: {
             query?: never;
@@ -209,6 +317,75 @@ export interface paths {
         head?: never;
         /** Update Agent */
         patch: operations["update_agent_v1_accounts__account__agents__agent__patch"];
+        trace?: never;
+    };
+    "/v1/accounts/{account}/agents/{agent}/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List persisted voice calls handled by this agent */
+        get: operations["list_agent_calls_v1_accounts__account__agents__agent__calls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account}/agents/{agent}/deployments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List named deployment channels (production, staging, canary) for one agent */
+        get: operations["list_agent_deployments_v1_accounts__account__agents__agent__deployments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account}/agents/{agent}/deployments/{deployment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pin, promote, or roll back a named deployment channel to an immutable agent version */
+        put: operations["put_agent_deployment_v1_accounts__account__agents__agent__deployments__deployment__put"];
+        post?: never;
+        /** Delete a non-production deployment channel */
+        delete: operations["delete_agent_deployment_v1_accounts__account__agents__agent__deployments__deployment__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account}/agents/{agent}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List immutable versions for one agent */
+        get: operations["list_agent_versions_v1_accounts__account__agents__agent__versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/accounts/{account}/bundles": {
@@ -566,6 +743,23 @@ export interface paths {
         get: operations["get_call_log_events_v1_admin_calls_logs__call_id__events_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/calls/retention/sweep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete calls past the retention window their workspace set */
+        post: operations["sweep_calls_v1_admin_calls_retention_sweep_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3272,6 +3466,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/knowledge-bases/{name}/name-authorities/{context_id}/{authority_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Curate Name Authority
+         * @description Curate a tenant-scoped canonical name from a sourced KB document.
+         */
+        put: operations["curate_name_authority_v1_knowledge_bases__name__name_authorities__context_id___authority_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/knowledge-bases/{name}/search": {
         parameters: {
             query?: never;
@@ -3408,6 +3622,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/observability/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get workspace observability settings paired with dynamic `Registry_v` */
+        get: operations["get_workspace_observability_settings_v1_observability_settings_get"];
+        /** Update workspace observability & dynamic `Registry_v` redaction policy */
+        put: operations["put_workspace_observability_settings_v1_observability_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/phonetics/ipa": {
         parameters: {
             query?: never;
@@ -3528,6 +3760,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/schema/registry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read dynamic Schema Registry (`Registry_v`) merged for this workspace */
+        get: operations["get_schema_registry_v1_schema_registry_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/schema/registry/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declare a new open-ontology AbstractCategory (`AC`) in `Registry_v` */
+        post: operations["create_abstract_category_v1_schema_registry_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/schema/registry/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declare a new dynamic LexicalKind / AttributeType (`AL`) and bind it in `Registry_v` */
+        post: operations["create_lexical_kind_v1_schema_registry_kinds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/schema/registry/kinds/{kind_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deactivate a tenant-declared LexicalKind in `Registry_v` */
+        delete: operations["delete_lexical_kind_v1_schema_registry_kinds__kind_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/schema/registry/reload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reload merged global + workspace `Registry_v` (Adela-style hot reload)
+         * @description Force a fresh `Registry_v` read after DDL/seed mutations (no process restart).
+         */
+        post: operations["reload_schema_registry_v1_schema_registry_reload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/secrets": {
         parameters: {
             query?: never;
@@ -3625,6 +3945,40 @@ export interface paths {
          * @description Register audio metadata (storage path, duration, format) for a session. Blobs go in object storage; this stores the reference.
          */
         post: operations["post_audio_v1_sessions__session_id__audio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{session_id}/redaction/compile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compile (and optionally apply) a Rust 4-rung semantic redaction plan on one session */
+        post: operations["compile_session_redaction_v1_sessions__session_id__redaction_compile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{session_id}/redaction/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect 4-rung semantic redaction inventory for one call session */
+        get: operations["get_session_redaction_inventory_v1_sessions__session_id__redaction_inventory_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4086,6 +4440,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AbstractCategoryRecord
+         * @description Rigid sortal `AbstractCategory` (`AC`) row in `Registry_v`.
+         */
+        AbstractCategoryRecord: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Display */
+            display: string;
+            /** External Authority */
+            external_authority?: string | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Organization Id */
+            organization_id?: string | null;
+            /** Parent Category Id */
+            parent_category_id?: string | null;
+        };
         /** Account */
         Account: {
             /**
@@ -4427,6 +4804,63 @@ export interface components {
              */
             version: number;
         };
+        /**
+         * AgentCallSummary
+         * @description One persisted voice call handled by this agent.
+         */
+        AgentCallSummary: {
+            /** Agentversion */
+            agentVersion?: number | null;
+            /**
+             * Channel
+             * @default
+             */
+            channel: string;
+            /** Createdat */
+            createdAt?: number | null;
+            /**
+             * Direction
+             * @default
+             */
+            direction: string;
+            /** Durationseconds */
+            durationSeconds?: number | null;
+            /**
+             * Eventcount
+             * @default 0
+             */
+            eventCount: number;
+            /**
+             * Hasaudio
+             * @default false
+             */
+            hasAudio: boolean;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Piiredacted
+             * @default false
+             */
+            piiRedacted: boolean;
+            /**
+             * Redactedcount
+             * @default 0
+             */
+            redactedCount: number;
+            /**
+             * Sessionid
+             * @default
+             */
+            sessionId: string;
+            /**
+             * Turncount
+             * @default 0
+             */
+            turnCount: number;
+        };
         /** AgentConfig */
         AgentConfig: {
             /** Bundle */
@@ -4436,6 +4870,8 @@ export interface components {
              * @default []
              */
             connectors: components["schemas"]["ConnectorSelection"][];
+            /** Delegationforbidden */
+            delegationForbidden?: boolean | null;
             /** Dialoguepolicy */
             dialoguePolicy?: string | null;
             /**
@@ -4530,6 +4966,131 @@ export interface components {
              * @default
              */
             url: string;
+        };
+        /**
+         * AgentDeploymentChannel
+         * @description Named deployment channel (`production`, `staging`, `canary`, ...) pinned to an immutable version.
+         */
+        AgentDeploymentChannel: {
+            /**
+             * Deployment
+             * @default
+             */
+            deployment: string;
+            /**
+             * Isproduction
+             * @default false
+             */
+            isProduction: boolean;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Updatedat */
+            updatedAt?: string | null;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+        };
+        /** AgentEvalSuite */
+        AgentEvalSuite: {
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["EvalCriterion"][];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Eval Id
+             * @default
+             */
+            eval_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Pass Threshold Pct
+             * @default 80
+             */
+            pass_threshold_pct: number;
+            session_filter?: components["schemas"]["EvalSessionFilter"];
+            /** Updated At */
+            updated_at?: string | null;
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
+        };
+        /** AgentEvalTaxonomy */
+        AgentEvalTaxonomy: {
+            /**
+             * Intents
+             * @default []
+             */
+            intents: components["schemas"]["TaxonomyLabel"][];
+            /**
+             * Outcomes
+             * @default []
+             */
+            outcomes: components["schemas"]["TaxonomyLabel"][];
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /**
+         * AgentVersionSummary
+         * @description One immutable agent version with its full config and active channel pins.
+         */
+        AgentVersionSummary: {
+            /**
+             * Bundleid
+             * @default
+             */
+            bundleId: string;
+            config?: components["schemas"]["AgentConfig"] | null;
+            /** Createdat */
+            createdAt?: string | null;
+            /**
+             * Deployments
+             * @default []
+             */
+            deployments: string[];
+            /**
+             * Displayname
+             * @default
+             */
+            displayName: string;
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Policyid
+             * @default
+             */
+            policyId: string;
+            /**
+             * Policyversion
+             * @default 0
+             */
+            policyVersion: number;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
         };
         /** Always */
         Always: {
@@ -4878,6 +5439,26 @@ export interface components {
          * @enum {string}
          */
         AudioContentType: "audio/wav" | "audio/mpeg" | "audio/ogg" | "audio/webm" | "audio/flac" | "audio/mp4" | "audio/opus" | "application/octet-stream";
+        /** AudioRedactionSpanOut */
+        AudioRedactionSpanOut: {
+            /** Attribute */
+            attribute: string;
+            /** End Ms */
+            end_ms: number;
+            /** Handle */
+            handle: string;
+            /** Observation Id */
+            observation_id: string;
+            /** Reason */
+            reason: string;
+            /** Start Ms */
+            start_ms: number;
+        };
+        /**
+         * AudioRedactionStyle
+         * @enum {string}
+         */
+        AudioRedactionStyle: "silence" | "tone";
         /** AudioRequest */
         AudioRequest: {
             /**
@@ -5562,6 +6143,7 @@ export interface components {
         CallDirection: "inbound" | "outbound";
         /** CallLogArtifacts */
         CallLogArtifacts: {
+            audio?: components["schemas"]["StorageObject-Output"] | null;
             manifest?: components["schemas"]["StorageObject-Output"] | null;
             /**
              * Parts
@@ -6150,6 +6732,68 @@ export interface components {
              * @default
              */
             session: string;
+            /**
+             * Voice
+             * @default
+             */
+            voice: string;
+        };
+        /** CompileSessionRedactionRequest */
+        CompileSessionRedactionRequest: {
+            /**
+             * Acknowledge Unanchored
+             * @default false
+             */
+            acknowledge_unanchored: boolean;
+            /**
+             * Apply To Session
+             * @default false
+             */
+            apply_to_session: boolean;
+            /**
+             * Pad Ms
+             * @default 120
+             */
+            pad_ms: number;
+            /**
+             * Redacted Handles
+             * @default []
+             */
+            redacted_handles: string[];
+            /**
+             * Redacted Kind Ids
+             * @description LexicalKind UUIDv5s from Registry_v to redact across the call
+             * @default []
+             */
+            redacted_kind_ids: string[];
+            /**
+             * Redacted Observations
+             * @default []
+             */
+            redacted_observations: string[];
+            /**
+             * Redacted Persons
+             * @default []
+             */
+            redacted_persons: string[];
+            /** @default placeholder */
+            redaction_mode: components["schemas"]["RedactionMode"];
+        };
+        /** CompileSessionRedactionResponse */
+        CompileSessionRedactionResponse: {
+            /**
+             * Applied
+             * @default false
+             */
+            applied: boolean;
+            /**
+             * Audio Redacted
+             * @description Whether the stored recording was rewritten. Null when the call has no recording.
+             */
+            audio_redacted?: boolean | null;
+            plan: components["schemas"]["SemanticRedactionPlanOut"];
+            /** Session Id */
+            session_id: string;
         };
         /** Completed */
         Completed: {
@@ -6993,6 +7637,22 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** CreateAbstractCategoryRequest */
+        CreateAbstractCategoryRequest: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Display */
+            display: string;
+            /** External Authority */
+            external_authority?: string | null;
+            /** Name */
+            name: string;
+            /** Parent Category Id */
+            parent_category_id?: string | null;
+        };
         /** CreateAgentRequest */
         CreateAgentRequest: {
             /**
@@ -7118,6 +7778,37 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /** CreateLexicalKindRequest */
+        CreateLexicalKindRequest: {
+            /**
+             * Category Id
+             * @description Parent rigid AbstractCategory UUID
+             */
+            category_id: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Display */
+            display: string;
+            /** @default exact */
+            match_mode: components["schemas"]["RegistryMatchMode"];
+            /** Name */
+            name: string;
+            /**
+             * Normalizer Key
+             * @default
+             */
+            normalizer_key: string;
+            /**
+             * Protected
+             * @default false
+             */
+            protected: boolean;
+            /** Target Category Id */
+            target_category_id?: string | null;
+        };
         /** CreateModelRequest */
         CreateModelRequest: {
             /**
@@ -7196,6 +7887,38 @@ export interface components {
              */
             text?: string | null;
         };
+        /** CriterionScore */
+        CriterionScore: {
+            /** Agreed Count */
+            agreed_count?: number | null;
+            /**
+             * Auto Fail Triggered
+             * @default false
+             */
+            auto_fail_triggered: boolean;
+            /** Criterion Id */
+            criterion_id: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Earned Points */
+            earned_points: number;
+            /** Judge Count */
+            judge_count?: number | null;
+            kind: components["schemas"]["EvalCriterionKind"];
+            /** Label */
+            label: string;
+            /** Max Points */
+            max_points: number;
+            status: components["schemas"]["EvalVerdictStatus"];
+            /**
+             * Votes
+             * @default []
+             */
+            votes: components["schemas"]["JudgeVote"][];
+        };
         /**
          * CrossRecordingAnalysis
          * @description One organization's analysis over one recording set.
@@ -7249,6 +7972,11 @@ export interface components {
             /** Secret Name */
             secret_name: string;
         };
+        /**
+         * DataRegion
+         * @enum {string}
+         */
+        DataRegion: "us-west-2";
         /** DelegationStats */
         DelegationStats: {
             /**
@@ -7998,6 +8726,56 @@ export interface components {
         "Established-Output": {
             proposition?: components["schemas"]["SemTerm-Output"] | null;
         };
+        /** EvalAnalyticsResponse */
+        EvalAnalyticsResponse: {
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Failed Count
+             * @default 0
+             */
+            failed_count: number;
+            /**
+             * Failure Patterns
+             * @default []
+             */
+            failure_patterns: components["schemas"]["FailurePattern"][];
+            /**
+             * Intent Eval Flows
+             * @default []
+             */
+            intent_eval_flows: components["schemas"]["IntentFlowEdge"][];
+            /**
+             * Intent Outcome Flows
+             * @default []
+             */
+            intent_outcome_flows: components["schemas"]["IntentFlowEdge"][];
+            /**
+             * Pass Rate Pct
+             * @default 0
+             */
+            pass_rate_pct: number;
+            /**
+             * Passed Count
+             * @default 0
+             */
+            passed_count: number;
+            /**
+             * Results
+             * @default []
+             */
+            results: components["schemas"]["SessionEvalResult"][];
+            /**
+             * Total Scored
+             * @default 0
+             */
+            total_scored: number;
+            /**
+             * Undecided Count
+             * @default 0
+             */
+            undecided_count: number;
+        };
         /** EvalBody */
         EvalBody: {
             acoustic_state?: components["schemas"]["AcousticEvalReport"] | null;
@@ -8064,6 +8842,56 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** EvalCriterion */
+        EvalCriterion: {
+            /** @default yes_no */
+            answer_kind: components["schemas"]["JudgeAnswerKind"];
+            /**
+             * Auto Fail
+             * @default false
+             */
+            auto_fail: boolean;
+            /** Before Tool Name */
+            before_tool_name?: string | null;
+            /**
+             * Choices
+             * @default []
+             */
+            choices: string[];
+            /** Expected Channel */
+            expected_channel?: string | null;
+            /** Guidance */
+            guidance?: string | null;
+            /** Id */
+            id: string;
+            kind: components["schemas"]["EvalCriterionKind"];
+            /** Label */
+            label: string;
+            /**
+             * Points
+             * @default 10
+             */
+            points: number;
+            prosody_check?: components["schemas"]["ProsodyCheck"] | null;
+            /** Question */
+            question?: string | null;
+            /**
+             * Require Unanimous
+             * @default false
+             */
+            require_unanimous: boolean;
+            rule_check?: components["schemas"]["SessionRuleCheck"] | null;
+            semantic_check?: components["schemas"]["SemanticKernelCheck"] | null;
+            /** Threshold */
+            threshold?: number | null;
+            /** Tool Name */
+            tool_name?: string | null;
+        };
+        /**
+         * EvalCriterionKind
+         * @enum {string}
+         */
+        EvalCriterionKind: "semantic_kernel" | "prosody" | "rule" | "judge";
         /** EvalGroupList */
         EvalGroupList: {
             /** Groups */
@@ -8282,6 +9110,34 @@ export interface components {
             run_id?: string | null;
             /** Training Run Url */
             training_run_url?: string | null;
+        };
+        /** EvalSessionFilter */
+        EvalSessionFilter: {
+            /**
+             * Channels
+             * @default []
+             */
+            channels: string[];
+            /**
+             * Exclude Outcome Ids
+             * @default []
+             */
+            exclude_outcome_ids: string[];
+            /**
+             * Include Unlabeled
+             * @default true
+             */
+            include_unlabeled: boolean;
+            /**
+             * Intent Ids
+             * @default []
+             */
+            intent_ids: string[];
+            /**
+             * Min Caller Turns
+             * @default 1
+             */
+            min_caller_turns: number;
         };
         /** EvalSpecEntry */
         EvalSpecEntry: {
@@ -8588,6 +9444,11 @@ export interface components {
             target_id?: string;
         };
         /**
+         * EvalVerdictStatus
+         * @enum {string}
+         */
+        EvalVerdictStatus: "passed" | "failed" | "undecided" | "skipped";
+        /**
          * EvaluationSubjectKind
          * @enum {string}
          */
@@ -8629,6 +9490,20 @@ export interface components {
          * @enum {string}
          */
         Evidence: "EVIDENCE_FRAGMENT" | "EVIDENCE_CLASSIFIER" | "EVIDENCE_FRAGMENT_AND_CLASSIFIER" | "EVIDENCE_ENTITY_SPAN";
+        /** ExpiredCallSweep */
+        ExpiredCallSweep: {
+            /** Deleted */
+            deleted: number;
+            /** Failed */
+            failed: number;
+            /** More */
+            more: boolean;
+            /**
+             * Swept At
+             * Format: date-time
+             */
+            swept_at: string;
+        };
         /**
          * F0ContourClipRow
          * @description One clip's contour distance; mirrors the producer's model beside its
@@ -8666,6 +9541,31 @@ export interface components {
             n_clips_measured: number;
         } & {
             [key: string]: unknown;
+        };
+        /** FailurePattern */
+        FailurePattern: {
+            /** Criterion Id */
+            criterion_id: string;
+            /** Failure Share Pct */
+            failure_share_pct: number;
+            kind: components["schemas"]["EvalCriterionKind"];
+            /** Label */
+            label: string;
+            /** Occurrence Count */
+            occurrence_count: number;
+            /** Pattern Id */
+            pattern_id: string;
+            root_cause_target: components["schemas"]["RootCauseTarget"];
+            /**
+             * Session Ids
+             * @default []
+             */
+            session_ids: string[];
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
         };
         /** FallbackCosineDiagnostic */
         FallbackCosineDiagnostic: {
@@ -9237,6 +10137,19 @@ export interface components {
             delivery?: components["schemas"]["Delivery"] | null;
             realization?: components["schemas"]["Realization"] | null;
         };
+        /** IntentFlowEdge */
+        IntentFlowEdge: {
+            /** Count */
+            count: number;
+            /** Source Id */
+            source_id: string;
+            /** Source Label */
+            source_label: string;
+            /** Target Id */
+            target_id: string;
+            /** Target Label */
+            target_label: string;
+        };
         /** InterviewCosineStats */
         InterviewCosineStats: {
             /** Cross Cosine Max */
@@ -9429,6 +10342,25 @@ export interface components {
             mount_location: string;
             /** Source */
             source: string;
+        };
+        /**
+         * JudgeAnswerKind
+         * @enum {string}
+         */
+        JudgeAnswerKind: "yes_no" | "scale_1_5" | "choice";
+        /** JudgeVote */
+        JudgeVote: {
+            /** Answer */
+            answer: string;
+            /** Judge Model */
+            judge_model: string;
+            /** P Yes */
+            p_yes?: number | null;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
         };
         /** Judgment */
         Judgment: {
@@ -9907,6 +10839,54 @@ export interface components {
             /** Word */
             word: string;
         };
+        /**
+         * LexicalKindRecord
+         * @description Open witnessed `LexicalKind` / `AttributeType` (`AL`) row in `Registry_v`.
+         */
+        LexicalKindRecord: {
+            /** Category Id */
+            category_id: string;
+            /**
+             * Category Name
+             * @default
+             */
+            category_name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Display */
+            display: string;
+            /**
+             * Id
+             * @description Canonical AttributeType::named(name) Domain::Kind UUIDv5
+             */
+            id: string;
+            /** @default exact */
+            match_mode: components["schemas"]["RegistryMatchMode"];
+            /** Name */
+            name: string;
+            /** Normalized Kind */
+            normalized_kind: string;
+            /**
+             * Normalizer Key
+             * @default
+             */
+            normalizer_key: string;
+            /** Organization Id */
+            organization_id?: string | null;
+            /**
+             * Protected
+             * @default false
+             */
+            protected: boolean;
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
+        };
         /** Lexicon */
         Lexicon: {
             /**
@@ -9997,6 +10977,50 @@ export interface components {
              */
             nextPageToken: string;
         };
+        /** ListAgentCallsResponse */
+        ListAgentCallsResponse: {
+            /**
+             * Agentid
+             * @default
+             */
+            agentId: string;
+            /**
+             * Calls
+             * @default []
+             */
+            calls: components["schemas"]["AgentCallSummary"][];
+        };
+        /** ListAgentDeploymentsResponse */
+        ListAgentDeploymentsResponse: {
+            /**
+             * Agentid
+             * @default
+             */
+            agentId: string;
+            /**
+             * Deployments
+             * @default []
+             */
+            deployments: components["schemas"]["AgentDeploymentChannel"][];
+            /**
+             * Latestversion
+             * @default 0
+             */
+            latestVersion: number;
+        };
+        /** ListAgentVersionsResponse */
+        ListAgentVersionsResponse: {
+            /**
+             * Agentid
+             * @default
+             */
+            agentId: string;
+            /**
+             * Versions
+             * @default []
+             */
+            versions: components["schemas"]["AgentVersionSummary"][];
+        };
         /** ListAgentsResponse */
         ListAgentsResponse: {
             /**
@@ -10030,6 +11054,16 @@ export interface components {
              * @default []
              */
             documents: components["schemas"]["KnowledgeDocument"][];
+        };
+        /** ListEvalSuitesResponse */
+        ListEvalSuitesResponse: {
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Suites
+             * @default []
+             */
+            suites: components["schemas"]["AgentEvalSuite"][];
         };
         /** ListKnowledgeBasesResponse */
         ListKnowledgeBasesResponse: {
@@ -10105,6 +11139,10 @@ export interface components {
              * @default false
              */
             prosody: boolean;
+            /** Semanticauthoritybase */
+            semanticAuthorityBase?: string | null;
+            /** Semanticcontextid */
+            semanticContextId?: string | null;
         };
         /**
          * ListeningCapability
@@ -10617,6 +11655,37 @@ export interface components {
              */
             target: string;
         };
+        /** NameAuthorityResponse */
+        NameAuthorityResponse: {
+            /** Aliases */
+            aliases: string[];
+            /** Authority */
+            authority: string;
+            /** Authorityid */
+            authorityId: string;
+            /** Canonicalname */
+            canonicalName: string;
+            /** Contentsha256 */
+            contentSha256: string;
+            /** Contextid */
+            contextId: string;
+            /** Documentid */
+            documentId: string;
+            /** Evidencequote */
+            evidenceQuote: string;
+            /** Recordversion */
+            recordVersion: string;
+            /** Relation */
+            relation: string;
+            /** Sourcerelationphrase */
+            sourceRelationPhrase: string;
+            /** Sourceuri */
+            sourceUri: string;
+            /** Spokencues */
+            spokenCues: string[];
+            /** Subjectsurface */
+            subjectSurface: string;
+        };
         /** Never */
         Never: {
             /** Phrases */
@@ -10767,6 +11836,44 @@ export interface components {
             required_for_product_metrics?: string | null;
         } & {
             [key: string]: unknown;
+        };
+        /** ObservabilitySettings */
+        ObservabilitySettings: {
+            /** @default us-west-2 */
+            data_region: components["schemas"]["DataRegion"];
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            pii_redaction?: components["schemas"]["PiiRedactionSettings"];
+            /**
+             * Record Audio
+             * @default true
+             */
+            record_audio: boolean;
+            /**
+             * Record Transcripts
+             * @default true
+             */
+            record_transcripts: boolean;
+            /**
+             * Retention Days
+             * @description Days a call is kept after it ends. 0 stores no call. Null keeps calls until they are deleted.
+             */
+            retention_days?: number | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** ObservabilitySettingsResponse */
+        ObservabilitySettingsResponse: {
+            /**
+             * Engine
+             * @default prosody-semantics/0.1.0
+             */
+            engine: string;
+            registry: components["schemas"]["SchemaRegistryResponse"];
+            settings: components["schemas"]["ObservabilitySettings"];
         };
         /** Observation */
         Observation: {
@@ -11137,6 +12244,48 @@ export interface components {
          * @enum {string}
          */
         PhonicTurnTaking: "eager" | "standard" | "relaxed" | "measured" | "patient" | "very_patient";
+        /**
+         * PiiRedactionSettings
+         * @description Dynamic redaction policy keyed strictly by `Registry_v` UUIDv5s (zero hardcoded enums).
+         */
+        PiiRedactionSettings: {
+            /**
+             * Acknowledge Unanchored
+             * @default false
+             */
+            acknowledge_unanchored: boolean;
+            /** @default silence */
+            audio_style: components["schemas"]["AudioRedactionStyle"];
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Pad Ms
+             * @default 120
+             */
+            pad_ms: number;
+            /**
+             * Redact Audio
+             * @default true
+             */
+            redact_audio: boolean;
+            /**
+             * Redacted Kind Ids
+             * @description Selected LexicalKind Domain::Kind UUIDv5s from Registry_v
+             * @default []
+             */
+            redacted_kind_ids: string[];
+            /**
+             * Redacted Person Ids
+             * @description Optional anchored person_id UUIDs whose observations are always redacted
+             * @default []
+             */
+            redacted_person_ids: string[];
+            /** @default placeholder */
+            redaction_mode: components["schemas"]["RedactionMode"];
+        };
         /** Plugin */
         Plugin: {
             /**
@@ -11205,6 +12354,8 @@ export interface components {
         };
         /** PolicyState */
         PolicyState: {
+            /** Delegationforbidden */
+            delegationForbidden?: boolean | null;
             /**
              * Goal
              * @default
@@ -11814,6 +12965,11 @@ export interface components {
             terminal?: components["schemas"]["Terminal"] | null;
         };
         /**
+         * ProsodyCheck
+         * @enum {string}
+         */
+        ProsodyCheck: "max_barge_ins" | "min_voiced_ratio" | "max_state_delta" | "verified_speaker_required" | "no_unattributed_turns";
+        /**
          * ProsodyFeatures
          * @description The affect head's readout. ``None`` when the head did not measure.
          */
@@ -12002,6 +13158,23 @@ export interface components {
             parent: string;
             question?: components["schemas"]["SemTerm-Output"] | null;
         };
+        /** PutAgentDeploymentRequest */
+        PutAgentDeploymentRequest: {
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+        };
+        /** PutAgentDeploymentResponse */
+        PutAgentDeploymentResponse: {
+            deployment?: components["schemas"]["AgentDeploymentChannel"] | null;
+        };
         /** PutDirectiveResponse */
         PutDirectiveResponse: {
             directive: components["schemas"]["Directive-Output"];
@@ -12013,6 +13186,35 @@ export interface components {
              * @default 0
              */
             entries: number;
+        };
+        /**
+         * PutNameAuthorityRequest
+         * @description Curate one named referent from a tenant-owned, sourced KB document.
+         */
+        PutNameAuthorityRequest: {
+            /**
+             * Aliases
+             * @default []
+             */
+            aliases: string[];
+            /** Authority */
+            authority: string;
+            /** Authorityid */
+            authorityId: string;
+            /** Canonicalname */
+            canonicalName: string;
+            /** Documentid */
+            documentId: string;
+            /** Evidencequote */
+            evidenceQuote: string;
+            /** Relation */
+            relation: string;
+            /** Sourcerelationphrase */
+            sourceRelationPhrase: string;
+            /** Spokencues */
+            spokenCues: string[];
+            /** Subjectsurface */
+            subjectSurface: string;
         };
         /** PutPolicyResponse */
         PutPolicyResponse: {
@@ -12315,6 +13517,16 @@ export interface components {
              */
             participant_name?: string | null;
             /**
+             * Semantic Authority Base
+             * @description Tenant knowledge base holding curated transcript name authorities.
+             */
+            semantic_authority_base?: string | null;
+            /**
+             * Semantic Context Id
+             * @description Curated relation context selected for this call.
+             */
+            semantic_context_id?: string | null;
+            /**
              * Session Id
              * @description Join an existing session's room instead of creating one. The session must belong to the calling tenant. Every participant in the room reaches the same model, so their voices advance one speaker-state timeline.
              */
@@ -12449,6 +13661,11 @@ export interface components {
              */
             source: string;
         };
+        /**
+         * RedactionMode
+         * @enum {string}
+         */
+        RedactionMode: "placeholder" | "mask" | "hash";
         /** Referent */
         Referent: {
             /**
@@ -12489,6 +13706,11 @@ export interface components {
              */
             session: string;
             value?: components["schemas"]["SemTerm-Output"] | null;
+            /**
+             * Voice
+             * @default
+             */
+            voice: string;
         };
         /** ReferentIs */
         ReferentIs: {
@@ -12499,6 +13721,11 @@ export interface components {
              */
             kind: string;
         };
+        /**
+         * RegistryMatchMode
+         * @enum {string}
+         */
+        RegistryMatchMode: "exact" | "phone_digits" | "token_prefix" | "address_normalized" | "authority_register";
         /** RegressionGate */
         RegressionGate: {
             /** Candidate Run Id */
@@ -12607,6 +13834,11 @@ export interface components {
              */
             phoneNumbers: string[];
         };
+        /**
+         * RootCauseTarget
+         * @enum {string}
+         */
+        RootCauseTarget: "agent" | "semantic_policy" | "eval_criterion";
         /** Rule */
         "Rule-Input": {
             /**
@@ -13189,10 +14421,83 @@ export interface components {
             when: components["schemas"]["Situation-Output"];
         };
         /**
+         * SchemaRegistryEntryRecord
+         * @description Active binding `LexicalKind ⊑ AbstractCategory ──► TargetCategory` in `Registry_v`.
+         */
+        SchemaRegistryEntryRecord: {
+            /** Abstract Category Id */
+            abstract_category_id: string;
+            /** Abstract Category Name */
+            abstract_category_name: string;
+            /** Id */
+            id: string;
+            /** Kind Name */
+            kind_name: string;
+            /** Lexical Kind Id */
+            lexical_kind_id: string;
+            /** @default exact */
+            match_mode: components["schemas"]["RegistryMatchMode"];
+            /** Organization Id */
+            organization_id?: string | null;
+            /** Target Category Id */
+            target_category_id: string;
+            /** Target Category Name */
+            target_category_name: string;
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
+        };
+        /**
+         * SchemaRegistryResponse
+         * @description Merged global + organization-scoped `Registry_v` snapshot.
+         */
+        SchemaRegistryResponse: {
+            /**
+             * Categories
+             * @default []
+             */
+            categories: components["schemas"]["AbstractCategoryRecord"][];
+            /**
+             * Engine
+             * @default prosody-semantics/0.1.0
+             */
+            engine: string;
+            /**
+             * Entries
+             * @default []
+             */
+            entries: components["schemas"]["SchemaRegistryEntryRecord"][];
+            /**
+             * Kinds
+             * @default []
+             */
+            kinds: components["schemas"]["LexicalKindRecord"][];
+        };
+        /**
          * Scope
          * @enum {string}
          */
         Scope: "SCOPE_MOVE" | "SCOPE_COMMON_GROUND" | "SCOPE_CALLER_COMMITMENTS" | "SCOPE_TOP_ISSUE" | "SCOPE_ANY_ISSUE";
+        /** ScoreAgentEvalsRequest */
+        ScoreAgentEvalsRequest: {
+            /**
+             * Eval Ids
+             * @default []
+             */
+            eval_ids: string[];
+            /**
+             * Limit
+             * @default 25
+             */
+            limit: number;
+            /**
+             * Session Ids
+             * @default []
+             */
+            session_ids: string[];
+        };
         /** SealedVolume */
         SealedVolume: {
             /** Expires At */
@@ -13435,6 +14740,52 @@ export interface components {
             prod?: components["schemas"]["ProdType-Output"] | null;
         };
         /**
+         * SemanticKernelCheck
+         * @enum {string}
+         */
+        SemanticKernelCheck: "k_admit_zero_faults" | "deontic_zero_prohibitions" | "ladder_zero_unanchored_sensitive" | "ltl_readback_grounded";
+        /** SemanticRedactionPlanOut */
+        SemanticRedactionPlanOut: {
+            /**
+             * Blocked Unanchored
+             * @default []
+             */
+            blocked_unanchored: components["schemas"]["UnanchoredHandleOut"][];
+            /** Counts By Attribute */
+            counts_by_attribute?: {
+                [key: string]: number;
+            };
+            /** Counts By Kind Id */
+            counts_by_kind_id?: {
+                [key: string]: number;
+            };
+            /**
+             * Engine
+             * @default prosody-semantics/0.1.0
+             */
+            engine: string;
+            /**
+             * Policy Sha256
+             * @default
+             */
+            policy_sha256: string;
+            /**
+             * Redacted Observation Ids
+             * @default []
+             */
+            redacted_observation_ids: string[];
+            /**
+             * Spans
+             * @default []
+             */
+            spans: components["schemas"]["AudioRedactionSpanOut"][];
+            /**
+             * Status
+             * @description 'ready' or 'blocked_unanchored'
+             */
+            status: string;
+        };
+        /**
          * SemioticClass
          * @enum {string}
          */
@@ -13598,6 +14949,54 @@ export interface components {
              */
             url: string;
         };
+        /** SessionEvalResult */
+        SessionEvalResult: {
+            /** Agent Version */
+            agent_version?: number | null;
+            /**
+             * Channel
+             * @default
+             */
+            channel: string;
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["CriterionScore"][];
+            /**
+             * Direction
+             * @default
+             */
+            direction: string;
+            /** Earned Points */
+            earned_points: number;
+            /** Eval Id */
+            eval_id: string;
+            /** Eval Name */
+            eval_name: string;
+            /** Eval Version */
+            eval_version: number;
+            /** Intent Id */
+            intent_id?: string | null;
+            /** Intent Label */
+            intent_label?: string | null;
+            /** Outcome Id */
+            outcome_id?: string | null;
+            /** Outcome Label */
+            outcome_label?: string | null;
+            /** Score Pct */
+            score_pct: number;
+            /**
+             * Scored At
+             * Format: date-time
+             */
+            scored_at: string;
+            /** Session Id */
+            session_id: string;
+            status: components["schemas"]["EvalVerdictStatus"];
+            /** Total Points */
+            total_points: number;
+        };
         /**
          * SessionOutcomeRequest
          * @description Report actual KPI outcomes after a conversation ends.
@@ -13619,6 +15018,117 @@ export interface components {
              */
             session_id: string;
         };
+        /** SessionRedactionAttributeTarget */
+        SessionRedactionAttributeTarget: {
+            /** Category Id */
+            category_id?: string | null;
+            /** Display */
+            display: string;
+            /** Kind Uuid */
+            kind_uuid: string;
+            /** Name */
+            name: string;
+            /** Observation Count */
+            observation_count: number;
+            /**
+             * Protected
+             * @default false
+             */
+            protected: boolean;
+        };
+        /** SessionRedactionHandleTarget */
+        SessionRedactionHandleTarget: {
+            /**
+             * Attributes
+             * @default []
+             */
+            attributes: string[];
+            /** Handle */
+            handle: string;
+            /**
+             * Masked Preview
+             * @default
+             */
+            masked_preview: string;
+            /** Observation Count */
+            observation_count: number;
+            /** Sensitive Pii */
+            sensitive_pii: boolean;
+            /** Speaker Id */
+            speaker_id: string;
+            /** Stage */
+            stage: string;
+        };
+        /** SessionRedactionInventoryResponse */
+        SessionRedactionInventoryResponse: {
+            /**
+             * Attributes
+             * @default []
+             */
+            attributes: components["schemas"]["SessionRedactionAttributeTarget"][];
+            /** Call Uuid */
+            call_uuid: string;
+            /**
+             * Observations
+             * @default []
+             */
+            observations: components["schemas"]["SessionRedactionObservationTarget"][];
+            /**
+             * Persons
+             * @default []
+             */
+            persons: components["schemas"]["SessionRedactionPersonTarget"][];
+            /** Session Id */
+            session_id: string;
+            /**
+             * Unanchored Handles
+             * @default []
+             */
+            unanchored_handles: components["schemas"]["SessionRedactionHandleTarget"][];
+        };
+        /** SessionRedactionObservationTarget */
+        SessionRedactionObservationTarget: {
+            /** Attribute */
+            attribute: string;
+            /** End Ms */
+            end_ms: number;
+            /** Handle */
+            handle: string;
+            /** Id */
+            id: string;
+            /** Kind Uuid */
+            kind_uuid: string;
+            /** Masked Preview */
+            masked_preview: string;
+            /** Person Id */
+            person_id?: string | null;
+            /** Start Ms */
+            start_ms: number;
+        };
+        /** SessionRedactionPersonTarget */
+        SessionRedactionPersonTarget: {
+            /**
+             * Attributes
+             * @default []
+             */
+            attributes: string[];
+            /** Display Name */
+            display_name: string;
+            /**
+             * Handles
+             * @default []
+             */
+            handles: string[];
+            /** Observation Count */
+            observation_count: number;
+            /** Person Id */
+            person_id: string;
+        };
+        /**
+         * SessionRuleCheck
+         * @enum {string}
+         */
+        SessionRuleCheck: "tool_called" | "tool_order" | "no_tool_errors" | "max_duration_s" | "min_turns" | "channel_is";
         /**
          * SessionSummary
          * @description One stored session's facts, read off its persisted analysis.
@@ -14973,6 +16483,18 @@ export interface components {
          * @enum {string}
          */
         TaskStatus: "TASK_STATUS_PENDING" | "TASK_STATUS_BLOCKED" | "TASK_STATUS_ACTIVE" | "TASK_STATUS_DONE" | "TASK_STATUS_DECLINED" | "TASK_STATUS_FAILED";
+        /** TaxonomyLabel */
+        TaxonomyLabel: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /**
          * TelemetryRole
          * @enum {string}
@@ -15581,6 +17103,34 @@ export interface components {
             task?: components["schemas"]["TaskChange"] | null;
             utterance?: components["schemas"]["Utterance"] | null;
         };
+        /** TurnIntoTestRequest */
+        TurnIntoTestRequest: {
+            /** Eval Id */
+            eval_id?: string | null;
+            /** Scenario Id */
+            scenario_id?: string | null;
+            /** Session Id */
+            session_id: string;
+        };
+        /** TurnIntoTestResponse */
+        TurnIntoTestResponse: {
+            deck: components["schemas"]["SimulationDeck"];
+            scenario: components["schemas"]["SimulationScenario"];
+        };
+        /** UnanchoredHandleOut */
+        UnanchoredHandleOut: {
+            /**
+             * Attributes
+             * @default []
+             */
+            attributes: string[];
+            /** Handle */
+            handle: string;
+            /** Observation Count */
+            observation_count: number;
+            /** Stage */
+            stage: string;
+        };
         /** UpdateAgentRequest */
         UpdateAgentRequest: {
             /**
@@ -15686,6 +17236,11 @@ export interface components {
             readings: components["schemas"]["Move"][];
             span?: components["schemas"]["Span"] | null;
             speaker?: components["schemas"]["Participant"] | null;
+            /**
+             * Voice
+             * @default
+             */
+            voice: string;
         };
         /** VadCurve */
         VadCurve: {
@@ -16406,6 +17961,397 @@ export interface operations {
             };
         };
     };
+    get_eval_results_v1_accounts__account_id__agents__agent_id__evals_results_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalAnalyticsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    score_agent_evals_v1_accounts__account_id__agents__agent_id__evals_score_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ScoreAgentEvalsRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalAnalyticsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_eval_suites_v1_accounts__account_id__agents__agent_id__evals_suites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListEvalSuitesResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_eval_suite_v1_accounts__account_id__agents__agent_id__evals_suites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentEvalSuite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEvalSuite"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_eval_suite_v1_accounts__account_id__agents__agent_id__evals_suites__eval_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+                eval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentEvalSuite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEvalSuite"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_eval_suite_v1_accounts__account_id__agents__agent_id__evals_suites__eval_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+                eval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_eval_taxonomy_v1_accounts__account_id__agents__agent_id__evals_taxonomy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEvalTaxonomy"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_eval_taxonomy_v1_accounts__account_id__agents__agent_id__evals_taxonomy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentEvalTaxonomy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEvalTaxonomy"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    turn_session_into_test_v1_accounts__account_id__agents__agent_id__evals_turn_into_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnIntoTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnIntoTestResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     get_simulation_deck_v1_accounts__account_id__agents__agent_id__simulations_deck_get: {
         parameters: {
             query?: never;
@@ -16954,6 +18900,219 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UpdateAgentResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_agent_calls_v1_accounts__account__agents__agent__calls_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                account: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListAgentCallsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_agent_deployments_v1_accounts__account__agents__agent__deployments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListAgentDeploymentsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_agent_deployment_v1_accounts__account__agents__agent__deployments__deployment__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+                agent: string;
+                deployment: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutAgentDeploymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PutAgentDeploymentResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_agent_deployment_v1_accounts__account__agents__agent__deployments__deployment__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+                agent: string;
+                deployment: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_agent_versions_v1_accounts__account__agents__agent__versions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                account: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListAgentVersionsResponse"];
                 };
             };
             /** @description The request was refused. */
@@ -17952,6 +20111,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CallLogEventsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sweep_calls_v1_admin_calls_retention_sweep_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpiredCallSweep"];
                 };
             };
             /** @description Validation Error */
@@ -23724,6 +25915,52 @@ export interface operations {
             };
         };
     };
+    curate_name_authority_v1_knowledge_bases__name__name_authorities__context_id___authority_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+                context_id: string;
+                authority_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutNameAuthorityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameAuthorityResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     search_knowledge_base_v1_knowledge_bases__name__search_post: {
         parameters: {
             query?: never;
@@ -24099,6 +26336,86 @@ export interface operations {
             };
         };
     };
+    get_workspace_observability_settings_v1_observability_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservabilitySettingsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_workspace_observability_settings_v1_observability_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservabilitySettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservabilitySettingsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     transcribe_ipa_v1_phonetics_ipa_post: {
         parameters: {
             query?: never;
@@ -24422,6 +26739,204 @@ export interface operations {
             };
         };
     };
+    get_schema_registry_v1_schema_registry_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchemaRegistryResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_abstract_category_v1_schema_registry_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAbstractCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbstractCategoryRecord"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_lexical_kind_v1_schema_registry_kinds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLexicalKindRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LexicalKindRecord"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_lexical_kind_v1_schema_registry_kinds__kind_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reload_schema_registry_v1_schema_registry_reload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchemaRegistryResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_tenant_secrets_v1_secrets_get: {
         parameters: {
             query?: never;
@@ -24689,6 +27204,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compile_session_redaction_v1_sessions__session_id__redaction_compile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompileSessionRedactionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompileSessionRedactionResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_session_redaction_inventory_v1_sessions__session_id__redaction_inventory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionRedactionInventoryResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
