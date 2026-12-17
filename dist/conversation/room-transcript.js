@@ -1,4 +1,4 @@
-import { applyCommittedSpans, applySpeakerUpdateToSegments, mergeTranscriptUpdateSegments, } from './transcript-merge.js';
+import { applyCommittedSpans, mergeTranscriptUpdateSegments, } from './transcript-merge.js';
 import { isKnownSpeaker, normalizeSpeakerId } from './turn-model.js';
 /** The agent is the other party on the call; its words carry this fixed label. */
 export const AGENT_SPEAKER_ID = 'agent';
@@ -8,6 +8,7 @@ export const UNKNOWN_SPEAKER_ID = 'unknown';
 export const UNVERIFIED_CALLER_ROLE = 'caller';
 export const ROOM_TRANSCRIPT_EVENT = 'prosodyai.transcript';
 export const ROOM_SPEAKER_CHANGE_EVENT = 'prosodyai.speaker_change';
+export const ROOM_IDENTITY_RESOLVED_EVENT = 'prosodyai.identity_resolved';
 /** The words on a room's data topic come from the ProsodyAI deployment. */
 const ROOM_PROVIDER = 'prosodyai';
 function isRecord(value) {
@@ -50,6 +51,21 @@ export function parseRoomTranscriptInput(payload) {
             is_agent: payload.is_agent === true,
         };
     }
+    if (payload.type === ROOM_IDENTITY_RESOLVED_EVENT) {
+        const timestampMs = finiteNumber(payload.timestamp_ms);
+        const personId = payload.person_id;
+        if (timestampMs === null
+            || typeof payload.speaker_id !== 'string'
+            || (personId !== null && typeof personId !== 'string'))
+            return null;
+        return {
+            type: ROOM_IDENTITY_RESOLVED_EVENT,
+            timestamp_ms: timestampMs,
+            speaker_id: payload.speaker_id,
+            person_id: personId,
+            verified: payload.verified === true,
+        };
+    }
     return null;
 }
 /**
@@ -59,15 +75,19 @@ export function parseRoomTranscriptInput(payload) {
  * takes the same id, so the whole word replaces the forming one, whichever
  * speaker either arrived under. A final with nothing forming is appended.
  *
- * Speakers: a `speaker_change` is an onset. The voice on the floor owns the
- * unattributed words from its onset until the next different onset; the first
- * onset also owns the unattributed words before it, since no other voice was
- * on the floor. A word the model already attributed keeps its speaker. The
- * agent's words arrive on their fixed lane and are never relabeled.
+ * Speakers: a `speaker_change` is an onset. Closed floor spans settle their
+ * unattributed words; the first onset also settles leading unknown words.
+ * Words arriving under the current floor display its
+ * provisional lane. A verified identity settles earlier unknown words from
+ * that lane's onset through its resolution, bounded by the next onset. Later
+ * retrodictive onsets rebuild inferred labels from the original word source.
+ * A word the model already attributed keeps its speaker, and agent words stay
+ * on their fixed lane. No event here assigns a person to words.
  */
 export class RoomTranscript {
     segments = [];
-    spans = [];
+    onsets = [];
+    verified = [];
     floor = null;
     agentSpeakerIds = new Set([normalizeSpeakerId(AGENT_SPEAKER_ID)]);
     openWordResult = null;
@@ -79,8 +99,10 @@ export class RoomTranscript {
             return;
         if (event.type === ROOM_TRANSCRIPT_EVENT)
             this.transcript(event);
-        else
+        else if (event.type === ROOM_SPEAKER_CHANGE_EVENT)
             this.speakerChange(event);
+        else
+            this.identityResolved(event);
     }
     /**
      * Every held segment, agent lines included, in session-clock order, with
@@ -90,8 +112,7 @@ export class RoomTranscript {
      * words resolve; a word still forming keeps its label.
      */
     all() {
-        const sorted = this.segments
-            .map((segment) => ({ ...segment }))
+        const sorted = this.projectedSegments()
             .sort((a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms);
         const callers = sorted.filter((segment) => !this.isAgent(segment.speaker_id));
         for (let index = 0; index < callers.length;) {
@@ -157,6 +178,7 @@ export class RoomTranscript {
                 result_id: '',
                 is_final: true,
                 speaker_committed: true,
+                arrivalFloor: null,
             })), '', true);
             return;
         }
@@ -168,50 +190,87 @@ export class RoomTranscript {
             }
             this.openWordResult = delta.final ? null : resultId;
             const attributed = isKnownSpeaker(event.speaker_id);
-            this.segments = mergeTranscriptUpdateSegments(this.segments, [{
-                    start_ms: delta.start_ms,
-                    end_ms: delta.end_ms,
-                    text: delta.text,
-                    speaker_id: attributed ? event.speaker_id : this.floorSpeakerFor(delta.start_ms),
-                    provider: ROOM_PROVIDER,
-                    result_id: resultId,
-                    is_final: delta.final,
-                    speaker_committed: attributed,
-                }], resultId, delta.final);
+            const floor = this.floor;
+            const incoming = {
+                start_ms: delta.start_ms,
+                end_ms: delta.end_ms,
+                text: delta.text,
+                speaker_id: attributed ? event.speaker_id : UNKNOWN_SPEAKER_ID,
+                provider: ROOM_PROVIDER,
+                result_id: resultId,
+                is_final: delta.final,
+                speaker_committed: attributed,
+                arrivalFloor: !attributed && floor !== null && !this.isAgent(floor.speaker_id)
+                    && delta.start_ms >= floor.timestamp_ms
+                    ? { speakerId: floor.speaker_id, onsetMs: floor.timestamp_ms }
+                    : null,
+            };
+            this.segments = mergeTranscriptUpdateSegments(this.segments, [incoming], resultId, delta.final);
         }
-        this.segments = applyCommittedSpans(this.segments, this.spans);
-    }
-    /** The voice on the floor at `startMs`, for a word the model left unattributed. */
-    floorSpeakerFor(startMs) {
-        const floor = this.floor;
-        if (floor === null || this.isAgent(floor.speaker_id))
-            return UNKNOWN_SPEAKER_ID;
-        return startMs >= floor.timestamp_ms ? floor.speaker_id : UNKNOWN_SPEAKER_ID;
     }
     speakerChange(event) {
         if (event.is_agent)
             this.agentSpeakerIds.add(normalizeSpeakerId(event.speaker_id));
         const floor = this.floor;
-        if (floor === null) {
-            this.floor = event;
-            if (!event.is_agent)
-                this.commitSpan(0, event.timestamp_ms, event.speaker_id);
-            return;
-        }
-        if (floor.speaker_id === event.speaker_id) {
+        if (floor !== null && floor.speaker_id === event.speaker_id
+            && event.timestamp_ms >= floor.timestamp_ms) {
             this.floor = { ...floor, is_agent: floor.is_agent || event.is_agent };
             return;
         }
-        if (event.timestamp_ms <= floor.timestamp_ms)
+        if (this.onsets.some((onset) => onset.timestamp_ms === event.timestamp_ms
+            && onset.speaker_id === event.speaker_id))
             return;
-        this.floor = event;
-        if (!floor.is_agent)
-            this.commitSpan(floor.timestamp_ms, event.timestamp_ms, floor.speaker_id);
+        this.onsets.push(event);
+        this.onsets.sort((a, b) => a.timestamp_ms - b.timestamp_ms);
+        this.floor = this.onsets[this.onsets.length - 1] ?? null;
     }
-    commitSpan(startMs, endMs, speakerId) {
-        if (endMs <= startMs)
+    identityResolved(event) {
+        if (!event.verified || !event.person_id?.trim() || this.isAgent(event.speaker_id))
             return;
-        this.spans.push({ startMs, endMs, speakerId });
-        this.segments = applySpeakerUpdateToSegments(this.segments, startMs, endMs, speakerId);
+        this.verified.push(event);
+    }
+    onsetIndexAt(timestampMs, speakerId) {
+        for (let index = this.onsets.length - 1; index >= 0; index -= 1) {
+            const onset = this.onsets[index];
+            if (onset.timestamp_ms <= timestampMs && (speakerId === undefined || onset.speaker_id === speakerId)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+    /** Rebuild inferred labels from raw words as retrodictive onsets arrive. */
+    projectedSegments() {
+        const projected = this.segments.map(({ arrivalFloor, ...segment }) => {
+            if (segment.speaker_committed || arrivalFloor === null)
+                return segment;
+            const currentFloor = this.onsets[this.onsetIndexAt(segment.start_ms)];
+            return currentFloor?.speaker_id === arrivalFloor.speakerId
+                && currentFloor.timestamp_ms === arrivalFloor.onsetMs
+                ? { ...segment, speaker_id: arrivalFloor.speakerId }
+                : segment;
+        });
+        const spans = [];
+        const first = this.onsets[0];
+        if (first !== undefined && !first.is_agent && first.timestamp_ms > 0) {
+            spans.push({ startMs: 0, endMs: first.timestamp_ms, speakerId: first.speaker_id });
+        }
+        for (let index = 0; index < this.onsets.length - 1; index += 1) {
+            const onset = this.onsets[index];
+            const next = this.onsets[index + 1];
+            if (!onset.is_agent && next.timestamp_ms > onset.timestamp_ms) {
+                spans.push({ startMs: onset.timestamp_ms, endMs: next.timestamp_ms, speakerId: onset.speaker_id });
+            }
+        }
+        for (const event of this.verified) {
+            const index = this.onsetIndexAt(event.timestamp_ms, event.speaker_id);
+            if (index < 0)
+                continue;
+            const onset = this.onsets[index];
+            const endMs = Math.min(event.timestamp_ms, this.onsets[index + 1]?.timestamp_ms ?? event.timestamp_ms);
+            if (!onset.is_agent && endMs > onset.timestamp_ms) {
+                spans.push({ startMs: onset.timestamp_ms, endMs, speakerId: event.speaker_id });
+            }
+        }
+        return applyCommittedSpans(projected, spans);
     }
 }
