@@ -1,21 +1,18 @@
 import type { TranscriptUpdateSegment } from '../types.js';
 import { type LiveSegment } from './turn-model.js';
 /**
- * Merge one `transcript_update` into the held segments.
- *
- * Without a result id the update is appended. With one, an interim replaces
- * the unsettled segments sharing the id, and a final replaces the unsettled
- * segments plus the exact spans it re-emits. A committed span survives a
- * later update that reuses its result id: dropping every span sharing the id
- * erased words already on screen whenever the producer reused one.
+ * Merge one transcript update by result ID, raw source, and acoustic span.
+ * A replayed final is idempotent; an interleaved lane's forming word and an
+ * earlier committed word survive a producer result-ID collision.
  */
 export declare function mergeTranscriptUpdateSegments(current: LiveSegment[], incoming: LiveSegment[], resultId: string, isFinal: boolean, speechFinal?: boolean): LiveSegment[];
 /**
  * Apply one settled span from the second pass: drop the held segments whose
  * midpoint falls inside `[startMs, endMs)` and keep the revision's words,
- * all final, in their place.
+ * all final, in their place. The live socket can require whole-window
+ * abstention because its revision payload does not carry a source lane.
  */
-export declare function applyTranscriptRevisionToSegments(current: LiveSegment[], incoming: TranscriptUpdateSegment[], resultId: string, startMs: number, endMs: number): LiveSegment[];
+export declare function applyTranscriptRevisionToSegments(current: LiveSegment[], incoming: TranscriptUpdateSegment[], resultId: string, startMs: number, endMs: number, abstainOnOtherSpeaker?: boolean): LiveSegment[];
 /**
  * Relabel the segments a committed speaker span covers. A segment the model
  * already committed to a speaker (`speaker_committed`) keeps its label; any

@@ -163,6 +163,7 @@ export class Conversation {
         revision.result_id ?? '',
         Number(revision.start_ms ?? 0),
         Number(revision.end_ms ?? 0),
+        true,
       );
       return this;
     }

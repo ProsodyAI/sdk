@@ -229,7 +229,7 @@ export class RoomTranscript {
     verdicts = [];
     revisionLog = [];
     agentSpeakerIds = new Set([normalizeSpeakerId(AGENT_SPEAKER_ID)]);
-    openWordResult = null;
+    openWordResults = [];
     wordResults = 0;
     /** Feed one decoded room payload; events this model does not read are ignored. */
     observe(payload) {
@@ -261,7 +261,7 @@ export class RoomTranscript {
     all() {
         return this.projectedSegments()
             .sort((a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms)
-            .map(({ sourceSpeakerId: _sourceSpeakerId, explicitUnverified: _explicitUnverified, verdictAuthority: _verdictAuthority, verdictSpeakerId: _verdictSpeakerId, ...segment }) => segment);
+            .map(({ arrivalSpeakerId: _arrivalSpeakerId, sourceSpeakerId: _sourceSpeakerId, explicitUnverified: _explicitUnverified, verdictAuthority: _verdictAuthority, verdictSpeakerId: _verdictSpeakerId, ...segment }) => segment);
     }
     /** The callers' whole words, in session-clock order. */
     words() {
@@ -300,6 +300,8 @@ export class RoomTranscript {
                 end_ms: delta.end_ms,
                 text: delta.text,
                 speaker_id: event.speaker_id,
+                arrivalSpeakerId: event.speaker_id,
+                ...(delta.ipa ? { ipa: delta.ipa } : {}),
                 provider: ROOM_PROVIDER,
                 result_id: '',
                 is_final: true,
@@ -311,26 +313,49 @@ export class RoomTranscript {
             })), '', true);
             return;
         }
+        const explicitUnverified = event.speaker_authority === 'unverified';
+        const attributed = isKnownSpeaker(event.speaker_id) && !explicitUnverified;
+        const source = event.source_speaker_id
+            ?? (isKnownSpeaker(event.speaker_id) ? normalizeSpeakerId(event.speaker_id) : null);
         for (const delta of event.deltas) {
-            let resultId = this.openWordResult ?? '';
-            if (!delta.final && this.openWordResult === null) {
-                resultId = `room-word-${this.wordResults}`;
-                this.wordResults += 1;
+            const matches = this.openWordResults.flatMap((word, index) => word.source === source && word.startMs === delta.start_ms ? [index] : []);
+            let match = matches.length === 1 ? matches[0] : undefined;
+            if (match === undefined && matches.length === 0 && delta.final && source !== null) {
+                const anonymous = this.openWordResults.flatMap((word, index) => word.source === null && word.startMs === delta.start_ms
+                    && (word.endMs <= delta.end_ms || delta.end_ms === delta.start_ms) ? [index] : []);
+                const competingSource = this.openWordResults.some((word) => word.source !== null
+                    && word.source !== source && (word.startMs === delta.start_ms
+                    || (word.startMs < delta.end_ms && delta.start_ms < word.endMs)));
+                if (anonymous.length === 1 && !competingSource)
+                    match = anonymous[0];
             }
-            this.openWordResult = delta.final ? null : resultId;
-            const attributed = isKnownSpeaker(event.speaker_id);
-            const explicitUnverified = event.speaker_authority === 'unverified';
+            let resultId = match === undefined ? '' : this.openWordResults[match].resultId;
+            if (delta.final) {
+                if (match !== undefined)
+                    this.openWordResults.splice(match, 1);
+            }
+            else if (match !== undefined) {
+                this.openWordResults[match] = { ...this.openWordResults[match], endMs: delta.end_ms };
+            }
+            else {
+                resultId = `room-word-${this.wordResults++}`;
+                this.openWordResults.push({ source, startMs: delta.start_ms,
+                    endMs: delta.end_ms, resultId });
+            }
+            const arrivalSpeakerId = explicitUnverified ? UNKNOWN_SPEAKER_ID
+                : attributed || normalizeSpeakerId(event.speaker_id) === UNVERIFIED_CALLER_ROLE
+                    ? event.speaker_id : UNKNOWN_SPEAKER_ID;
             const incoming = this.applyVerdicts({
                 start_ms: delta.start_ms,
                 end_ms: delta.end_ms,
                 text: delta.text,
-                speaker_id: explicitUnverified ? UNKNOWN_SPEAKER_ID
-                    : attributed || normalizeSpeakerId(event.speaker_id) === UNVERIFIED_CALLER_ROLE
-                        ? event.speaker_id : UNKNOWN_SPEAKER_ID,
+                speaker_id: arrivalSpeakerId,
+                arrivalSpeakerId,
+                ...(delta.ipa ? { ipa: delta.ipa } : {}),
                 provider: ROOM_PROVIDER,
                 result_id: resultId,
                 is_final: delta.final,
-                speaker_committed: attributed && !explicitUnverified,
+                speaker_committed: attributed,
                 sourceSpeakerId: explicitUnverified ? event.source_speaker_id ?? null : null,
                 explicitUnverified,
                 verdictAuthority: null,
@@ -340,20 +365,39 @@ export class RoomTranscript {
         }
     }
     transcriptRevision(event) {
-        const overlapping = this.segments.filter((segment) => segment.start_ms < event.end_ms && segment.end_ms > event.start_ms);
+        if (this.revisionLog.some((prior) => prior.result_id === event.result_id
+            && prior.start_ms === event.start_ms && prior.end_ms === event.end_ms))
+            return;
+        const revisionSpeaker = normalizeSpeakerId(event.speaker_id);
+        const overlapping = this.segments.filter((segment) => {
+            if (segment.start_ms >= event.end_ms
+                || Math.max(segment.start_ms + 1, segment.end_ms) <= event.start_ms)
+                return false;
+            const speaker = normalizeSpeakerId(segment.speaker_id);
+            return speaker === revisionSpeaker || !isKnownSpeaker(speaker);
+        });
         const covered = overlapping.filter((segment) => segment.explicitUnverified);
+        if (covered.length > 0 && (covered.length !== overlapping.length
+            || covered[0]?.sourceSpeakerId === null
+            || covered.some((segment) => segment.sourceSpeakerId !== covered[0]?.sourceSpeakerId)))
+            return;
         const sharedSource = covered.length > 0 && covered.length === overlapping.length
             && covered[0].sourceSpeakerId !== null
             && covered.every((segment) => segment.sourceSpeakerId === covered[0].sourceSpeakerId)
             ? covered[0].sourceSpeakerId : null;
         const held = covered.some((segment) => segment.verdictAuthority === 'held');
         const attributed = isKnownSpeaker(event.speaker_id);
+        const rawText = event.raw_text ?? overlapping.map((segment) => segment.text.trim()).filter(Boolean).join(' ');
+        const rawIpa = event.raw_ipa ?? overlapping.map((segment) => segment.ipa?.trim()).filter(Boolean).join(' ');
         const incoming = event.deltas.map((delta) => this.applyVerdicts({
             start_ms: delta.start_ms,
             end_ms: delta.end_ms,
             text: delta.text,
             speaker_id: covered.length > 0 ? UNKNOWN_SPEAKER_ID
                 : attributed ? event.speaker_id : UNKNOWN_SPEAKER_ID,
+            arrivalSpeakerId: covered.length > 0 ? UNKNOWN_SPEAKER_ID
+                : attributed ? event.speaker_id : UNKNOWN_SPEAKER_ID,
+            ...(delta.ipa ? { ipa: delta.ipa } : {}),
             provider: ROOM_PROVIDER,
             result_id: event.result_id,
             is_final: true,
@@ -363,8 +407,14 @@ export class RoomTranscript {
             verdictAuthority: held ? 'held' : null,
             verdictSpeakerId: null,
         }));
-        this.segments = applyTranscriptRevisionToSegments(this.segments, incoming, event.result_id, event.start_ms, event.end_ms);
-        this.revisionLog.push(event);
+        const revised = applyTranscriptRevisionToSegments(this.segments, incoming, event.result_id, event.start_ms, event.end_ms);
+        if (revised === this.segments)
+            return;
+        this.segments = revised;
+        this.revisionLog.push({ ...event,
+            ...(rawText ? { raw_text: rawText } : {}),
+            ...(rawIpa ? { raw_ipa: rawIpa } : {}),
+        });
         if (this.revisionLog.length > 256)
             this.revisionLog = this.revisionLog.slice(-256);
     }
@@ -397,7 +447,8 @@ export class RoomTranscript {
     applyVerdicts(segment) {
         if (!segment.explicitUnverified || segment.sourceSpeakerId === null)
             return segment;
-        const overlapping = this.verdicts.filter((verdict) => verdict.start_ms < segment.end_ms
+        const segmentEnd = Math.max(segment.start_ms + 1, segment.end_ms);
+        const overlapping = this.verdicts.filter((verdict) => verdict.start_ms < segmentEnd
             && verdict.end_ms > segment.start_ms);
         const verified = overlapping.filter((verdict) => verdict.authority === 'verified'
             && verdict.source_speaker_id === segment.sourceSpeakerId);
@@ -416,7 +467,7 @@ export class RoomTranscript {
                 break;
             coveredUntil = Math.max(coveredUntil, verdict.end_ms);
         }
-        if (target !== null && coveredUntil >= segment.end_ms) {
+        if (target !== null && coveredUntil >= segmentEnd) {
             return { ...segment, speaker_id: target, speaker_committed: true,
                 verdictAuthority: 'verified', verdictSpeakerId: target };
         }

@@ -5,14 +5,30 @@ import {
   type LiveSegment,
 } from './turn-model.js';
 
+type AcousticProvenance = LiveSegment & {
+  sourceSpeakerId?: string | null;
+  arrivalSpeakerId?: string;
+};
+
+function stableSource(segment: LiveSegment): string {
+  const withSource = segment as AcousticProvenance;
+  return withSource.sourceSpeakerId
+    ?? normalizeSpeakerId(withSource.arrivalSpeakerId ?? segment.speaker_id);
+}
+
+function rawSource(segment: LiveSegment): string | null {
+  return (segment as AcousticProvenance).sourceSpeakerId ?? null;
+}
+
+function matchingSource(segment: LiveSegment): string {
+  const source = stableSource(segment);
+  return isKnownSpeaker(source) ? source : 'unbound';
+}
+
 /**
- * Merge one `transcript_update` into the held segments.
- *
- * Without a result id the update is appended. With one, an interim replaces
- * the unsettled segments sharing the id, and a final replaces the unsettled
- * segments plus the exact spans it re-emits. A committed span survives a
- * later update that reuses its result id: dropping every span sharing the id
- * erased words already on screen whenever the producer reused one.
+ * Merge one transcript update by result ID, raw source, and acoustic span.
+ * A replayed final is idempotent; an interleaved lane's forming word and an
+ * earlier committed word survive a producer result-ID collision.
  */
 export function mergeTranscriptUpdateSegments(
   current: LiveSegment[],
@@ -30,34 +46,89 @@ export function mergeTranscriptUpdateSegments(
     is_final: isFinal,
     speech_final: closesSpeech && index === lastIncomingIndex,
   }));
-  if (!resultId) return [...current, ...nextSegments];
-  const existingFinal = current.some(
-    (segment) => segment.result_id === resultId && segment.is_final,
-  );
-  if (existingFinal && !isFinal) return current;
-  const incomingSpans = new Set(
-    nextSegments.map((segment) => `${segment.start_ms}:${segment.end_ms}`),
-  );
-  const retained = current.filter((segment) => {
-    if (segment.result_id !== resultId) return true;
-    if (!segment.is_final) return false;
-    return !incomingSpans.has(`${segment.start_ms}:${segment.end_ms}`);
-  });
-  if (!nextSegments.length && closesSpeech && retained.length) {
+  if (!resultId) {
+    if (!isFinal) return [...current, ...nextSegments];
+    const key = (segment: LiveSegment) => JSON.stringify([
+      stableSource(segment), segment.start_ms, segment.end_ms, segment.text,
+    ]);
+    const seen = new Map(current.flatMap((segment, index) =>
+      segment.is_final ? [[key(segment), index] as const] : []));
+    let result: LiveSegment[] | null = null;
+    for (const segment of nextSegments) {
+      const signature = key(segment);
+      const priorIndex = seen.get(signature);
+      if (priorIndex !== undefined) {
+        const prior = (result ?? current)[priorIndex];
+        if (segment.speech_final && prior && !prior.speech_final) {
+          result ??= [...current];
+          result[priorIndex] = { ...prior, speech_final: true };
+        }
+        continue;
+      }
+      result ??= [...current];
+      seen.set(signature, result.length);
+      result.push(segment);
+    }
+    return result ?? current;
+  }
+  const span = (segment: LiveSegment) => JSON.stringify([
+    matchingSource(segment), segment.start_ms, segment.end_ms,
+  ]);
+  const accepted = isFinal ? nextSegments : nextSegments.filter((segment) =>
+    !current.some((prior) => prior.result_id === resultId && prior.is_final
+      && span(prior) === span(segment)));
+  if (accepted.length === 0) {
+    if (!isFinal) return current;
+    const open = current.filter((segment) => segment.result_id === resultId && !segment.is_final);
+    const retained = open.length <= 1
+      ? current.filter((segment) => segment.result_id !== resultId || segment.is_final)
+      : current;
+    if (!closesSpeech || retained.length === 0) return retained;
     const withEndpoint = [...retained];
     withEndpoint[withEndpoint.length - 1] = {
-      ...withEndpoint[withEndpoint.length - 1],
-      speech_final: true,
+      ...withEndpoint[withEndpoint.length - 1], speech_final: true,
     };
     return withEndpoint;
   }
-  return [...retained, ...nextSegments];
+  const incomingSpans = new Set(accepted.map(span));
+  const incomingSources = new Set(accepted.map(matchingSource));
+  const crossed = new Set<LiveSegment>();
+  const ambiguousFinals = new Set<LiveSegment>();
+  if (isFinal) {
+    for (const next of accepted) {
+      const simultaneous = current.filter((prior) => prior.result_id === resultId
+        && !prior.is_final && (prior.start_ms === next.start_ms
+          || (prior.start_ms < next.end_ms && next.start_ms < prior.end_ms)));
+      const competingSource = simultaneous.some((prior) => rawSource(prior) !== null
+        && rawSource(prior) !== rawSource(next));
+      if (competingSource) ambiguousFinals.add(next);
+      const overlapping = simultaneous.filter((prior) =>
+        !(rawSource(prior) !== null && rawSource(prior) !== rawSource(next))
+        && !(prior.speaker_committed && normalizeSpeakerId(prior.speaker_id)
+          !== normalizeSpeakerId(next.speaker_id)));
+      if (!competingSource && overlapping.length === 1) crossed.add(overlapping[0]!);
+    }
+  }
+  const retained = current.filter((segment) => {
+    if (segment.result_id !== resultId) return true;
+    if (!segment.is_final) {
+      if (crossed.has(segment)) return false;
+      const source = matchingSource(segment);
+      if (!incomingSources.has(source)) return true;
+      if (source !== 'unbound') return false;
+      return !accepted.some((next) => !ambiguousFinals.has(next) && matchingSource(next) === source
+        && segment.start_ms === next.start_ms);
+    }
+    return !incomingSpans.has(span(segment));
+  });
+  return [...retained, ...accepted];
 }
 
 /**
  * Apply one settled span from the second pass: drop the held segments whose
  * midpoint falls inside `[startMs, endMs)` and keep the revision's words,
- * all final, in their place.
+ * all final, in their place. The live socket can require whole-window
+ * abstention because its revision payload does not carry a source lane.
  */
 export function applyTranscriptRevisionToSegments(
   current: LiveSegment[],
@@ -65,11 +136,40 @@ export function applyTranscriptRevisionToSegments(
   resultId: string,
   startMs: number,
   endMs: number,
+  abstainOnOtherSpeaker = false,
 ): LiveSegment[] {
-  if (endMs <= startMs) return current;
+  if (endMs <= startMs || incoming.length === 0) return current;
+  const revisionSpeaker = normalizeSpeakerId(incoming[0]?.speaker_id);
+  if (incoming.some((segment) => normalizeSpeakerId(segment.speaker_id) !== revisionSpeaker)) return current;
+  if (abstainOnOtherSpeaker && current.some((segment) =>
+    segment.start_ms < endMs && Math.max(segment.start_ms + 1, segment.end_ms) > startMs
+    && isKnownSpeaker(segment.speaker_id)
+    && normalizeSpeakerId(segment.speaker_id) !== revisionSpeaker)) return current;
+  const overlapping = current.filter((segment) => {
+    if (segment.start_ms >= endMs || Math.max(segment.start_ms + 1, segment.end_ms) <= startMs) return false;
+    const speaker = normalizeSpeakerId(segment.speaker_id);
+    return speaker === revisionSpeaker || !isKnownSpeaker(speaker);
+  });
+  // A revision carries no source lane on the live socket. Distinct raw
+  // sources, or simultaneous unresolved words, cannot be assigned to one
+  // corrected speaker just because their midpoints share a revision window.
+  const sourced = overlapping.filter((segment) => rawSource(segment) !== null);
+  if (sourced.length > 0 && (sourced.length !== overlapping.length
+    || sourced.some((segment) => rawSource(segment) !== rawSource(sourced[0]!)))) return current;
+  const stronglyOverlaps = (left: LiveSegment, right: LiveSegment) => {
+    const leftEnd = Math.max(left.start_ms + 1, left.end_ms);
+    const rightEnd = Math.max(right.start_ms + 1, right.end_ms);
+    const overlap = Math.max(0, Math.min(leftEnd, rightEnd) - Math.max(left.start_ms, right.start_ms));
+    return overlap * 2 >= Math.min(leftEnd - left.start_ms, rightEnd - right.start_ms);
+  };
+  if (overlapping.some((segment, index) => overlapping.slice(index + 1).some((other) =>
+    (!isKnownSpeaker(segment.speaker_id) || !isKnownSpeaker(other.speaker_id))
+      && stronglyOverlaps(segment, other)))) return current;
   const retained = current.filter((segment) => {
     const midpoint = Math.floor((segment.start_ms + segment.end_ms) / 2);
-    return midpoint < startMs || midpoint >= endMs;
+    if (midpoint < startMs || midpoint >= endMs) return true;
+    const speaker = normalizeSpeakerId(segment.speaker_id);
+    return speaker !== revisionSpeaker && isKnownSpeaker(speaker);
   });
   const revised: LiveSegment[] = incoming.map((segment) => ({
     ...segment,
