@@ -187,6 +187,40 @@ describe('bound turn authority', () => {
     expect(transcript.words()).toHaveLength(4);
   });
 
+  it('requires the full union of 80 ms verdicts and retracts on a gap or conflicting frame', () => {
+    const framed = () => {
+      const transcript = new RoomTranscript();
+      transcript.observe(unresolved('voice-a', 'agreement', 320, 560));
+      return transcript;
+    };
+    const complete = framed();
+    complete.observe(verdict('voice-a', 'verified', 320, 400));
+    complete.observe(verdict('voice-a', 'verified', 400, 480));
+    expect(complete.words()[0]?.speaker_id).toBe('unknown');
+    complete.observe(verdict('voice-a', 'verified', 480, 560));
+    expect(complete.words().map((word) => [word.text, word.speaker_id])).toEqual([
+      ['agreement', 'voice-a'],
+    ]);
+
+    const gap = framed();
+    gap.observe(verdict('voice-a', 'verified', 320, 400));
+    gap.observe(verdict('voice-a', 'verified', 480, 560));
+    expect(gap.words()[0]?.speaker_id).toBe('unknown');
+
+    for (const contradiction of [
+      verdict('voice-a', 'held', 400, 480),
+      verdict('voice-b', 'verified', 400, 480),
+      verdict('voice-a', 'verified', 400, 480, 'voice-b'),
+    ]) {
+      const conflict = framed();
+      conflict.observe(verdict('voice-a', 'verified', 320, 560));
+      expect(conflict.words()[0]?.speaker_id).toBe('voice-a');
+      conflict.observe(contradiction);
+      expect(conflict.words()[0]?.speaker_id).toBe('unknown');
+      expect(conflict.words()).toHaveLength(1);
+    }
+  });
+
   it('uses the target lane only after a verified transfer and holds contradictory targets', () => {
     const transcript = new RoomTranscript();
     transcript.observe(unresolved('voice-a', 'transfer', 800));

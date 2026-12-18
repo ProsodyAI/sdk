@@ -284,22 +284,33 @@ export class RoomTranscript {
     applyVerdicts(segment) {
         if (!segment.explicitUnverified || segment.sourceSpeakerId === null)
             return segment;
-        const matches = this.verdicts.filter((verdict) => verdict.source_speaker_id === segment.sourceSpeakerId
-            && segment.start_ms >= verdict.start_ms && segment.end_ms <= verdict.end_ms);
-        const targets = [...new Set(matches.filter((verdict) => verdict.authority === 'verified')
+        const overlapping = this.verdicts.filter((verdict) => verdict.start_ms < segment.end_ms
+            && verdict.end_ms > segment.start_ms);
+        const verified = overlapping.filter((verdict) => verdict.authority === 'verified'
+            && verdict.source_speaker_id === segment.sourceSpeakerId);
+        const targets = [...new Set(verified
                 .map((verdict) => verdict.speaker_id))];
-        if (segment.verdictAuthority === 'held' || matches.some((verdict) => verdict.authority === 'held')
+        if (segment.verdictAuthority === 'held' || verified.length !== overlapping.length
             || targets.length > 1 || (segment.verdictSpeakerId !== null
             && targets.length > 0 && targets[0] !== segment.verdictSpeakerId)) {
             return { ...segment, speaker_id: UNKNOWN_SPEAKER_ID, speaker_committed: false,
                 verdictAuthority: 'held', verdictSpeakerId: null };
         }
-        const target = targets[0] ?? segment.verdictSpeakerId;
-        if (target !== null) {
+        const target = targets[0] ?? null;
+        let coveredUntil = segment.start_ms;
+        for (const verdict of verified.sort((a, b) => a.start_ms - b.start_ms)) {
+            if (verdict.start_ms > coveredUntil)
+                break;
+            coveredUntil = Math.max(coveredUntil, verdict.end_ms);
+        }
+        if (target !== null && coveredUntil >= segment.end_ms) {
             return { ...segment, speaker_id: target, speaker_committed: true,
                 verdictAuthority: 'verified', verdictSpeakerId: target };
         }
-        return segment;
+        return segment.verdictAuthority === 'verified'
+            ? { ...segment, speaker_id: UNKNOWN_SPEAKER_ID, speaker_committed: false,
+                verdictAuthority: null, verdictSpeakerId: null }
+            : segment;
     }
     onsetIndexAt(timestampMs, speakerId) {
         for (let index = this.onsets.length - 1; index >= 0; index -= 1) {
