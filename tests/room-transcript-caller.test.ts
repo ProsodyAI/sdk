@@ -8,6 +8,41 @@ const word = (speaker_id: string, text: string, start_ms: number) => ({
 });
 
 describe('caller role is not a committed voice', () => {
+  it('commits the first Gold R4 word only when the verified lane covers its audio', () => {
+    const transcript = new RoomTranscript();
+    const lane = 'e9ac0401-4c9e-564f-953f-c855a73cac54';
+    transcript.observe({
+      type: 'prosodyai.transcript', speaker_id: 'caller',
+      deltas: [
+        { text: 'The', start_ms: 1120, end_ms: 1200, final: true },
+        { text: 'eviden', start_ms: 1280, end_ms: 1520, final: false },
+      ],
+    });
+    transcript.observe({
+      type: 'prosodyai.transcript', speaker_id: lane,
+      deltas: [{ text: 'evidence', start_ms: 1280, end_ms: 1920, final: true }],
+    });
+    expect(transcript.words().map((segment) => [segment.text, segment.speaker_id, segment.speaker_committed]))
+      .toEqual([['The', 'caller', false], ['evidence', lane, true]]);
+    expect(transcript.unattributedWords().map((segment) => segment.text)).toEqual(['The']);
+    transcript.observe({
+      type: 'prosodyai.speaker_change', timestamp_ms: 720, speaker_id: lane, is_agent: false,
+    });
+    transcript.observe({
+      type: 'prosodyai.identity_resolved', timestamp_ms: 6480, speaker_id: lane,
+      person_id: 'person:4367cd2d-28ac-531c-a967-dc51f9a52e71', verified: false,
+    });
+    expect(transcript.words()[0]).toMatchObject({ speaker_id: 'caller', speaker_committed: false });
+    transcript.observe({
+      type: 'prosodyai.identity_resolved', timestamp_ms: 6480, speaker_id: lane,
+      person_id: 'person:4367cd2d-28ac-531c-a967-dc51f9a52e71', verified: true,
+    });
+    expect(transcript.words().map((segment) => [segment.text, segment.speaker_id, segment.speaker_committed]))
+      .toEqual([['The', lane, true], ['evidence', lane, true]]);
+    expect(transcript.forming()).toEqual([]);
+    expect(transcript.unattributedWords()).toEqual([]);
+  });
+
   it('keeps early slot words unverified when one listening speaker and identity arrive later', () => {
     const transcript = new RoomTranscript();
     transcript.observe(word('caller', 'We', 0));
@@ -18,8 +53,8 @@ describe('caller role is not a committed voice', () => {
     transcript.observe({ type: 'prosodyai.identity_resolved', timestamp_ms: 160, speaker_id: 'voice-a', person_id: 'person:verified', verified: true });
     transcript.observe(word('voice-a', 'build', 240));
 
-    expect(transcript.all().map((segment) => [segment.text, segment.speaker_id])).toEqual([
-      ['We', 'caller'], ['do', 'caller'], ['build', 'voice-a'],
+    expect(transcript.all().map((segment) => [segment.text, segment.speaker_id, segment.speaker_committed])).toEqual([
+      ['We', 'caller', false], ['do', 'caller', false], ['build', 'voice-a', true],
     ]);
     expect(transcript.speakers()).toEqual(['voice-a']);
     expect(gradeSpeakers(transcript, [1, 1])).toEqual([]);
@@ -37,6 +72,18 @@ describe('caller role is not a committed voice', () => {
 });
 
 describe('late verified speaker evidence', () => {
+  it('keeps a caller-role word crossing the verified onset unresolved', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe({ type: 'prosodyai.transcript', speaker_id: 'caller',
+      deltas: [{ text: 'boundary', start_ms: 1120, end_ms: 1280, final: true }] });
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 1200,
+      speaker_id: 'voice-a', is_agent: false });
+    transcript.observe({ type: 'prosodyai.identity_resolved', timestamp_ms: 2000,
+      speaker_id: 'voice-a', person_id: 'person:a', verified: true });
+    expect(transcript.words()[0]).toMatchObject({ text: 'boundary', speaker_id: 'caller', speaker_committed: false });
+    expect(transcript.unattributedWords().map((segment) => segment.text)).toEqual(['boundary']);
+  });
+
   it('relabels the gold25 unknown words from onset 2080 through verification 13920 once', () => {
     const transcript = new RoomTranscript();
     transcript.observe(word('unknown', 'The', 3120));
@@ -81,7 +128,7 @@ describe('late verified speaker evidence', () => {
     transcript.observe(word('agent', 'reply', 7360));
     transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 2080, speaker_id: 'voice-a', is_agent: false });
     transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 6000, speaker_id: 'voice-b', is_agent: false });
-    expect(transcript.words().map((segment) => segment.speaker_id)).toEqual(['voice-a', 'voice-b', 'unknown']);
+    expect(transcript.words().map((segment) => segment.speaker_id)).toEqual(['unknown', 'voice-b', 'unknown']);
 
     transcript.observe({
       type: 'prosodyai.identity_resolved', timestamp_ms: 13920,

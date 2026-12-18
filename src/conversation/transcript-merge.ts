@@ -2,7 +2,6 @@ import type { TranscriptUpdateSegment } from '../types.js';
 import {
   isKnownSpeaker,
   normalizeSpeakerId,
-  overlapMs,
   type LiveSegment,
 } from './turn-model.js';
 
@@ -87,8 +86,8 @@ export function applyTranscriptRevisionToSegments(
 /**
  * Relabel the segments a committed speaker span covers. A segment the model
  * already committed to a speaker (`speaker_committed`) keeps its label; any
- * other segment the span overlaps by a quarter of its length, or by 200 ms,
- * takes the span's speaker and is committed.
+ * other segment must fit entirely inside the committed audio span. A word
+ * crossing a turn boundary stays unresolved until exact evidence settles it.
  */
 export function applySpeakerUpdateToSegments(
   segments: LiveSegment[],
@@ -103,9 +102,7 @@ export function applySpeakerUpdateToSegments(
   const next = segments.map((segment) => {
     if (segment.speaker_committed) return segment;
     const segEnd = Math.max(segment.start_ms + 1, segment.end_ms);
-    const overlap = overlapMs(segment.start_ms, segEnd, startMs, spanEnd);
-    const duration = Math.max(1, segEnd - segment.start_ms);
-    if (overlap < duration * 0.25 && overlap < 200) return segment;
+    if (segment.start_ms < startMs || segEnd > spanEnd) return segment;
     changed = true;
     return { ...segment, speaker_id: resolved, speaker_committed: true };
   });

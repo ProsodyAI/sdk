@@ -34,7 +34,8 @@ export function normalizeSpeakerId(id: string | undefined | null): string {
 }
 
 export function isKnownSpeaker(id: string | undefined | null): boolean {
-  return normalizeSpeakerId(id) !== 'unknown';
+  const normalized = normalizeSpeakerId(id);
+  return normalized !== 'unknown' && normalized !== 'caller';
 }
 
 export function overlapMs(startA: number, endA: number, startB: number, endB: number): number {

@@ -66,14 +66,13 @@ export declare function parseRoomTranscriptInput(payload: unknown): RoomTranscri
  * takes the same id, so the whole word replaces the forming one, whichever
  * speaker either arrived under. A final with nothing forming is appended.
  *
- * Speakers: a `speaker_change` is an onset. Closed floor spans settle their
- * unattributed words; the first onset also settles leading unknown words.
- * Words arriving under the current floor display its
- * provisional lane. A verified identity settles earlier unknown words from
- * that lane's onset through its resolution, bounded by the next onset. Later
- * retrodictive onsets rebuild inferred labels from the original word source.
+ * Speakers: a `speaker_change` is an onset, not membership authority. A
+ * verified identity settles unknown words fully inside that lane's onset
+ * through resolution, bounded by the next onset. Retrodictive onsets rebuild
+ * that coverage from the original words.
  * A word the model already attributed keeps its speaker, and agent words stay
- * on their fixed lane. No event here assigns a person to words.
+ * on their fixed lane. The `caller` role is only a fallback label, never a
+ * committed voice. No event here assigns a person to words.
  */
 export declare class RoomTranscript {
     private segments;
@@ -87,11 +86,9 @@ export declare class RoomTranscript {
     /** Feed one decoded room payload; events this model does not read are ignored. */
     observe(payload: unknown): void;
     /**
-     * Every held segment, agent lines included, in session-clock order, with
-     * the callers' unattributed runs resolved the way a reader resolves them:
-     * a run before any caller voice belongs to the first voice after it, and a
-     * run between two spans of the same voice belongs to that voice. Only whole
-     * words resolve; a word still forming keeps its label.
+     * Every held segment, agent lines included, in session-clock order.
+     * Unattributed words retain their label until a covering model span or
+     * exact speaker verdict settles them.
      */
     all(): LiveSegment[];
     /** The callers' whole words, in session-clock order. */
@@ -113,6 +110,6 @@ export declare class RoomTranscript {
     private speakerVerdict;
     private applyVerdicts;
     private onsetIndexAt;
-    /** Rebuild inferred labels from raw words as retrodictive onsets arrive. */
+    /** Rebuild verified coverage from raw words as retrodictive onsets arrive. */
     private projectedSegments;
 }
