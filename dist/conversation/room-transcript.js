@@ -115,7 +115,6 @@ export class RoomTranscript {
     onsets = [];
     verified = [];
     verdicts = [];
-    floor = null;
     agentSpeakerIds = new Set([normalizeSpeakerId(AGENT_SPEAKER_ID)]);
     openWordResult = null;
     wordResults = 0;
@@ -222,18 +221,11 @@ export class RoomTranscript {
     speakerChange(event) {
         if (event.is_agent)
             this.agentSpeakerIds.add(normalizeSpeakerId(event.speaker_id));
-        const floor = this.floor;
-        if (floor !== null && floor.speaker_id === event.speaker_id
-            && event.timestamp_ms >= floor.timestamp_ms) {
-            this.floor = { ...floor, is_agent: floor.is_agent || event.is_agent };
-            return;
-        }
         if (this.onsets.some((onset) => onset.timestamp_ms === event.timestamp_ms
             && onset.speaker_id === event.speaker_id))
             return;
         this.onsets.push(event);
         this.onsets.sort((a, b) => a.timestamp_ms - b.timestamp_ms);
-        this.floor = this.onsets[this.onsets.length - 1] ?? null;
     }
     identityResolved(event) {
         if (!event.verified || !event.person_id?.trim() || this.isAgent(event.speaker_id))

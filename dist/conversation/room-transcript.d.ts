@@ -79,7 +79,6 @@ export declare class RoomTranscript {
     private onsets;
     private verified;
     private verdicts;
-    private floor;
     private agentSpeakerIds;
     private openWordResult;
     private wordResults;

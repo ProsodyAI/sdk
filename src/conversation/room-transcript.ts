@@ -177,7 +177,6 @@ export class RoomTranscript {
   private onsets: RoomSpeakerChangeEvent[] = [];
   private verified: RoomIdentityResolvedEvent[] = [];
   private verdicts: RoomSpeakerVerdictEvent[] = [];
-  private floor: RoomSpeakerChangeEvent | null = null;
   private agentSpeakerIds = new Set<string>([normalizeSpeakerId(AGENT_SPEAKER_ID)]);
   private openWordResult: string | null = null;
   private wordResults = 0;
@@ -303,17 +302,10 @@ export class RoomTranscript {
 
   private speakerChange(event: RoomSpeakerChangeEvent): void {
     if (event.is_agent) this.agentSpeakerIds.add(normalizeSpeakerId(event.speaker_id));
-    const floor = this.floor;
-    if (floor !== null && floor.speaker_id === event.speaker_id
-      && event.timestamp_ms >= floor.timestamp_ms) {
-      this.floor = { ...floor, is_agent: floor.is_agent || event.is_agent };
-      return;
-    }
     if (this.onsets.some((onset) => onset.timestamp_ms === event.timestamp_ms
       && onset.speaker_id === event.speaker_id)) return;
     this.onsets.push(event);
     this.onsets.sort((a, b) => a.timestamp_ms - b.timestamp_ms);
-    this.floor = this.onsets[this.onsets.length - 1] ?? null;
   }
 
   private identityResolved(event: RoomIdentityResolvedEvent): void {
