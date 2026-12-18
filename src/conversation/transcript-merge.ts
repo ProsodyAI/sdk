@@ -93,16 +93,17 @@ export function mergeTranscriptUpdateSegments(
   const incomingSpans = new Set(accepted.map(span));
   const incomingSources = new Set(accepted.map(matchingSource));
   const crossed = new Set<LiveSegment>();
+  const ambiguousFinals = new Set<LiveSegment>();
   if (isFinal) {
     for (const next of accepted) {
       const simultaneous = current.filter((prior) => prior.result_id === resultId
         && !prior.is_final && (prior.start_ms === next.start_ms
           || (prior.start_ms < next.end_ms && next.start_ms < prior.end_ms)));
-      const competingSource = rawSource(next) !== null && simultaneous.some((prior) =>
-        rawSource(prior) !== null && rawSource(prior) !== rawSource(next));
+      const competingSource = simultaneous.some((prior) => rawSource(prior) !== null
+        && rawSource(prior) !== rawSource(next));
+      if (competingSource) ambiguousFinals.add(next);
       const overlapping = simultaneous.filter((prior) =>
-        !(rawSource(prior) !== null && rawSource(next) !== null
-          && rawSource(prior) !== rawSource(next))
+        !(rawSource(prior) !== null && rawSource(prior) !== rawSource(next))
         && !(prior.speaker_committed && normalizeSpeakerId(prior.speaker_id)
           !== normalizeSpeakerId(next.speaker_id)));
       if (!competingSource && overlapping.length === 1) crossed.add(overlapping[0]!);
@@ -115,7 +116,7 @@ export function mergeTranscriptUpdateSegments(
       const source = matchingSource(segment);
       if (!incomingSources.has(source)) return true;
       if (source !== 'unbound') return false;
-      return !accepted.some((next) => matchingSource(next) === source
+      return !accepted.some((next) => !ambiguousFinals.has(next) && matchingSource(next) === source
         && segment.start_ms === next.start_ms);
     }
     return !incomingSpans.has(span(segment));

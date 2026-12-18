@@ -260,6 +260,21 @@ describe('SDK live result IDs', () => {
     expect(current).toHaveLength(3);
   });
 
+  it('does not claim a sourced interim when a colliding final loses raw source', () => {
+    const sourced = { ...segment('unknown', 'same', 320), sourceSpeakerId: b };
+    const sourceLess = segment('unknown', 'same', 320);
+    let current = mergeTranscriptUpdateSegments([], [sourced], 'shared-result', false);
+    current = mergeTranscriptUpdateSegments(current, [sourceLess], 'shared-result', true);
+    expect(current.map((item) => [item.is_final, (item as typeof sourced).sourceSpeakerId]))
+      .toEqual([[false, b], [true, undefined]]);
+
+    const anonymous = segment('unknown', 'same', 320);
+    current = mergeTranscriptUpdateSegments([], [anonymous, sourced], 'shared-result', false);
+    current = mergeTranscriptUpdateSegments(current, [sourceLess], 'shared-result', true);
+    expect(current.map((item) => [item.is_final, (item as typeof sourced).sourceSpeakerId]))
+      .toEqual([[false, undefined], [false, b], [true, undefined]]);
+  });
+
   it('abstains from a live revision over conflicting sources or simultaneous unknown words', () => {
     const corrected = [{ ...segment(a, 'founded', 800), end_ms: 1040 }];
     const distinctSources = [
