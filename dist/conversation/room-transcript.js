@@ -102,14 +102,13 @@ export function parseRoomTranscriptInput(payload) {
  * takes the same id, so the whole word replaces the forming one, whichever
  * speaker either arrived under. A final with nothing forming is appended.
  *
- * Speakers: a `speaker_change` is an onset. Closed floor spans settle their
- * unattributed words; the first onset also settles leading unknown words.
- * Words arriving under the current floor display its
- * provisional lane. A verified identity settles earlier unknown words from
- * that lane's onset through its resolution, bounded by the next onset. Later
- * retrodictive onsets rebuild inferred labels from the original word source.
+ * Speakers: a `speaker_change` is an onset, not membership authority. A
+ * verified identity settles unknown words fully inside that lane's onset
+ * through resolution, bounded by the next onset. Retrodictive onsets rebuild
+ * that coverage from the original words.
  * A word the model already attributed keeps its speaker, and agent words stay
- * on their fixed lane. No event here assigns a person to words.
+ * on their fixed lane. The `caller` role is only a fallback label, never a
+ * committed voice. No event here assigns a person to words.
  */
 export class RoomTranscript {
     segments = [];
@@ -135,38 +134,14 @@ export class RoomTranscript {
             this.speakerVerdict(event);
     }
     /**
-     * Every held segment, agent lines included, in session-clock order, with
-     * the callers' unattributed runs resolved the way a reader resolves them:
-     * a run before any caller voice belongs to the first voice after it, and a
-     * run between two spans of the same voice belongs to that voice. Only whole
-     * words resolve; a word still forming keeps its label.
+     * Every held segment, agent lines included, in session-clock order.
+     * Unattributed words retain their label until a covering model span or
+     * exact speaker verdict settles them.
      */
     all() {
-        const sorted = this.projectedSegments()
-            .sort((a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms);
-        const callers = sorted.filter((segment) => !this.isAgent(segment.speaker_id));
-        for (let index = 0; index < callers.length;) {
-            if (isKnownSpeaker(callers[index].speaker_id) || callers[index].explicitUnverified) {
-                index += 1;
-                continue;
-            }
-            const runStart = index;
-            while (index < callers.length && !isKnownSpeaker(callers[index].speaker_id)
-                && !callers[index].explicitUnverified)
-                index += 1;
-            const left = callers[runStart - 1];
-            const right = callers[index];
-            const run = callers.slice(runStart, index);
-            if (!right?.is_final || !run.every((segment) => segment.is_final))
-                continue;
-            const owner = normalizeSpeakerId(right.speaker_id);
-            const bridged = left === undefined || (left.is_final && normalizeSpeakerId(left.speaker_id) === owner);
-            if (!bridged)
-                continue;
-            for (const segment of run)
-                segment.speaker_id = owner;
-        }
-        return sorted.map(({ arrivalFloor: _arrivalFloor, sourceSpeakerId: _sourceSpeakerId, explicitUnverified: _explicitUnverified, verdictAuthority: _verdictAuthority, verdictSpeakerId: _verdictSpeakerId, ...segment }) => segment);
+        return this.projectedSegments()
+            .sort((a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms)
+            .map(({ sourceSpeakerId: _sourceSpeakerId, explicitUnverified: _explicitUnverified, verdictAuthority: _verdictAuthority, verdictSpeakerId: _verdictSpeakerId, ...segment }) => segment);
     }
     /** The callers' whole words, in session-clock order. */
     words() {
@@ -209,7 +184,6 @@ export class RoomTranscript {
                 result_id: '',
                 is_final: true,
                 speaker_committed: true,
-                arrivalFloor: null,
                 sourceSpeakerId: null,
                 explicitUnverified: false,
                 verdictAuthority: null,
@@ -226,20 +200,17 @@ export class RoomTranscript {
             this.openWordResult = delta.final ? null : resultId;
             const attributed = isKnownSpeaker(event.speaker_id);
             const explicitUnverified = event.speaker_authority === 'unverified';
-            const floor = this.floor;
             const incoming = this.applyVerdicts({
                 start_ms: delta.start_ms,
                 end_ms: delta.end_ms,
                 text: delta.text,
-                speaker_id: attributed && !explicitUnverified ? event.speaker_id : UNKNOWN_SPEAKER_ID,
+                speaker_id: explicitUnverified ? UNKNOWN_SPEAKER_ID
+                    : attributed || normalizeSpeakerId(event.speaker_id) === UNVERIFIED_CALLER_ROLE
+                        ? event.speaker_id : UNKNOWN_SPEAKER_ID,
                 provider: ROOM_PROVIDER,
                 result_id: resultId,
                 is_final: delta.final,
                 speaker_committed: attributed && !explicitUnverified,
-                arrivalFloor: !attributed && !explicitUnverified && floor !== null && !this.isAgent(floor.speaker_id)
-                    && delta.start_ms >= floor.timestamp_ms
-                    ? { speakerId: floor.speaker_id, onsetMs: floor.timestamp_ms }
-                    : null,
                 sourceSpeakerId: explicitUnverified ? event.source_speaker_id ?? null : null,
                 explicitUnverified,
                 verdictAuthority: null,
@@ -321,32 +292,9 @@ export class RoomTranscript {
         }
         return -1;
     }
-    /** Rebuild inferred labels from raw words as retrodictive onsets arrive. */
+    /** Rebuild verified coverage from raw words as retrodictive onsets arrive. */
     projectedSegments() {
-        const projected = this.segments.map((segment) => {
-            const { arrivalFloor } = segment;
-            if (segment.explicitUnverified)
-                return segment;
-            if (segment.speaker_committed || arrivalFloor === null)
-                return segment;
-            const currentFloor = this.onsets[this.onsetIndexAt(segment.start_ms)];
-            return currentFloor?.speaker_id === arrivalFloor.speakerId
-                && currentFloor.timestamp_ms === arrivalFloor.onsetMs
-                ? { ...segment, speaker_id: arrivalFloor.speakerId }
-                : segment;
-        });
         const spans = [];
-        const first = this.onsets[0];
-        if (first !== undefined && !first.is_agent && first.timestamp_ms > 0) {
-            spans.push({ startMs: 0, endMs: first.timestamp_ms, speakerId: first.speaker_id });
-        }
-        for (let index = 0; index < this.onsets.length - 1; index += 1) {
-            const onset = this.onsets[index];
-            const next = this.onsets[index + 1];
-            if (!onset.is_agent && next.timestamp_ms > onset.timestamp_ms) {
-                spans.push({ startMs: onset.timestamp_ms, endMs: next.timestamp_ms, speakerId: onset.speaker_id });
-            }
-        }
         for (const event of this.verified) {
             const index = this.onsetIndexAt(event.timestamp_ms, event.speaker_id);
             if (index < 0)
@@ -357,8 +305,8 @@ export class RoomTranscript {
                 spans.push({ startMs: onset.timestamp_ms, endMs, speakerId: event.speaker_id });
             }
         }
-        // Generic floor spans must never claim words the model explicitly held.
-        const protectedWords = projected.map((segment) => segment.explicitUnverified
+        // A verified turn span cannot claim words the model explicitly held.
+        const protectedWords = this.segments.map((segment) => segment.explicitUnverified
             ? { ...segment, speaker_committed: true } : segment);
         return applyCommittedSpans(protectedWords, spans).map((segment) => segment.explicitUnverified && segment.verdictAuthority !== 'verified'
             ? { ...segment, speaker_id: UNKNOWN_SPEAKER_ID, speaker_committed: false }

@@ -19,8 +19,8 @@ export declare function applyTranscriptRevisionToSegments(current: LiveSegment[]
 /**
  * Relabel the segments a committed speaker span covers. A segment the model
  * already committed to a speaker (`speaker_committed`) keeps its label; any
- * other segment the span overlaps by a quarter of its length, or by 200 ms,
- * takes the span's speaker and is committed.
+ * other segment must fit entirely inside the committed audio span. A word
+ * crossing a turn boundary stays unresolved until exact evidence settles it.
  */
 export declare function applySpeakerUpdateToSegments(segments: LiveSegment[], startMs: number, endMs: number, speakerId: string): LiveSegment[];
 /** A committed speaker span on the session clock. */
