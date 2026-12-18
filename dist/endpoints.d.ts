@@ -196,6 +196,8 @@ export declare const endpoints: {
         state: string;
     }>;
     readonly completeConnectorOAuth: Endpoint<{
+        builtin: boolean;
+        category?: components["schemas"]["ConnectorCategory"] | null;
         connected: boolean;
         connector_id?: string | null;
         display_name?: string | null;
@@ -214,6 +216,8 @@ export declare const endpoints: {
         version: number;
     }>;
     readonly putConnectorCredential: Endpoint<{
+        builtin: boolean;
+        category?: components["schemas"]["ConnectorCategory"] | null;
         connected: boolean;
         connector_id?: string | null;
         display_name?: string | null;
@@ -231,6 +235,8 @@ export declare const endpoints: {
         version: number;
     }>;
     readonly deleteConnector: Endpoint<{
+        builtin: boolean;
+        category?: components["schemas"]["ConnectorCategory"] | null;
         connected: boolean;
         connector_id?: string | null;
         display_name?: string | null;
@@ -251,6 +257,102 @@ export declare const endpoints: {
         error?: string | null;
         ok: boolean;
         tools: components["schemas"]["ConnectorToolInfo"][];
+    }>;
+    readonly listAdapters: Endpoint<{
+        adapters: components["schemas"]["AdapterRecord"][];
+    }>;
+    readonly provisionAdapter: Endpoint<{
+        adapter_id: string;
+        canonical_url: string;
+        connector_id: string;
+        created_at: string;
+        domain: string;
+        error?: string | null;
+        job_id: string;
+        kind: components["schemas"]["AdapterKind"];
+        organization_id: string;
+        status: components["schemas"]["AdapterBuildStatus"];
+        target_key: string;
+        target_name: string;
+        updated_at: string;
+    }>;
+    readonly getAdapterJob: Endpoint<{
+        adapter_id: string;
+        canonical_url: string;
+        connector_id: string;
+        created_at: string;
+        domain: string;
+        error?: string | null;
+        job_id: string;
+        kind: components["schemas"]["AdapterKind"];
+        organization_id: string;
+        status: components["schemas"]["AdapterBuildStatus"];
+        target_key: string;
+        target_name: string;
+        updated_at: string;
+    }>;
+    readonly publishAdapter: Endpoint<{
+        adapter_id: string;
+        auth: components["schemas"]["AdapterAuthBinding"];
+        bundle_sha256: string;
+        canonical_url: string;
+        connector_id: string;
+        created_at: string;
+        domain: string;
+        goal: string;
+        kind: components["schemas"]["AdapterKind"];
+        organization_id: string;
+        semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+        status: components["schemas"]["AdapterBuildStatus"];
+        target_key: string;
+        target_name: string;
+        tools: components["schemas"]["AdapterToolSpec"][];
+        updated_at: string;
+        upstream_base_url: string;
+        verification: components["schemas"]["AdapterVerificationReport"];
+        version: number;
+    }>;
+    readonly getAdapter: Endpoint<{
+        adapter_id: string;
+        auth: components["schemas"]["AdapterAuthBinding"];
+        bundle_sha256: string;
+        canonical_url: string;
+        connector_id: string;
+        created_at: string;
+        domain: string;
+        goal: string;
+        kind: components["schemas"]["AdapterKind"];
+        organization_id: string;
+        semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+        status: components["schemas"]["AdapterBuildStatus"];
+        target_key: string;
+        target_name: string;
+        tools: components["schemas"]["AdapterToolSpec"][];
+        updated_at: string;
+        upstream_base_url: string;
+        verification: components["schemas"]["AdapterVerificationReport"];
+        version: number;
+    }>;
+    readonly getAdapterVerification: Endpoint<{
+        adapter_id: string;
+        bundle_sha256: string;
+        canonical_url: string;
+        connector_id: string;
+        semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+        status: components["schemas"]["AdapterBuildStatus"];
+        verification: components["schemas"]["AdapterVerificationReport"];
+        version: number;
+    }>;
+    readonly bindAdapter: Endpoint<{
+        adapter_id: string;
+        canonical_url: string;
+        connector_id: string;
+        updated_agents: components["schemas"]["AdapterBoundAgentOut"][];
+    }>;
+    readonly deleteAdapter: Endpoint<{
+        adapter_id: string;
+        connector_id: string;
+        deleted: boolean;
     }>;
     readonly listKpiSchemas: Endpoint<{
         schemas: components["schemas"]["KpiSchemaOut"][];
