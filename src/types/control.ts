@@ -607,10 +607,7 @@ export interface paths {
         put?: never;
         /**
          * Publish Dynamic Adapter
-         * @description Re-verify a sandbox-produced bundle, mint canonical ProsodyAI URL, and register it.
-         *
-         *     Automatically syncs org `control.connector` (`adp_<uuid>`), org `control.skill` (for `skill`
-         *     and repo-discovered skills), and org `control.plugin` (for `plugin` and repo-discovered plugins).
+         * @description Re-verify via `GatewayAdmissionKernel`, mint `CanonicalAdapterUrl`, and sync org library rows.
          */
         post: operations["publish_dynamic_adapter_v1_adapters_post"];
         delete?: never;
@@ -649,7 +646,7 @@ export interface paths {
          * Provision Dynamic Adapter
          * @description Create or idempotently reuse an offline sandbox provisioning job from structured intent.
          *
-         *     ProsodyAI deterministically mints `adapter_id` (UUIDv5) and `canonical_url` — users never type URLs.
+         *     ProsodyAI deterministically mints `AdapterId` (UUIDv5) and `CanonicalAdapterUrl` — users never type URLs.
          */
         post: operations["provision_dynamic_adapter_v1_adapters_provision_post"];
         delete?: never;
@@ -3612,6 +3609,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List packaged vertical bundles (`banking`, `legal`) */
+        get: operations["list_vertical_bundles_v1_bundles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bundles/{bundle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect a vertical bundle specification */
+        get: operations["get_vertical_bundle_v1_bundles__bundle_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/calls/{call}/state": {
         parameters: {
             query?: never;
@@ -4102,6 +4133,23 @@ export interface paths {
         /** Update workspace observability & dynamic `Registry_v` redaction policy */
         put: operations["put_workspace_observability_settings_v1_observability_settings_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{org_id}/bundles/{bundle_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Materialize a Bank or Lawyer bundle onto a new or existing org agent */
+        post: operations["apply_vertical_bundle_v1_organizations__org_id__bundles__bundle_id__apply_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5267,6 +5315,11 @@ export interface components {
          * @enum {string}
          */
         AdapterBuildStatus: "pending" | "synthesizing" | "verifying" | "verified" | "failed" | "revoked";
+        /**
+         * AdapterCompilationTier
+         * @enum {string}
+         */
+        AdapterCompilationTier: "C0" | "C1" | "C2";
         /** AdapterCompiledPluginMetadata */
         AdapterCompiledPluginMetadata: {
             /**
@@ -5417,6 +5470,21 @@ export interface components {
             tool: string;
         };
         /**
+         * AdapterJudgeDecision
+         * @enum {string}
+         */
+        AdapterJudgeDecision: "admit" | "reject";
+        /** AdapterJudgeVerdict */
+        AdapterJudgeVerdict: {
+            decision: components["schemas"]["AdapterJudgeDecision"];
+            /** Judge Id */
+            judge_id: string;
+            /** Judged At */
+            judged_at: string;
+            /** Rationale */
+            rationale: string;
+        };
+        /**
          * AdapterKind
          * @enum {string}
          */
@@ -5544,7 +5612,7 @@ export interface components {
         };
         /**
          * AdapterProvisionRequest
-         * @description Structured customer intent for offline sandbox adapter synthesis across all four sources.
+         * @description Structured customer intent for offline sandbox synthesis across all 4 source kinds.
          *
          *     Strictly forbids raw user-typed ProsodyAI URLs (`extra="forbid"`).
          */
@@ -5588,13 +5656,14 @@ export interface components {
         };
         /**
          * AdapterPublishRequest
-         * @description Sandbox-verified adapter bundle submitted for platform URL minting and registration.
+         * @description Sandbox-verified bundle submitted for server-side `K_admit` and canonical URL minting.
          *
-         *     Does NOT accept a user-supplied ProsodyAI `canonical_url` (`extra="forbid"`).
-         *     The gateway mints `adapter_id` (canonical UUIDv5) and `canonical_url` server-side.
+         *     Strictly forbids user-supplied ProsodyAI `canonical_url` (`extra="forbid"`).
          */
         AdapterPublishRequest: {
             auth?: components["schemas"]["AdapterAuthBinding"];
+            /** @default C2 */
+            compilation_tier: components["schemas"]["AdapterCompilationTier"];
             /**
              * Domain
              * @default
@@ -5649,6 +5718,8 @@ export interface components {
             bundle_sha256: string;
             /** Canonical Url */
             canonical_url: string;
+            /** @default C2 */
+            compilation_tier: components["schemas"]["AdapterCompilationTier"];
             /** Connector Id */
             connector_id: string;
             /**
@@ -5731,6 +5802,10 @@ export interface components {
         /** AdapterSemanticParameterRule */
         AdapterSemanticParameterRule: {
             argument_binding?: components["schemas"]["ArgumentBinding"] | null;
+            /** Attribute Type Id */
+            attribute_type_id?: string | null;
+            /** Attribute Type Name */
+            attribute_type_name?: string | null;
             /** @default obligation */
             deontic_modality: components["schemas"]["AdapterDeonticModality"];
             grounding: components["schemas"]["AdapterGroundingRequirement"];
@@ -5961,8 +6036,11 @@ export interface components {
             bundle_sha256: string;
             /** Checks */
             checks: components["schemas"]["AdapterVerificationCheck"][];
+            /** @default C2 */
+            compilation_tier: components["schemas"]["AdapterCompilationTier"];
             /** Isolated */
             isolated: boolean;
+            judge_verdict?: components["schemas"]["AdapterJudgeVerdict"] | null;
             /**
              * Live Probe Executed
              * @default false
@@ -5987,6 +6065,8 @@ export interface components {
             bundle_sha256: string;
             /** Canonical Url */
             canonical_url: string;
+            /** @default C2 */
+            compilation_tier: components["schemas"]["AdapterCompilationTier"];
             /** Connector Id */
             connector_id: string;
             semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
@@ -6560,6 +6640,47 @@ export interface components {
         "AppTerm-Output": {
             arg: components["schemas"]["SemTerm-Output"];
             fun: components["schemas"]["SemTerm-Output"];
+        };
+        /** ApplyVerticalBundleRequest */
+        ApplyVerticalBundleRequest: {
+            /** Account Id */
+            account_id: string;
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Agent Name */
+            agent_name?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Expected Version */
+            expected_version?: number | null;
+            /** Extra Variables */
+            extra_variables?: {
+                [key: string]: string;
+            };
+            /** Institution Name */
+            institution_name?: string | null;
+            /**
+             * Language
+             * @default en
+             */
+            language: string;
+        };
+        /** ApplyVerticalBundleResponse */
+        ApplyVerticalBundleResponse: {
+            /** Account Id */
+            account_id: string;
+            acoustic_policy: components["schemas"]["BundleAcousticPolicy"];
+            /** Adapter Templates */
+            adapter_templates: components["schemas"]["BundleAdapterTemplate"][];
+            agent: components["schemas"]["Agent"];
+            bundle_id: components["schemas"]["VerticalBundleId"];
+            /** Created */
+            created: boolean;
+            /** Deontic Rules */
+            deontic_rules: components["schemas"]["BundleDeonticRuleSpec"][];
+            eval_suite_template: components["schemas"]["BundleEvalSuiteTemplate"];
+            /** Organization Id */
+            organization_id: string;
         };
         /** Argument */
         Argument: {
@@ -7635,6 +7756,41 @@ export interface components {
             ready?: string | null;
             status: components["schemas"]["BundleStatus"];
         };
+        /** BundleAcousticPolicy */
+        BundleAcousticPolicy: {
+            digit_grouping: components["schemas"]["DigitGroupingStyle"];
+            /** Entropy Threshold */
+            entropy_threshold: number;
+            /** Min Peak Prob */
+            min_peak_prob: number;
+            /** Readback Guidance */
+            readback_guidance: string;
+            /** Vault Dtmf */
+            vault_dtmf: boolean;
+        };
+        /**
+         * BundleAdapterTemplate
+         * @description Intent-only sandbox adapter template (zero hand-typed URLs).
+         */
+        BundleAdapterTemplate: {
+            default_auth_scheme: components["schemas"]["AdapterAuthScheme"];
+            /** Goal */
+            goal: string;
+            kind: components["schemas"]["AdapterKind"];
+            /** Read Only Only */
+            read_only_only: boolean;
+            requires_identity: components["schemas"]["IdentityRequirement"];
+            sensitivity: components["schemas"]["AdapterSensitivity"];
+            /**
+             * Suggested Tools
+             * @default []
+             */
+            suggested_tools: string[];
+            /** Target Name */
+            target_name: string;
+            /** Template Key */
+            template_key: string;
+        };
         /** BundleBuild */
         BundleBuild: {
             /** Created */
@@ -7667,6 +7823,73 @@ export interface components {
             /** Ready */
             ready?: string | null;
         };
+        /**
+         * BundleDeonticModality
+         * @enum {string}
+         */
+        BundleDeonticModality: "obligation" | "prohibition" | "permission";
+        /** BundleDeonticRuleSpec */
+        BundleDeonticRuleSpec: {
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            modality: components["schemas"]["BundleDeonticModality"];
+            strength: components["schemas"]["BundleRuleStrength"];
+            /** Target */
+            target: string;
+            /** Tool */
+            tool?: string | null;
+        };
+        /** BundleEvalCriterionSpec */
+        BundleEvalCriterionSpec: {
+            /** @default yes_no */
+            answer_kind: components["schemas"]["JudgeAnswerKind"];
+            /**
+             * Auto Fail
+             * @default false
+             */
+            auto_fail: boolean;
+            /** Before Tool Name */
+            before_tool_name?: string | null;
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            kind: components["schemas"]["EvalCriterionKind"];
+            /** Label */
+            label: string;
+            /** Points */
+            points: number;
+            prosody_check?: components["schemas"]["ProsodyCheck"] | null;
+            /** Question */
+            question?: string | null;
+            rule_check?: components["schemas"]["SessionRuleCheck"] | null;
+            semantic_check?: components["schemas"]["SemanticKernelCheck"] | null;
+            /** Threshold */
+            threshold?: number | null;
+            /** Tool Name */
+            tool_name?: string | null;
+        };
+        /** BundleEvalSuiteTemplate */
+        BundleEvalSuiteTemplate: {
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["BundleEvalCriterionSpec"][];
+            /** Description */
+            description: string;
+            /** Name */
+            name: string;
+            /**
+             * Pass Threshold Pct
+             * @default 100
+             */
+            pass_threshold_pct: number;
+            /** Suite Key */
+            suite_key: string;
+        };
         /** BundleHeader */
         BundleHeader: {
             /** Account */
@@ -7685,6 +7908,36 @@ export interface components {
             organization: string;
             status: components["schemas"]["BundleStatus"];
         };
+        /** BundlePolicyStateSpec */
+        BundlePolicyStateSpec: {
+            /**
+             * Delegation Forbidden
+             * @default false
+             */
+            delegation_forbidden: boolean;
+            /** Goal */
+            goal: string;
+            /** Name */
+            name: string;
+            /** On */
+            on?: {
+                [key: string]: string;
+            };
+            /**
+             * Recommended Tools
+             * @default []
+             */
+            recommended_tools: string[];
+            /** When */
+            when?: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * BundleRuleStrength
+         * @enum {string}
+         */
+        BundleRuleStrength: "strict" | "defeasible";
         /**
          * BundleStatus
          * @enum {string}
@@ -10405,6 +10658,11 @@ export interface components {
             /** Turns */
             turns: components["schemas"]["LaneSpan"][];
         };
+        /**
+         * DigitGroupingStyle
+         * @enum {string}
+         */
+        DigitGroupingStyle: "none" | "3-3-3" | "4-4" | "3-3-4";
         /** Directive */
         "Directive-Input": {
             always?: components["schemas"]["Always"] | null;
@@ -13643,6 +13901,11 @@ export interface components {
              * @default []
              */
             transitions: components["schemas"]["Transition"][];
+        };
+        /** ListVerticalBundlesResponse */
+        ListVerticalBundlesResponse: {
+            /** Bundles */
+            bundles: components["schemas"]["VerticalBundleSpec"][];
         };
         /** Listening */
         Listening: {
@@ -19076,6 +19339,11 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * SpecialistDomainId
+         * @enum {string}
+         */
+        SpecialistDomainId: "finance" | "law";
         /** SpeechBackendCallStats */
         SpeechBackendCallStats: {
             /** Call Count */
@@ -20942,6 +21210,32 @@ export interface components {
          * @enum {string}
          */
         Verdict: "VERDICT_ALLOW" | "VERDICT_HOLD" | "VERDICT_REJECT";
+        /**
+         * VerticalBundleId
+         * @enum {string}
+         */
+        VerticalBundleId: "banking" | "legal";
+        /** VerticalBundleSpec */
+        VerticalBundleSpec: {
+            acoustic_policy: components["schemas"]["BundleAcousticPolicy"];
+            /** Adapter Templates */
+            adapter_templates: components["schemas"]["BundleAdapterTemplate"][];
+            /** Deontic Rules */
+            deontic_rules: components["schemas"]["BundleDeonticRuleSpec"][];
+            /** Display Name */
+            display_name: string;
+            eval_suite_template: components["schemas"]["BundleEvalSuiteTemplate"];
+            id: components["schemas"]["VerticalBundleId"];
+            /** Official Domains */
+            official_domains: string[];
+            /** Policy Initial State */
+            policy_initial_state: string;
+            /** Policy States */
+            policy_states: components["schemas"]["BundlePolicyStateSpec"][];
+            specialist_domain: components["schemas"]["SpecialistDomainId"];
+            /** Summary */
+            summary: string;
+        };
         /** VoiceAsset */
         VoiceAsset: {
             /** Account Id */
@@ -29573,6 +29867,84 @@ export interface operations {
             };
         };
     };
+    list_vertical_bundles_v1_bundles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListVerticalBundlesResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_vertical_bundle_v1_bundles__bundle_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bundle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerticalBundleSpec"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     get_call_state_v1_calls__call__state_get: {
         parameters: {
             query?: never;
@@ -30942,6 +31314,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObservabilitySettingsResponse"];
+                };
+            };
+            /** @description The request was refused. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The service could not complete it. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    apply_vertical_bundle_v1_organizations__org_id__bundles__bundle_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                bundle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyVerticalBundleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyVerticalBundleResponse"];
                 };
             };
             /** @description The request was refused. */

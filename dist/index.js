@@ -1,4 +1,4 @@
-export { AdaptersClient, } from './adapters.js';
+export { AdapterJobId, AdapterUuid, AdaptersClient, } from './adapters.js';
 export { ControlClient, } from './control.js';
 export { endpoints, callControl, } from './endpoints.js';
 export { ProsodyError, AuthenticationError, InsufficientCreditsError, RateLimitError, ValidationError, TimeoutError, ConnectionError, } from './errors.js';
