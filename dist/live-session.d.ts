@@ -13,6 +13,8 @@ export interface LiveSessionStartOptions {
     sessionId?: string;
     /** The capabilities this session runs. Omit for all of them. */
     capabilities?: ListeningCapability[];
+    /** Whether to track/persist cross-session speaker identity lineages (`track_speaker`). */
+    trackSpeaker?: boolean;
 }
 export interface LiveSessionOptions {
     apiKey: string;

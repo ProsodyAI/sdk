@@ -66,6 +66,7 @@ type RealtimeConnectOpts = {
     sourceOffsetMs?: number;
     chunkSeconds?: number;
     capabilities?: ListeningCapability[];
+    trackSpeaker?: boolean;
     WebSocketImpl?: typeof WebSocket;
 };
 /**

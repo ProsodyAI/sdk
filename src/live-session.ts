@@ -32,6 +32,8 @@ export interface LiveSessionStartOptions {
   sessionId?: string;
   /** The capabilities this session runs. Omit for all of them. */
   capabilities?: ListeningCapability[];
+  /** Whether to track/persist cross-session speaker identity lineages (`track_speaker`). */
+  trackSpeaker?: boolean;
 }
 
 export interface LiveSessionOptions {
@@ -152,6 +154,7 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
       sourceOffsetMs: startOpts.sourceOffsetMs,
       chunkSeconds: startOpts.chunkSeconds ?? 1,
       capabilities: startOpts.capabilities,
+      trackSpeaker: startOpts.trackSpeaker,
       WebSocketImpl: this.options.WebSocketImpl,
     };
 

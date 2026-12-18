@@ -53,6 +53,12 @@ export interface ProsodyRealtimeConfig {
    * the acoustic model, which is what a telephone line usually wants.
    */
   capabilities?: ListeningCapability[];
+  /**
+   * Whether the listening session tracks and persists cross-session speaker
+   * identity lineages (`track_speaker`). Defaults to the server default
+   * (`true`) when omitted; set `false` for read-only observers.
+   */
+  trackSpeaker?: boolean;
   /** WebSocket constructor. Inject in tests; defaults to global WebSocket. */
   WebSocketImpl?: typeof WebSocket;
 }
@@ -328,6 +334,9 @@ export class ProsodyRealtimeStream {
     }
     if (this.config.capabilities?.length) {
       config.capabilities = this.config.capabilities;
+    }
+    if (typeof this.config.trackSpeaker === 'boolean') {
+      config.track_speaker = this.config.trackSpeaker;
     }
     return config;
   }

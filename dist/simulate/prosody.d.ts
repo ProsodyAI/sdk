@@ -132,6 +132,8 @@ export interface ProsodyObserverOptions {
     readonly inputSampleRate?: number;
     readonly encoding?: RealtimeEncoding;
     readonly capabilities?: ListeningCapability[];
+    /** Whether to track/persist cross-session speaker identity lineages (`track_speaker`). */
+    readonly trackSpeaker?: boolean;
     readonly WebSocketImpl?: typeof WebSocket;
     readonly clockNowMs?: () => number;
 }

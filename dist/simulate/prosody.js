@@ -243,8 +243,13 @@ export class ProsodySsmObserver {
             sampleRate: REALTIME_SAMPLE_RATE,
             source: this.#options.source ?? 'simulate-sdk',
             capabilities: this.#options.capabilities,
+            trackSpeaker: this.#options.trackSpeaker,
             WebSocketImpl: this.#options.WebSocketImpl,
         }, {
+            onConfigAck: () => {
+                this.#connected = true;
+                this.#flushPendingPcm();
+            },
             onDirective: (event) => this.ingestEvent(event),
             onTranscriptUpdate: (event) => this.ingestEvent(event),
             onTranscriptRevision: (event) => this.ingestEvent(event),
@@ -291,8 +296,8 @@ export class ProsodySsmObserver {
         if (pcm.length === 0)
             return;
         const pcm16k = resamplePcm16(pcm, inputSampleRate, REALTIME_SAMPLE_RATE);
-        if (!this.#stream || this.#stream.readyState !== WebSocket.OPEN) {
-            if (this.#connectPromise && this.#pendingPcm.length < 256) {
+        if (!this.#connected || !this.#stream || this.#stream.readyState !== WebSocket.OPEN) {
+            if (!this.#connected && this.#connectPromise && this.#pendingPcm.length < 256) {
                 this.#pendingPcm.push(pcm16k);
             }
             return;
@@ -309,7 +314,7 @@ export class ProsodySsmObserver {
         if (this.#connectPromise) {
             await this.#connectPromise.catch(() => false);
         }
-        if (stream.readyState === WebSocket.OPEN) {
+        if (this.#connected && stream.readyState === WebSocket.OPEN) {
             if (this.#pcmStash.length > 0) {
                 try {
                     stream.sendAudio(this.#pcmStash);
@@ -841,7 +846,7 @@ export class ProsodySsmObserver {
         }
     }
     #flushPendingPcm() {
-        if (!this.#stream || this.#stream.readyState !== WebSocket.OPEN)
+        if (!this.#connected || !this.#stream || this.#stream.readyState !== WebSocket.OPEN)
             return;
         const queued = this.#pendingPcm;
         this.#pendingPcm = [];
@@ -850,7 +855,7 @@ export class ProsodySsmObserver {
         }
     }
     #enqueueAndEmit16k(chunk) {
-        if (!this.#stream || this.#stream.readyState !== WebSocket.OPEN)
+        if (!this.#connected || !this.#stream || this.#stream.readyState !== WebSocket.OPEN)
             return;
         const merged = new Int16Array(this.#pcmStash.length + chunk.length);
         merged.set(this.#pcmStash, 0);
