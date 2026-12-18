@@ -72,6 +72,24 @@ describe('caller role is not a committed voice', () => {
 });
 
 describe('late verified speaker evidence', () => {
+  it('keeps distinct same-lane turns separate and ignores a repeated onset', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe(word('caller', 'earlier', 160));
+    transcript.observe(word('unknown', 'later', 480));
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 80,
+      speaker_id: 'voice-a', is_agent: false });
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 400,
+      speaker_id: 'voice-a', is_agent: false });
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 400,
+      speaker_id: 'voice-a', is_agent: false });
+    transcript.observe({ type: 'prosodyai.identity_resolved', timestamp_ms: 640,
+      speaker_id: 'voice-a', person_id: 'person:a', verified: true });
+    expect(transcript.words().map((segment) =>
+      [segment.text, segment.speaker_id, segment.speaker_committed])).toEqual([
+      ['earlier', 'caller', false], ['later', 'voice-a', true],
+    ]);
+  });
+
   it('keeps a caller-role word crossing the verified onset unresolved', () => {
     const transcript = new RoomTranscript();
     transcript.observe({ type: 'prosodyai.transcript', speaker_id: 'caller',
