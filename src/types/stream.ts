@@ -138,15 +138,29 @@ export type SpeakerId2 = string | null;
 export type StartMs3 = number | null;
 export type Word = string | null;
 export type Words = TranscriptWord[];
+export type Authority = string | null;
+export type AuthorityId = string | null;
+export type CanonicalIpa = string | null;
+export type ContentSha256 = string | null;
 export type EndMs4 = number;
+export type EvidenceQuote = string | null;
 export type IsFinal2 = boolean;
+export type Origin = string | null;
+export type PegId = string | null;
 export type Provider2 = string;
+export type RawIpa = string | null;
+export type RawText = string | null;
+export type RecordVersion = string | null;
 export type ResultId2 = string;
+export type Rung = number | null;
 export type Segments1 = TranscriptSegment[];
 export type SessionId4 = string | null;
+export type SourceUri = string | null;
 export type SpeechFinal2 = boolean;
 export type StartMs4 = number;
 export type Streaming1 = boolean;
+export type SupportIds = string[] | null;
+export type TargetId = string | null;
 export type Type4 = "transcript_revision";
 export type Backend = string | null;
 export type DisplayName = string | null;
@@ -185,10 +199,12 @@ export type Text2 = string | null;
 export type Title = string | null;
 export type Valence2 = number | null;
 export type Memories = RecalledMoment[];
+export type PegId1 = string | null;
 export type PersonId2 = string;
 export type Preamble = string | null;
 export type ResolvedAtMs = number;
 export type Resumed = boolean;
+export type Rung1 = number | null;
 export type SessionId8 = string | null;
 export type SpeakerId5 = string;
 export type Type7 = "identity_resolved";
@@ -525,15 +541,29 @@ export interface TranscriptWord {
  * streamed words.
  */
 export interface TranscriptRevision {
+  authority?: Authority;
+  authority_id?: AuthorityId;
+  canonical_ipa?: CanonicalIpa;
+  content_sha256?: ContentSha256;
   end_ms?: EndMs4;
+  evidence_quote?: EvidenceQuote;
   is_final?: IsFinal2;
+  origin?: Origin;
+  peg_id?: PegId;
   provider?: Provider2;
+  raw_ipa?: RawIpa;
+  raw_text?: RawText;
+  record_version?: RecordVersion;
   result_id?: ResultId2;
+  rung?: Rung;
   segments?: Segments1;
   session_id?: SessionId4;
+  source_uri?: SourceUri;
   speech_final?: SpeechFinal2;
   start_ms?: StartMs4;
   streaming?: Streaming1;
+  support_ids?: SupportIds;
+  target_id?: TargetId;
   type?: Type4;
 }
 /**
@@ -568,10 +598,12 @@ export interface SpeakerProfiles {
 export interface IdentityResolved {
   display_name?: DisplayName1;
   memories?: Memories;
+  peg_id?: PegId1;
   person_id: PersonId2;
   preamble?: Preamble;
   resolved_at_ms: ResolvedAtMs;
   resumed?: Resumed;
+  rung?: Rung1;
   session_id?: SessionId8;
   speaker_id: SpeakerId5;
   type?: Type7;
