@@ -88,6 +88,7 @@ export class LiveSession {
             sourceOffsetMs: startOpts.sourceOffsetMs,
             chunkSeconds: startOpts.chunkSeconds ?? 1,
             capabilities: startOpts.capabilities,
+            trackSpeaker: startOpts.trackSpeaker,
             WebSocketImpl: this.options.WebSocketImpl,
         };
         const stream = new ProsodyRealtimeStream(config, {

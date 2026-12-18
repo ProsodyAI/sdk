@@ -209,6 +209,9 @@ export class ProsodyRealtimeStream {
         if (this.config.capabilities?.length) {
             config.capabilities = this.config.capabilities;
         }
+        if (typeof this.config.trackSpeaker === 'boolean') {
+            config.track_speaker = this.config.trackSpeaker;
+        }
         return config;
     }
     dispatch(event) {

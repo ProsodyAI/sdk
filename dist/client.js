@@ -348,6 +348,7 @@ export class ProsodyClient {
             sourceOffsetMs: options?.sourceOffsetMs,
             chunkSeconds: options?.chunkSeconds,
             capabilities: options?.capabilities,
+            trackSpeaker: options?.trackSpeaker,
             WebSocketImpl: options?.WebSocketImpl,
         }, handlers ?? {});
     }

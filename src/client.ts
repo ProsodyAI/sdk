@@ -118,6 +118,7 @@ type RealtimeConnectOpts = {
   sourceOffsetMs?: number;
   chunkSeconds?: number;
   capabilities?: ListeningCapability[];
+  trackSpeaker?: boolean;
   WebSocketImpl?: typeof WebSocket;
 };
 
@@ -738,6 +739,7 @@ export class ProsodyClient {
         sourceOffsetMs: options?.sourceOffsetMs,
         chunkSeconds: options?.chunkSeconds,
         capabilities: options?.capabilities,
+        trackSpeaker: options?.trackSpeaker,
         WebSocketImpl: options?.WebSocketImpl,
       },
       handlers ?? {},
