@@ -126,7 +126,7 @@ export declare class RoomTranscript {
     private verdicts;
     private revisionLog;
     private agentSpeakerIds;
-    private openWordResult;
+    private openWordResults;
     private wordResults;
     /** Feed one decoded room payload; events this model does not read are ignored. */
     observe(payload: unknown): void;

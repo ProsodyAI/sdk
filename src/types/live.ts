@@ -117,6 +117,8 @@ export interface TranscriptUpdateSegment {
   end_ms: number;
   speaker_id: string;
   text: string;
+  /** Causal 50 Hz acoustic IPA for this word when emitted by the model. */
+  ipa?: string;
   provider: string;
   result_id: string;
   is_final: boolean;

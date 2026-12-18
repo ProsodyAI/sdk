@@ -65,7 +65,7 @@ export class Conversation {
         }
         if (type === 'transcript_revision') {
             const revision = event;
-            this.segments = applyTranscriptRevisionToSegments(this.segments, revision.segments ?? [], revision.result_id ?? '', Number(revision.start_ms ?? 0), Number(revision.end_ms ?? 0));
+            this.segments = applyTranscriptRevisionToSegments(this.segments, revision.segments ?? [], revision.result_id ?? '', Number(revision.start_ms ?? 0), Number(revision.end_ms ?? 0), true);
             return this;
         }
         if (type === 'speaker_update') {
