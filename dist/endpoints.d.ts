@@ -271,6 +271,7 @@ export declare const endpoints: {
         job_id: string;
         kind: components["schemas"]["AdapterKind"];
         organization_id: string;
+        source_kind: components["schemas"]["AdapterSourceKind"];
         status: components["schemas"]["AdapterBuildStatus"];
         target_key: string;
         target_name: string;
@@ -286,6 +287,7 @@ export declare const endpoints: {
         job_id: string;
         kind: components["schemas"]["AdapterKind"];
         organization_id: string;
+        source_kind: components["schemas"]["AdapterSourceKind"];
         status: components["schemas"]["AdapterBuildStatus"];
         target_key: string;
         target_name: string;
@@ -302,7 +304,15 @@ export declare const endpoints: {
         goal: string;
         kind: components["schemas"]["AdapterKind"];
         organization_id: string;
+        plugin_metadata?: components["schemas"]["AdapterCompiledPluginMetadata"] | null;
+        registered_plugin_name?: string | null;
+        registered_plugin_version?: number | null;
+        registered_skill_name?: string | null;
+        registered_skill_version?: number | null;
         semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+        skill_metadata?: components["schemas"]["AdapterCompiledSkillMetadata"] | null;
+        source_kind: components["schemas"]["AdapterSourceKind"];
+        source_provenance?: components["schemas"]["AdapterSourceProvenance"] | null;
         status: components["schemas"]["AdapterBuildStatus"];
         target_key: string;
         target_name: string;
@@ -323,7 +333,15 @@ export declare const endpoints: {
         goal: string;
         kind: components["schemas"]["AdapterKind"];
         organization_id: string;
+        plugin_metadata?: components["schemas"]["AdapterCompiledPluginMetadata"] | null;
+        registered_plugin_name?: string | null;
+        registered_plugin_version?: number | null;
+        registered_skill_name?: string | null;
+        registered_skill_version?: number | null;
         semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+        skill_metadata?: components["schemas"]["AdapterCompiledSkillMetadata"] | null;
+        source_kind: components["schemas"]["AdapterSourceKind"];
+        source_provenance?: components["schemas"]["AdapterSourceProvenance"] | null;
         status: components["schemas"]["AdapterBuildStatus"];
         target_key: string;
         target_name: string;
@@ -339,6 +357,8 @@ export declare const endpoints: {
         canonical_url: string;
         connector_id: string;
         semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+        source_kind: components["schemas"]["AdapterSourceKind"];
+        source_provenance?: components["schemas"]["AdapterSourceProvenance"] | null;
         status: components["schemas"]["AdapterBuildStatus"];
         verification: components["schemas"]["AdapterVerificationReport"];
         version: number;
@@ -347,12 +367,16 @@ export declare const endpoints: {
         adapter_id: string;
         canonical_url: string;
         connector_id: string;
+        registered_plugin_name?: string | null;
+        registered_skill_name?: string | null;
         updated_agents: components["schemas"]["AdapterBoundAgentOut"][];
     }>;
     readonly deleteAdapter: Endpoint<{
         adapter_id: string;
         connector_id: string;
         deleted: boolean;
+        deleted_plugin_name?: string | null;
+        deleted_skill_name?: string | null;
     }>;
     readonly listKpiSchemas: Endpoint<{
         schemas: components["schemas"]["KpiSchemaOut"][];

@@ -607,6 +607,9 @@ export interface paths {
         /**
          * Publish Dynamic Adapter
          * @description Re-verify a sandbox-produced bundle, mint canonical ProsodyAI URL, and register it.
+         *
+         *     Automatically syncs org `control.connector` (`adp_<uuid>`), org `control.skill` (for `skill`
+         *     and repo-discovered skills), and org `control.plugin` (for `plugin` and repo-discovered plugins).
          */
         post: operations["publish_dynamic_adapter_v1_adapters_post"];
         delete?: never;
@@ -5225,6 +5228,10 @@ export interface components {
             canonical_url: string;
             /** Connector Id */
             connector_id: string;
+            /** Registered Plugin Name */
+            registered_plugin_name?: string | null;
+            /** Registered Skill Name */
+            registered_skill_name?: string | null;
             /**
              * Updated Agents
              * @default []
@@ -5259,6 +5266,81 @@ export interface components {
          * @enum {string}
          */
         AdapterBuildStatus: "pending" | "synthesizing" | "verifying" | "verified" | "failed" | "revoked";
+        /** AdapterCompiledPluginMetadata */
+        AdapterCompiledPluginMetadata: {
+            /**
+             * Bundled Skills
+             * @default []
+             */
+            bundled_skills: string[];
+            /** Description */
+            description: string;
+            /** Display Name */
+            display_name: string;
+            /** Name */
+            name: string;
+            /** Package Name */
+            package_name?: string | null;
+            /** Package Version */
+            package_version?: string | null;
+            /** Plugin Ref */
+            plugin_ref?: string | null;
+            /**
+             * Register Org Plugin
+             * @default true
+             */
+            register_org_plugin: boolean;
+        };
+        /** AdapterCompiledSkillMetadata */
+        AdapterCompiledSkillMetadata: {
+            /**
+             * Allowed Tools
+             * @default []
+             */
+            allowed_tools: string[];
+            /** Description */
+            description: string;
+            /** Instructions */
+            instructions: string;
+            /** Name */
+            name: string;
+            /**
+             * Register Org Skill
+             * @default true
+             */
+            register_org_skill: boolean;
+            /**
+             * Triggers
+             * @default []
+             */
+            triggers: string[];
+            /**
+             * Variables
+             * @default []
+             */
+            variables: string[];
+        };
+        /** AdapterDeclaredTool */
+        AdapterDeclaredTool: {
+            /** Description */
+            description: string;
+            /**
+             * Effect
+             * @default read
+             * @enum {string}
+             */
+            effect: "read" | "write";
+            /** Method */
+            method?: ("GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD") | null;
+            /** Name */
+            name: string;
+            /** Parameters */
+            parameters?: {
+                [key: string]: unknown;
+            } | null;
+            /** Path Template */
+            path_template?: string | null;
+        };
         /** AdapterDeleteResponse */
         AdapterDeleteResponse: {
             /** Adapter Id */
@@ -5270,6 +5352,10 @@ export interface components {
              * @default true
              */
             deleted: boolean;
+            /** Deleted Plugin Name */
+            deleted_plugin_name?: string | null;
+            /** Deleted Skill Name */
+            deleted_skill_name?: string | null;
         };
         /**
          * AdapterDeonticModality
@@ -5348,6 +5434,11 @@ export interface components {
          * @enum {string}
          */
         AdapterMethod: "lora" | "dora";
+        /**
+         * AdapterOperationProtocol
+         * @enum {string}
+         */
+        AdapterOperationProtocol: "http" | "mcp_jsonrpc" | "skill_directive";
         /** AdapterOperationSpec */
         AdapterOperationSpec: {
             /**
@@ -5363,6 +5454,8 @@ export interface components {
             error_mappings: components["schemas"]["AdapterErrorMappingSpec"][];
             /** Idempotency Header */
             idempotency_header?: string | null;
+            /** Mcp Tool Name */
+            mcp_tool_name?: string | null;
             method: components["schemas"]["AdapterHttpMethod"];
             /**
              * Path Params
@@ -5371,6 +5464,8 @@ export interface components {
             path_params: string[];
             /** Path Template */
             path_template: string;
+            /** @default http */
+            protocol: components["schemas"]["AdapterOperationProtocol"];
             /**
              * Query Params
              * @default []
@@ -5388,6 +5483,28 @@ export interface components {
              * @default 10000
              */
             timeout_ms: number;
+        };
+        /** AdapterPluginSource */
+        AdapterPluginSource: {
+            /** Manifest */
+            manifest?: string | {
+                [key: string]: unknown;
+            } | null;
+            /** Package Name */
+            package_name?: string | null;
+            /** Package Version */
+            package_version?: string | null;
+            /** Plugin Name */
+            plugin_name?: string | null;
+            /** Plugin Ref */
+            plugin_ref?: string | null;
+            /**
+             * Register Org Plugin
+             * @default true
+             */
+            register_org_plugin: boolean;
+            /** Upstream Mcp Url */
+            upstream_mcp_url?: string | null;
         };
         /** AdapterProvisionJobOut */
         AdapterProvisionJobOut: {
@@ -5411,6 +5528,8 @@ export interface components {
             kind: components["schemas"]["AdapterKind"];
             /** Organization Id */
             organization_id: string;
+            /** @default connector */
+            source_kind: components["schemas"]["AdapterSourceKind"];
             status: components["schemas"]["AdapterBuildStatus"];
             /** Target Key */
             target_key: string;
@@ -5424,7 +5543,7 @@ export interface components {
         };
         /**
          * AdapterProvisionRequest
-         * @description Structured customer intent for offline sandbox adapter synthesis.
+         * @description Structured customer intent for offline sandbox adapter synthesis across all four sources.
          *
          *     Strictly forbids raw user-typed ProsodyAI URLs (`extra="forbid"`).
          */
@@ -5440,7 +5559,7 @@ export interface components {
              */
             doc_excerpts: components["schemas"]["AdapterDocExcerpt"][];
             /** Domain */
-            domain: string;
+            domain?: string | null;
             /** Goal */
             goal: string;
             /** @default mcp_bridge */
@@ -5449,6 +5568,7 @@ export interface components {
             openapi_spec?: string | {
                 [key: string]: unknown;
             } | null;
+            plugin_source?: components["schemas"]["AdapterPluginSource"] | null;
             /** Provider Hint */
             provider_hint?: string | null;
             /**
@@ -5456,6 +5576,10 @@ export interface components {
              * @default false
              */
             read_only_only: boolean;
+            repository_source?: components["schemas"]["AdapterRepositorySource"] | null;
+            skill_source?: components["schemas"]["AdapterSkillSource"] | null;
+            /** @default connector */
+            source_kind: components["schemas"]["AdapterSourceKind"];
             /** Target Key */
             target_key?: string | null;
             /** Target Name */
@@ -5470,7 +5594,10 @@ export interface components {
          */
         AdapterPublishRequest: {
             auth?: components["schemas"]["AdapterAuthBinding"];
-            /** Domain */
+            /**
+             * Domain
+             * @default
+             */
             domain: string;
             /** Generated Code */
             generated_code: string;
@@ -5481,14 +5608,22 @@ export interface components {
             kind: components["schemas"]["AdapterKind"];
             /** Manifest Json */
             manifest_json: string;
+            plugin_metadata?: components["schemas"]["AdapterCompiledPluginMetadata"] | null;
             semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+            skill_metadata?: components["schemas"]["AdapterCompiledSkillMetadata"] | null;
+            /** @default connector */
+            source_kind: components["schemas"]["AdapterSourceKind"];
+            source_provenance?: components["schemas"]["AdapterSourceProvenance"] | null;
             /** Target Key */
             target_key: string;
             /** Target Name */
             target_name: string;
             /** Tools */
             tools: components["schemas"]["AdapterToolSpec"][];
-            /** Upstream Base Url */
+            /**
+             * Upstream Base Url
+             * @default
+             */
             upstream_base_url: string;
             verification: components["schemas"]["AdapterVerificationReport"];
         };
@@ -5527,7 +5662,20 @@ export interface components {
             kind: components["schemas"]["AdapterKind"];
             /** Organization Id */
             organization_id: string;
+            plugin_metadata?: components["schemas"]["AdapterCompiledPluginMetadata"] | null;
+            /** Registered Plugin Name */
+            registered_plugin_name?: string | null;
+            /** Registered Plugin Version */
+            registered_plugin_version?: number | null;
+            /** Registered Skill Name */
+            registered_skill_name?: string | null;
+            /** Registered Skill Version */
+            registered_skill_version?: number | null;
             semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+            skill_metadata?: components["schemas"]["AdapterCompiledSkillMetadata"] | null;
+            /** @default connector */
+            source_kind: components["schemas"]["AdapterSourceKind"];
+            source_provenance?: components["schemas"]["AdapterSourceProvenance"] | null;
             status: components["schemas"]["AdapterBuildStatus"];
             /** Target Key */
             target_key: string;
@@ -5551,6 +5699,28 @@ export interface components {
              * @default 1
              */
             version: number;
+        };
+        /** AdapterRepositorySource */
+        AdapterRepositorySource: {
+            /** Auth Secret Ref */
+            auth_secret_ref?: string | null;
+            /** Commit Sha */
+            commit_sha?: string | null;
+            /** Ref */
+            ref?: string | null;
+            /** Repo Name */
+            repo_name?: string | null;
+            /** Repo Owner */
+            repo_owner?: string | null;
+            /** Repo Url */
+            repo_url?: string | null;
+            /**
+             * Snapshot Files
+             * @default []
+             */
+            snapshot_files: components["schemas"]["AdapterSourceFile"][];
+            /** Subpath */
+            subpath?: string | null;
         };
         /**
          * AdapterRuleStrength
@@ -5619,6 +5789,87 @@ export interface components {
          * @enum {string}
          */
         AdapterSensitivity: "standard" | "pii" | "financial" | "privileged_write";
+        /** AdapterSkillSource */
+        AdapterSkillSource: {
+            /**
+             * Allowed Tools
+             * @default []
+             */
+            allowed_tools: string[];
+            /**
+             * Declared Tools
+             * @default []
+             */
+            declared_tools: components["schemas"]["AdapterDeclaredTool"][];
+            /** Description */
+            description?: string | null;
+            /**
+             * Files
+             * @default []
+             */
+            files: components["schemas"]["AdapterSourceFile"][];
+            /** Instructions */
+            instructions?: string | null;
+            /**
+             * Register Org Skill
+             * @default true
+             */
+            register_org_skill: boolean;
+            /** Skill Markdown */
+            skill_markdown?: string | null;
+            /** Skill Name */
+            skill_name?: string | null;
+            /**
+             * Triggers
+             * @default []
+             */
+            triggers: string[];
+        };
+        /** AdapterSourceFile */
+        AdapterSourceFile: {
+            /** Content */
+            content: string;
+            /** Path */
+            path: string;
+        };
+        /**
+         * AdapterSourceKind
+         * @enum {string}
+         */
+        AdapterSourceKind: "connector" | "plugin" | "skill" | "repository";
+        /** AdapterSourceProvenance */
+        AdapterSourceProvenance: {
+            /** Commit Sha */
+            commit_sha?: string | null;
+            /**
+             * Discovered Files
+             * @default []
+             */
+            discovered_files: string[];
+            /** Inspected At */
+            inspected_at?: string | null;
+            /** Package Name */
+            package_name?: string | null;
+            /** Package Version */
+            package_version?: string | null;
+            /** Plugin Name */
+            plugin_name?: string | null;
+            /** Ref */
+            ref?: string | null;
+            /** Repo Name */
+            repo_name?: string | null;
+            /** Repo Owner */
+            repo_owner?: string | null;
+            /** Repo Url */
+            repo_url?: string | null;
+            /** Skill Name */
+            skill_name?: string | null;
+            source_kind: components["schemas"]["AdapterSourceKind"];
+            /** Source Ref */
+            source_ref: string;
+            /** Subpath */
+            subpath?: string | null;
+        };
         /** AdapterTargetBinding */
         AdapterTargetBinding: {
             /** Baseten Target */
@@ -5702,7 +5953,7 @@ export interface components {
          * AdapterVerificationCheckName
          * @enum {string}
          */
-        AdapterVerificationCheckName: "sandbox_isolation" | "syntax_compile" | "schema_contract" | "ssrf_public_https" | "secret_leak_scan" | "error_mapping" | "idempotency_timeout" | "semantic_policy" | "readonly_probe";
+        AdapterVerificationCheckName: "sandbox_isolation" | "source_safety" | "syntax_compile" | "schema_contract" | "ssrf_public_https" | "secret_leak_scan" | "error_mapping" | "idempotency_timeout" | "semantic_policy" | "readonly_probe";
         /** AdapterVerificationReport */
         AdapterVerificationReport: {
             /** Bundle Sha256 */
@@ -5738,6 +5989,9 @@ export interface components {
             /** Connector Id */
             connector_id: string;
             semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
+            /** @default connector */
+            source_kind: components["schemas"]["AdapterSourceKind"];
+            source_provenance?: components["schemas"]["AdapterSourceProvenance"] | null;
             status: components["schemas"]["AdapterBuildStatus"];
             verification: components["schemas"]["AdapterVerificationReport"];
             /** Version */
