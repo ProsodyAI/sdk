@@ -111,6 +111,20 @@ export interface TranscriptRevisionEvent extends ProsodyEventEnvelope<'transcrip
     end_ms: number;
     is_final: boolean;
     speech_final: boolean;
+    origin?: string | null;
+    authority_id?: string | null;
+    source_uri?: string | null;
+    content_sha256?: string | null;
+    record_version?: string | null;
+    rung?: number | null;
+    peg_id?: string | null;
+    target_id?: string | null;
+    authority?: string | null;
+    raw_text?: string | null;
+    raw_ipa?: string | null;
+    canonical_ipa?: string | null;
+    evidence_quote?: string | null;
+    support_ids?: string[] | null;
     segments: TranscriptUpdateSegment[];
 }
 /** Committed identity-lane attribution for one live interval. */
@@ -136,6 +150,8 @@ export interface SpeakerProfilesEvent extends ProsodyEventEnvelope<'speaker_prof
 /** Committed person resolution, with the person's recalled δ_t moments attached. */
 export type IdentityResolvedEvent = Omit<IdentityResolved, 'type'> & {
     type: 'identity_resolved';
+    peg_id?: string | null;
+    rung?: number | null;
     generation?: number;
     seq?: number;
 };

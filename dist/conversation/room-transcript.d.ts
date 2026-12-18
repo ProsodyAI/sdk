@@ -6,7 +6,9 @@ export declare const UNKNOWN_SPEAKER_ID = "unknown";
 /** Speech slot fallback uses a role label before the listening model attributes a voice. */
 export declare const UNVERIFIED_CALLER_ROLE = "caller";
 export declare const ROOM_TRANSCRIPT_EVENT = "prosodyai.transcript";
+export declare const ROOM_TRANSCRIPT_REVISION_EVENT = "prosodyai.transcript_revision";
 export declare const ROOM_SPEAKER_CHANGE_EVENT = "prosodyai.speaker_change";
+export declare const ROOM_IDENTITY_EVENT = "prosodyai.identity";
 export declare const ROOM_IDENTITY_RESOLVED_EVENT = "prosodyai.identity_resolved";
 export declare const ROOM_SPEAKER_VERDICT_EVENT = "prosodyai.speaker_verdict";
 /**
@@ -20,6 +22,7 @@ export type RoomTranscriptDelta = {
     start_ms: number;
     end_ms: number;
     final: boolean;
+    ipa?: string;
 };
 export type RoomTranscriptEvent = {
     type: typeof ROOM_TRANSCRIPT_EVENT;
@@ -27,6 +30,29 @@ export type RoomTranscriptEvent = {
     deltas: RoomTranscriptDelta[];
     speaker_authority?: 'unverified';
     source_speaker_id?: string;
+};
+/** A source-backed Rung-4 revision replacing settled words in `[start_ms, end_ms)`. */
+export type RoomTranscriptRevisionEvent = {
+    type: typeof ROOM_TRANSCRIPT_REVISION_EVENT;
+    speaker_id: string;
+    start_ms: number;
+    end_ms: number;
+    result_id: string;
+    deltas: RoomTranscriptDelta[];
+    origin: string;
+    authority_id: string;
+    source_uri: string;
+    content_sha256: string;
+    record_version: string;
+    rung?: number | null;
+    peg_id?: string | null;
+    target_id?: string | null;
+    authority?: string | null;
+    raw_text?: string | null;
+    raw_ipa?: string | null;
+    canonical_ipa?: string | null;
+    evidence_quote?: string | null;
+    support_ids?: string[];
 };
 /** Exact membership verdict for one bound turn on the session audio clock. */
 export type RoomSpeakerVerdictEvent = {
@@ -37,6 +63,10 @@ export type RoomSpeakerVerdictEvent = {
     source_speaker_id: string;
     speaker_id: string;
     authority: 'verified' | 'held';
+    peg_id?: string | null;
+    rung?: number | null;
+    display_name?: string | null;
+    resumed?: boolean | null;
 };
 /** Sortformer moved the caller surface; `timestamp_ms` is the new voice's onset. */
 export type RoomSpeakerChangeEvent = {
@@ -45,15 +75,30 @@ export type RoomSpeakerChangeEvent = {
     speaker_id: string;
     is_agent: boolean;
 };
+/** Mid-call identity announcement carrying `resumed` and optional Rung-4 name. */
+export type RoomIdentityEvent = {
+    type: typeof ROOM_IDENTITY_EVENT;
+    speaker_id: string;
+    person_id: string;
+    display_name: string | null;
+    resumed: boolean;
+    resolved_at_ms: number;
+    peg_id?: string | null;
+    rung?: number | null;
+};
 /** Verified membership settles the currently open lane through this audio time. */
 export type RoomIdentityResolvedEvent = {
     type: typeof ROOM_IDENTITY_RESOLVED_EVENT;
     timestamp_ms: number;
     speaker_id: string;
     person_id: string | null;
+    display_name?: string | null;
     verified: boolean;
+    peg_id?: string | null;
+    rung?: number | null;
+    resumed?: boolean | null;
 };
-export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent | RoomIdentityResolvedEvent | RoomSpeakerVerdictEvent;
+export type RoomTranscriptInput = RoomTranscriptEvent | RoomTranscriptRevisionEvent | RoomSpeakerChangeEvent | RoomIdentityEvent | RoomIdentityResolvedEvent | RoomSpeakerVerdictEvent;
 /**
  * Decode one room data-topic payload into the events this model reads, or
  * null for any other event type or a malformed one.
@@ -79,11 +124,14 @@ export declare class RoomTranscript {
     private onsets;
     private verified;
     private verdicts;
+    private revisionLog;
     private agentSpeakerIds;
     private openWordResult;
     private wordResults;
     /** Feed one decoded room payload; events this model does not read are ignored. */
     observe(payload: unknown): void;
+    /** Every applied Rung-4 transcript revision observed on the room topic. */
+    revisions(): RoomTranscriptRevisionEvent[];
     /**
      * Every held segment, agent lines included, in session-clock order.
      * Unattributed words retain their label until a covering model span or
@@ -104,6 +152,7 @@ export declare class RoomTranscript {
     agentText(): string;
     private isAgent;
     private transcript;
+    private transcriptRevision;
     private speakerChange;
     private identityResolved;
     private speakerVerdict;

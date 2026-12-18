@@ -1,5 +1,6 @@
 import {
   applyCommittedSpans,
+  applyTranscriptRevisionToSegments,
   mergeTranscriptUpdateSegments,
   type CommittedSpan,
 } from './transcript-merge.js';
@@ -13,7 +14,9 @@ export const UNKNOWN_SPEAKER_ID = 'unknown';
 export const UNVERIFIED_CALLER_ROLE = 'caller';
 
 export const ROOM_TRANSCRIPT_EVENT = 'prosodyai.transcript';
+export const ROOM_TRANSCRIPT_REVISION_EVENT = 'prosodyai.transcript_revision';
 export const ROOM_SPEAKER_CHANGE_EVENT = 'prosodyai.speaker_change';
+export const ROOM_IDENTITY_EVENT = 'prosodyai.identity';
 export const ROOM_IDENTITY_RESOLVED_EVENT = 'prosodyai.identity_resolved';
 export const ROOM_SPEAKER_VERDICT_EVENT = 'prosodyai.speaker_verdict';
 /** The words on a room's data topic come from the ProsodyAI deployment. */
@@ -30,6 +33,7 @@ export type RoomTranscriptDelta = {
   start_ms: number;
   end_ms: number;
   final: boolean;
+  ipa?: string;
 };
 
 export type RoomTranscriptEvent = {
@@ -38,6 +42,30 @@ export type RoomTranscriptEvent = {
   deltas: RoomTranscriptDelta[];
   speaker_authority?: 'unverified';
   source_speaker_id?: string;
+};
+
+/** A source-backed Rung-4 revision replacing settled words in `[start_ms, end_ms)`. */
+export type RoomTranscriptRevisionEvent = {
+  type: typeof ROOM_TRANSCRIPT_REVISION_EVENT;
+  speaker_id: string;
+  start_ms: number;
+  end_ms: number;
+  result_id: string;
+  deltas: RoomTranscriptDelta[];
+  origin: string;
+  authority_id: string;
+  source_uri: string;
+  content_sha256: string;
+  record_version: string;
+  rung?: number | null;
+  peg_id?: string | null;
+  target_id?: string | null;
+  authority?: string | null;
+  raw_text?: string | null;
+  raw_ipa?: string | null;
+  canonical_ipa?: string | null;
+  evidence_quote?: string | null;
+  support_ids?: string[];
 };
 
 /** Exact membership verdict for one bound turn on the session audio clock. */
@@ -49,6 +77,10 @@ export type RoomSpeakerVerdictEvent = {
   source_speaker_id: string;
   speaker_id: string;
   authority: 'verified' | 'held';
+  peg_id?: string | null;
+  rung?: number | null;
+  display_name?: string | null;
+  resumed?: boolean | null;
 };
 
 /** Sortformer moved the caller surface; `timestamp_ms` is the new voice's onset. */
@@ -59,16 +91,38 @@ export type RoomSpeakerChangeEvent = {
   is_agent: boolean;
 };
 
+/** Mid-call identity announcement carrying `resumed` and optional Rung-4 name. */
+export type RoomIdentityEvent = {
+  type: typeof ROOM_IDENTITY_EVENT;
+  speaker_id: string;
+  person_id: string;
+  display_name: string | null;
+  resumed: boolean;
+  resolved_at_ms: number;
+  peg_id?: string | null;
+  rung?: number | null;
+};
+
 /** Verified membership settles the currently open lane through this audio time. */
 export type RoomIdentityResolvedEvent = {
   type: typeof ROOM_IDENTITY_RESOLVED_EVENT;
   timestamp_ms: number;
   speaker_id: string;
   person_id: string | null;
+  display_name?: string | null;
   verified: boolean;
+  peg_id?: string | null;
+  rung?: number | null;
+  resumed?: boolean | null;
 };
 
-export type RoomTranscriptInput = RoomTranscriptEvent | RoomSpeakerChangeEvent | RoomIdentityResolvedEvent | RoomSpeakerVerdictEvent;
+export type RoomTranscriptInput =
+  | RoomTranscriptEvent
+  | RoomTranscriptRevisionEvent
+  | RoomSpeakerChangeEvent
+  | RoomIdentityEvent
+  | RoomIdentityResolvedEvent
+  | RoomSpeakerVerdictEvent;
 
 type RoomSegment = LiveSegment & {
   sourceSpeakerId: string | null;
@@ -83,6 +137,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function finiteNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function optionalInt(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
+}
+
+function optionalStringArray(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
 }
 
 /**
@@ -105,12 +172,73 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
       const startMs = finiteNumber(entry.start_ms);
       const endMs = finiteNumber(entry.end_ms);
       if (startMs === null || endMs === null) return null;
-      deltas.push({ text: entry.text, start_ms: startMs, end_ms: endMs, final: entry.final !== false });
+      const ipa = optionalString(entry.ipa);
+      deltas.push({
+        text: entry.text,
+        start_ms: startMs,
+        end_ms: endMs,
+        final: entry.final !== false,
+        ...(ipa ? { ipa } : {}),
+      });
     }
     return { type: ROOM_TRANSCRIPT_EVENT, speaker_id: speakerId, deltas,
       ...(authority === 'unverified' ? { speaker_authority: authority } : {}),
       ...(typeof sourceSpeakerId === 'string' && authority === 'unverified'
         ? { source_speaker_id: sourceSpeakerId } : {}) };
+  }
+  if (payload.type === ROOM_TRANSCRIPT_REVISION_EVENT) {
+    const speakerId = optionalString(payload.speaker_id);
+    const startMs = finiteNumber(payload.start_ms);
+    const endMs = finiteNumber(payload.end_ms);
+    const resultId = optionalString(payload.result_id);
+    const origin = optionalString(payload.origin);
+    const authorityId = optionalString(payload.authority_id);
+    const sourceUri = optionalString(payload.source_uri);
+    const contentSha256 = optionalString(payload.content_sha256);
+    const recordVersion = optionalString(payload.record_version);
+    if (!speakerId || startMs === null || endMs === null || endMs <= startMs
+      || !resultId || !origin || !authorityId || !sourceUri || !contentSha256 || !recordVersion
+      || !Array.isArray(payload.deltas) || payload.deltas.length === 0) return null;
+    const deltas: RoomTranscriptDelta[] = [];
+    for (const entry of payload.deltas) {
+      if (!isRecord(entry) || typeof entry.text !== 'string' || entry.final !== true) return null;
+      const dStart = finiteNumber(entry.start_ms);
+      const dEnd = finiteNumber(entry.end_ms);
+      if (dStart === null || dEnd === null || dStart < startMs || dEnd > endMs || dEnd <= dStart) return null;
+      const ipa = optionalString(entry.ipa);
+      deltas.push({ text: entry.text, start_ms: dStart, end_ms: dEnd, final: true, ...(ipa ? { ipa } : {}) });
+    }
+    const rung = optionalInt(payload.rung);
+    const pegId = optionalString(payload.peg_id);
+    const targetId = optionalString(payload.target_id);
+    const authority = optionalString(payload.authority);
+    const rawText = optionalString(payload.raw_text);
+    const rawIpa = optionalString(payload.raw_ipa);
+    const canonicalIpa = optionalString(payload.canonical_ipa);
+    const evidenceQuote = optionalString(payload.evidence_quote);
+    const supportIds = optionalStringArray(payload.support_ids);
+    return {
+      type: ROOM_TRANSCRIPT_REVISION_EVENT,
+      speaker_id: speakerId,
+      start_ms: startMs,
+      end_ms: endMs,
+      result_id: resultId,
+      deltas,
+      origin,
+      authority_id: authorityId,
+      source_uri: sourceUri,
+      content_sha256: contentSha256,
+      record_version: recordVersion,
+      ...(rung !== undefined ? { rung } : {}),
+      ...(pegId ? { peg_id: pegId } : {}),
+      ...(targetId ? { target_id: targetId } : {}),
+      ...(authority ? { authority } : {}),
+      ...(rawText ? { raw_text: rawText } : {}),
+      ...(rawIpa ? { raw_ipa: rawIpa } : {}),
+      ...(canonicalIpa ? { canonical_ipa: canonicalIpa } : {}),
+      ...(evidenceQuote ? { evidence_quote: evidenceQuote } : {}),
+      ...(supportIds ? { support_ids: supportIds } : {}),
+    };
   }
   if (payload.type === ROOM_SPEAKER_VERDICT_EVENT) {
     const startMs = finiteNumber(payload.start_ms);
@@ -123,10 +251,18 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
       || startMs === null || endMs === null || startMs < 0 || endMs <= startMs
       || !Number.isInteger(startMs) || !Number.isInteger(endMs)
       || (payload.authority !== 'verified' && payload.authority !== 'held')) return null;
+    const pegId = optionalString(payload.peg_id);
+    const rung = optionalInt(payload.rung);
+    const displayName = optionalString(payload.display_name);
+    const resumed = typeof payload.resumed === 'boolean' ? payload.resumed : undefined;
     return { type: ROOM_SPEAKER_VERDICT_EVENT, session_id: payload.session_id,
       start_ms: startMs, end_ms: endMs, source_speaker_id: payload.source_speaker_id,
       speaker_id: payload.speaker_id,
-      authority: payload.authority };
+      authority: payload.authority,
+      ...(pegId ? { peg_id: pegId } : {}),
+      ...(rung !== undefined ? { rung } : {}),
+      ...(displayName ? { display_name: displayName } : {}),
+      ...(resumed !== undefined ? { resumed } : {}) };
   }
   if (payload.type === ROOM_SPEAKER_CHANGE_EVENT) {
     const timestampMs = finiteNumber(payload.timestamp_ms);
@@ -138,6 +274,24 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
       is_agent: payload.is_agent === true,
     };
   }
+  if (payload.type === ROOM_IDENTITY_EVENT) {
+    const resolvedAtMs = finiteNumber(payload.resolved_at_ms);
+    const speakerId = optionalString(payload.speaker_id);
+    const personId = optionalString(payload.person_id);
+    if (resolvedAtMs === null || !speakerId || !personId || typeof payload.resumed !== 'boolean') return null;
+    const pegId = optionalString(payload.peg_id);
+    const rung = optionalInt(payload.rung);
+    return {
+      type: ROOM_IDENTITY_EVENT,
+      speaker_id: speakerId,
+      person_id: personId,
+      display_name: optionalString(payload.display_name) ?? null,
+      resumed: payload.resumed,
+      resolved_at_ms: resolvedAtMs,
+      ...(pegId ? { peg_id: pegId } : {}),
+      ...(rung !== undefined ? { rung } : {}),
+    };
+  }
   if (payload.type === ROOM_IDENTITY_RESOLVED_EVENT) {
     const timestampMs = finiteNumber(payload.timestamp_ms);
     const personId = payload.person_id;
@@ -146,12 +300,20 @@ export function parseRoomTranscriptInput(payload: unknown): RoomTranscriptInput 
       || typeof payload.speaker_id !== 'string'
       || (personId !== null && typeof personId !== 'string')
     ) return null;
+    const pegId = optionalString(payload.peg_id);
+    const rung = optionalInt(payload.rung);
+    const displayName = optionalString(payload.display_name);
+    const resumed = typeof payload.resumed === 'boolean' ? payload.resumed : undefined;
     return {
       type: ROOM_IDENTITY_RESOLVED_EVENT,
       timestamp_ms: timestampMs,
       speaker_id: payload.speaker_id,
       person_id: personId,
+      ...(displayName !== undefined ? { display_name: displayName } : {}),
       verified: payload.verified === true,
+      ...(pegId ? { peg_id: pegId } : {}),
+      ...(rung !== undefined ? { rung } : {}),
+      ...(resumed !== undefined ? { resumed } : {}),
     };
   }
   return null;
@@ -177,6 +339,7 @@ export class RoomTranscript {
   private onsets: RoomSpeakerChangeEvent[] = [];
   private verified: RoomIdentityResolvedEvent[] = [];
   private verdicts: RoomSpeakerVerdictEvent[] = [];
+  private revisionLog: RoomTranscriptRevisionEvent[] = [];
   private agentSpeakerIds = new Set<string>([normalizeSpeakerId(AGENT_SPEAKER_ID)]);
   private openWordResult: string | null = null;
   private wordResults = 0;
@@ -186,9 +349,16 @@ export class RoomTranscript {
     const event = parseRoomTranscriptInput(payload);
     if (event === null) return;
     if (event.type === ROOM_TRANSCRIPT_EVENT) this.transcript(event);
+    else if (event.type === ROOM_TRANSCRIPT_REVISION_EVENT) this.transcriptRevision(event);
     else if (event.type === ROOM_SPEAKER_CHANGE_EVENT) this.speakerChange(event);
+    else if (event.type === ROOM_IDENTITY_EVENT) return;
     else if (event.type === ROOM_IDENTITY_RESOLVED_EVENT) this.identityResolved(event);
     else this.speakerVerdict(event);
+  }
+
+  /** Every applied Rung-4 transcript revision observed on the room topic. */
+  revisions(): RoomTranscriptRevisionEvent[] {
+    return [...this.revisionLog];
   }
 
   /**
@@ -298,6 +468,42 @@ export class RoomTranscript {
         delta.final,
       ) as RoomSegment[];
     }
+  }
+
+  private transcriptRevision(event: RoomTranscriptRevisionEvent): void {
+    const overlapping = this.segments.filter((segment) =>
+      segment.start_ms < event.end_ms && segment.end_ms > event.start_ms);
+    const covered = overlapping.filter((segment) => segment.explicitUnverified);
+    const sharedSource = covered.length > 0 && covered.length === overlapping.length
+      && covered[0]!.sourceSpeakerId !== null
+      && covered.every((segment) => segment.sourceSpeakerId === covered[0]!.sourceSpeakerId)
+      ? covered[0]!.sourceSpeakerId : null;
+    const held = covered.some((segment) => segment.verdictAuthority === 'held');
+    const attributed = isKnownSpeaker(event.speaker_id);
+    const incoming: RoomSegment[] = event.deltas.map((delta) => this.applyVerdicts({
+      start_ms: delta.start_ms,
+      end_ms: delta.end_ms,
+      text: delta.text,
+      speaker_id: covered.length > 0 ? UNKNOWN_SPEAKER_ID
+        : attributed ? event.speaker_id : UNKNOWN_SPEAKER_ID,
+      provider: ROOM_PROVIDER,
+      result_id: event.result_id,
+      is_final: true,
+      speaker_committed: covered.length === 0 && attributed,
+      sourceSpeakerId: sharedSource,
+      explicitUnverified: covered.length > 0,
+      verdictAuthority: held ? 'held' : null,
+      verdictSpeakerId: null,
+    }));
+    this.segments = applyTranscriptRevisionToSegments(
+      this.segments,
+      incoming,
+      event.result_id,
+      event.start_ms,
+      event.end_ms,
+    ) as RoomSegment[];
+    this.revisionLog.push(event);
+    if (this.revisionLog.length > 256) this.revisionLog = this.revisionLog.slice(-256);
   }
 
   private speakerChange(event: RoomSpeakerChangeEvent): void {
