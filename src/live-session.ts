@@ -12,13 +12,19 @@ import {
   type TranscribeOptions,
 } from './transcription.js';
 import type {
+  BargeInEvent,
   DirectiveEvent,
   IdentityResolvedEvent,
+  LiveEntitySpanEvent,
+  LiveIntonationPhraseEvent,
+  LiveProminenceEvent,
   MomentRecordEvent,
   ProsodyEvent,
   SessionEndEvent,
   SpeakerProfile,
+  StateDeltaEvent,
   SynthesisReferenceStatusEvent,
+  TurnBoundaryEvent,
 } from './types.js';
 
 export interface LiveSessionStartOptions {
@@ -63,6 +69,12 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
   private _speakerProfiles: SpeakerProfile[] = [];
   private _identities = new Map<string, IdentityResolvedEvent>();
   private _momentRecords: MomentRecordEvent[] = [];
+  private _turnBoundaries: TurnBoundaryEvent[] = [];
+  private _bargeIns: BargeInEvent[] = [];
+  private _stateDeltas: StateDeltaEvent[] = [];
+  private _entitySpans: LiveEntitySpanEvent[] = [];
+  private _intonationPhrases: LiveIntonationPhraseEvent[] = [];
+  private _prominences: LiveProminenceEvent[] = [];
   private _synthesisReferences = new Map<string, SynthesisReferenceStatusEvent>();
   private _sessionEnd: SessionEndEvent | null = null;
   private _started = false;
@@ -109,6 +121,36 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
     return this._momentRecords;
   }
 
+  /** Committed `turn_boundary` conversation events observed during this session. */
+  get turnBoundaries(): readonly TurnBoundaryEvent[] {
+    return this._turnBoundaries;
+  }
+
+  /** Committed `barge_in` conversation events observed during this session. */
+  get bargeIns(): readonly BargeInEvent[] {
+    return this._bargeIns;
+  }
+
+  /** Committed `state_delta` conversation events observed during this session. */
+  get stateDeltas(): readonly StateDeltaEvent[] {
+    return this._stateDeltas;
+  }
+
+  /** Committed `entity_span` conversation events observed during this session. */
+  get entitySpans(): readonly LiveEntitySpanEvent[] {
+    return this._entitySpans;
+  }
+
+  /** Committed `intonation_phrase` conversation events observed during this session. */
+  get intonationPhrases(): readonly LiveIntonationPhraseEvent[] {
+    return this._intonationPhrases;
+  }
+
+  /** Committed `prominence` conversation events observed during this session. */
+  get prominences(): readonly LiveProminenceEvent[] {
+    return this._prominences;
+  }
+
   /** Latest synthesis-reference capture status keyed by `speaker_id`. */
   get synthesisReferences(): ReadonlyMap<string, SynthesisReferenceStatusEvent> {
     return this._synthesisReferences;
@@ -138,6 +180,12 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
     this._speakerProfiles = [];
     this._identities = new Map();
     this._momentRecords = [];
+    this._turnBoundaries = [];
+    this._bargeIns = [];
+    this._stateDeltas = [];
+    this._entitySpans = [];
+    this._intonationPhrases = [];
+    this._prominences = [];
     this._synthesisReferences = new Map();
     this._sessionEnd = null;
     this.clearFrameWaiters();
@@ -183,10 +231,12 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
         this.emitUpdate();
       },
       onTurnBoundary: (event) => {
+        this._turnBoundaries.push(event);
         this.pushIteratorEvent(event);
         this.emitUpdate();
       },
       onBargeIn: (event) => {
+        this._bargeIns.push(event);
         this.pushIteratorEvent(event);
         this.emitUpdate();
       },
@@ -196,6 +246,22 @@ export class LiveSession implements AsyncIterable<ProsodyEvent> {
       },
       // A committed delta changes what `snapshot().moments` reports.
       onStateDelta: (event) => {
+        this._stateDeltas.push(event);
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onEntitySpan: (event) => {
+        this._entitySpans.push(event);
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onIntonationPhrase: (event) => {
+        this._intonationPhrases.push(event);
+        this.pushIteratorEvent(event);
+        this.emitUpdate();
+      },
+      onProminence: (event) => {
+        this._prominences.push(event);
         this.pushIteratorEvent(event);
         this.emitUpdate();
       },

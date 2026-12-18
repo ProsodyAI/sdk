@@ -15,6 +15,12 @@ export class LiveSession {
     _speakerProfiles = [];
     _identities = new Map();
     _momentRecords = [];
+    _turnBoundaries = [];
+    _bargeIns = [];
+    _stateDeltas = [];
+    _entitySpans = [];
+    _intonationPhrases = [];
+    _prominences = [];
     _synthesisReferences = new Map();
     _sessionEnd = null;
     _started = false;
@@ -49,6 +55,30 @@ export class LiveSession {
     get momentRecords() {
         return this._momentRecords;
     }
+    /** Committed `turn_boundary` conversation events observed during this session. */
+    get turnBoundaries() {
+        return this._turnBoundaries;
+    }
+    /** Committed `barge_in` conversation events observed during this session. */
+    get bargeIns() {
+        return this._bargeIns;
+    }
+    /** Committed `state_delta` conversation events observed during this session. */
+    get stateDeltas() {
+        return this._stateDeltas;
+    }
+    /** Committed `entity_span` conversation events observed during this session. */
+    get entitySpans() {
+        return this._entitySpans;
+    }
+    /** Committed `intonation_phrase` conversation events observed during this session. */
+    get intonationPhrases() {
+        return this._intonationPhrases;
+    }
+    /** Committed `prominence` conversation events observed during this session. */
+    get prominences() {
+        return this._prominences;
+    }
     /** Latest synthesis-reference capture status keyed by `speaker_id`. */
     get synthesisReferences() {
         return this._synthesisReferences;
@@ -73,6 +103,12 @@ export class LiveSession {
         this._speakerProfiles = [];
         this._identities = new Map();
         this._momentRecords = [];
+        this._turnBoundaries = [];
+        this._bargeIns = [];
+        this._stateDeltas = [];
+        this._entitySpans = [];
+        this._intonationPhrases = [];
+        this._prominences = [];
         this._synthesisReferences = new Map();
         this._sessionEnd = null;
         this.clearFrameWaiters();
@@ -116,10 +152,12 @@ export class LiveSession {
                 this.emitUpdate();
             },
             onTurnBoundary: (event) => {
+                this._turnBoundaries.push(event);
                 this.pushIteratorEvent(event);
                 this.emitUpdate();
             },
             onBargeIn: (event) => {
+                this._bargeIns.push(event);
                 this.pushIteratorEvent(event);
                 this.emitUpdate();
             },
@@ -129,6 +167,22 @@ export class LiveSession {
             },
             // A committed delta changes what `snapshot().moments` reports.
             onStateDelta: (event) => {
+                this._stateDeltas.push(event);
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onEntitySpan: (event) => {
+                this._entitySpans.push(event);
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onIntonationPhrase: (event) => {
+                this._intonationPhrases.push(event);
+                this.pushIteratorEvent(event);
+                this.emitUpdate();
+            },
+            onProminence: (event) => {
+                this._prominences.push(event);
                 this.pushIteratorEvent(event);
                 this.emitUpdate();
             },

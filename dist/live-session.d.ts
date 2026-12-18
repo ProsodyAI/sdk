@@ -1,7 +1,7 @@
 import { Conversation } from './conversation.js';
 import { type ListeningCapability, type RealtimeEncoding } from './realtime.js';
 import { type Transcription, type TranscribeOptions } from './transcription.js';
-import type { DirectiveEvent, IdentityResolvedEvent, MomentRecordEvent, ProsodyEvent, SessionEndEvent, SpeakerProfile, SynthesisReferenceStatusEvent } from './types.js';
+import type { BargeInEvent, DirectiveEvent, IdentityResolvedEvent, LiveEntitySpanEvent, LiveIntonationPhraseEvent, LiveProminenceEvent, MomentRecordEvent, ProsodyEvent, SessionEndEvent, SpeakerProfile, StateDeltaEvent, SynthesisReferenceStatusEvent, TurnBoundaryEvent } from './types.js';
 export interface LiveSessionStartOptions {
     source?: string;
     sourceOffsetMs?: number;
@@ -42,6 +42,12 @@ export declare class LiveSession implements AsyncIterable<ProsodyEvent> {
     private _speakerProfiles;
     private _identities;
     private _momentRecords;
+    private _turnBoundaries;
+    private _bargeIns;
+    private _stateDeltas;
+    private _entitySpans;
+    private _intonationPhrases;
+    private _prominences;
     private _synthesisReferences;
     private _sessionEnd;
     private _started;
@@ -58,6 +64,18 @@ export declare class LiveSession implements AsyncIterable<ProsodyEvent> {
     get identities(): ReadonlyMap<string, IdentityResolvedEvent>;
     /** Committed turn-level moment records observed during this session. */
     get momentRecords(): readonly MomentRecordEvent[];
+    /** Committed `turn_boundary` conversation events observed during this session. */
+    get turnBoundaries(): readonly TurnBoundaryEvent[];
+    /** Committed `barge_in` conversation events observed during this session. */
+    get bargeIns(): readonly BargeInEvent[];
+    /** Committed `state_delta` conversation events observed during this session. */
+    get stateDeltas(): readonly StateDeltaEvent[];
+    /** Committed `entity_span` conversation events observed during this session. */
+    get entitySpans(): readonly LiveEntitySpanEvent[];
+    /** Committed `intonation_phrase` conversation events observed during this session. */
+    get intonationPhrases(): readonly LiveIntonationPhraseEvent[];
+    /** Committed `prominence` conversation events observed during this session. */
+    get prominences(): readonly LiveProminenceEvent[];
     /** Latest synthesis-reference capture status keyed by `speaker_id`. */
     get synthesisReferences(): ReadonlyMap<string, SynthesisReferenceStatusEvent>;
     get sessionEnd(): SessionEndEvent | null;

@@ -87,6 +87,16 @@ export class ConversationAnalysis {
                 }];
         });
     }
+    /** Committed conversation events (`turn_boundary`, `barge_in`, `state_delta`, …) in commit order. */
+    getEvents() {
+        return [...(this.result.events ?? [])];
+    }
+    /** Committed `turn_boundary` events, ordered by onset `frame_ms`. */
+    getTurnBoundaries() {
+        return (this.result.events ?? [])
+            .filter((event) => event.type === 'turn_boundary')
+            .sort((a, b) => a.frame_ms - b.frame_ms || a.commit_ms - b.commit_ms);
+    }
     /** Committed `state_delta` moments, in commit order. */
     getMoments(speakerId) {
         return momentsFromEvents(this.result.events, this.result.turns).filter((moment) => speakerId === undefined || moment.speakerId === speakerId);

@@ -382,15 +382,19 @@ export class ProsodyRealtimeStream {
         break;
       case 'barge_in':
         this.handlers.onBargeIn?.(event);
+        this.handlers.conversation?.apply(event);
         break;
       case 'entity_span':
         this.handlers.onEntitySpan?.(event);
+        this.handlers.conversation?.apply(event);
         break;
       case 'intonation_phrase':
         this.handlers.onIntonationPhrase?.(event);
+        this.handlers.conversation?.apply(event);
         break;
       case 'prominence':
         this.handlers.onProminence?.(event);
+        this.handlers.conversation?.apply(event);
         break;
       case 'synthesis_reference_status':
         this.handlers.onSynthesisReferenceStatus?.(event);

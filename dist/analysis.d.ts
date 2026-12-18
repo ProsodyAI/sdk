@@ -1,7 +1,7 @@
 import { type MeasurementPath, type Prosody } from './conversation/prosody.js';
 import { type Moment } from './conversation/moments.js';
 import { VoiceFrame, type AffectVad } from './step.js';
-import type { AnalysisResult, AnalysisTurn, DiarizedSpeaker, ProsodyTimelinePoint } from './types.js';
+import type { AnalysisEvent, AnalysisResult, AnalysisTurn, DiarizedSpeaker, ProsodyTimelinePoint } from './types.js';
 /** One measured value on the call clock, attributed to a speaker. */
 export interface MeasurementPoint {
     /** Start of the measured frame, in ms. */
@@ -51,6 +51,12 @@ export declare class ConversationAnalysis {
     getMeasurementSeries(path: MeasurementPath, speakerId?: string): MeasurementPoint[];
     /** Speaker-relative changes. The first frame in each speaker lane has none. */
     getChanges(speakerId?: string): ChangePoint[];
+    /** Committed conversation events (`turn_boundary`, `barge_in`, `state_delta`, …) in commit order. */
+    getEvents(): AnalysisEvent[];
+    /** Committed `turn_boundary` events, ordered by onset `frame_ms`. */
+    getTurnBoundaries(): Array<Extract<AnalysisEvent, {
+        type: 'turn_boundary';
+    }>>;
     /** Committed `state_delta` moments, in commit order. */
     getMoments(speakerId?: string): Moment[];
     /** Committed moments sorted by descending magnitude. */
