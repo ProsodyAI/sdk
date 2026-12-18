@@ -35,6 +35,7 @@ import {
   type StreamHealthResponse,
   type SynthesisReferenceConsentResponse,
 } from './endpoints.js';
+import { AdaptersClient } from './adapters.js';
 import { ControlClient } from './control.js';
 import { SimulationClient } from './simulate/client.js';
 import { audioFormData, isAudioUrl, type AudioInput } from './forms.js';
@@ -266,6 +267,7 @@ export class ProsodyClient {
     addTranscript: (sessionId: string, request: TranscriptRequest, signal?: AbortSignal) => Promise<void>;
   };
 
+  readonly adapters: AdaptersClient;
   readonly control: ControlClient;
   /** First-class ProsodySSM simulation observer, grader, and control-plane simulation decks/runs. */
   readonly simulations: SimulationClient;
@@ -275,6 +277,7 @@ export class ProsodyClient {
     this.apiKey = resolved.apiKey;
     this.baseUrl = resolved.baseUrl;
     this.opts = resolved;
+    this.adapters = new AdaptersClient(resolved);
     this.control = new ControlClient(resolved);
     this.simulations = new SimulationClient({
       apiKey: this.apiKey,

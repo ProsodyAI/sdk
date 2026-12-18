@@ -5,6 +5,7 @@ import type { IpaTranscription } from './types/phonetics.js';
 import type { components } from './types/control.js';
 import { Conversation } from './conversation.js';
 import { type ActiveStreamSession, type ActiveStreamSessionsResponse, type StreamHealthResponse, type SynthesisReferenceConsentResponse } from './endpoints.js';
+import { AdaptersClient } from './adapters.js';
 import { ControlClient } from './control.js';
 import { SimulationClient } from './simulate/client.js';
 import { type AudioInput } from './forms.js';
@@ -166,6 +167,7 @@ export declare class ProsodyClient {
         registerAudio: (sessionId: string, request: AudioRequest, signal?: AbortSignal) => Promise<void>;
         addTranscript: (sessionId: string, request: TranscriptRequest, signal?: AbortSignal) => Promise<void>;
     };
+    readonly adapters: AdaptersClient;
     readonly control: ControlClient;
     /** First-class ProsodySSM simulation observer, grader, and control-plane simulation decks/runs. */
     readonly simulations: SimulationClient;
