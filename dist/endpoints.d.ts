@@ -298,6 +298,7 @@ export declare const endpoints: {
         auth: components["schemas"]["AdapterAuthBinding"];
         bundle_sha256: string;
         canonical_url: string;
+        compilation_tier: components["schemas"]["AdapterCompilationTier"];
         connector_id: string;
         created_at: string;
         domain: string;
@@ -327,6 +328,7 @@ export declare const endpoints: {
         auth: components["schemas"]["AdapterAuthBinding"];
         bundle_sha256: string;
         canonical_url: string;
+        compilation_tier: components["schemas"]["AdapterCompilationTier"];
         connector_id: string;
         created_at: string;
         domain: string;
@@ -355,6 +357,7 @@ export declare const endpoints: {
         adapter_id: string;
         bundle_sha256: string;
         canonical_url: string;
+        compilation_tier: components["schemas"]["AdapterCompilationTier"];
         connector_id: string;
         semantic_policy: components["schemas"]["AdapterSemanticPolicy"];
         source_kind: components["schemas"]["AdapterSourceKind"];

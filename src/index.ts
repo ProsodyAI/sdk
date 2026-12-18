@@ -75,10 +75,15 @@ export type {
 export type { ProsodyClientConfig, RetryConfig } from './config.js';
 
 export {
+  AdapterJobId,
+  AdapterUuid,
   AdaptersClient,
   type AdapterKind,
   type AdapterSourceKind,
   type AdapterOperationProtocol,
+  type AdapterCompilationTier,
+  type AdapterJudgeDecision,
+  type AdapterJudgeVerdict,
   type AdapterAuthScheme,
   type AdapterAuthBinding,
   type AdapterBuildStatus,
