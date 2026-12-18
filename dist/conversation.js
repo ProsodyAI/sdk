@@ -1,6 +1,6 @@
 import { VoiceFrame } from './step.js';
 import { ConversationAnalysis, } from './analysis.js';
-import { isKnownSpeaker, normalizeSpeakerId, } from './conversation/turn-model.js';
+import { isKnownSpeaker, normalizeSpeakerId, overlapMs, } from './conversation/turn-model.js';
 import { measurementFromState, prosodyDeltaFromWire, prosodyFromState, prosodyFromFrame, } from './conversation/prosody.js';
 import { byMagnitude, momentsFromStateDeltas, } from './conversation/moments.js';
 import { applySpeakerUpdateToSegments, applyTranscriptRevisionToSegments, mergeTranscriptUpdateSegments, } from './conversation/transcript-merge.js';
@@ -19,7 +19,9 @@ export class Conversation {
     segments = [];
     steps = [];
     deltas = [];
+    events = [];
     turnBoundaries = [];
+    finalizedTurns = null;
     batch = null;
     /** Build a conversation from a batch analysis result. */
     static fromAnalysis(result) {
@@ -48,14 +50,77 @@ export class Conversation {
             return this;
         }
         if (type === 'state_delta') {
-            this.deltas.push(event);
+            const delta = event;
+            this.deltas.push(delta);
+            this.events.push({
+                type: 'state_delta',
+                frame_ms: delta.frame_ms,
+                commit_ms: delta.commit_ms,
+                duration_ms: delta.duration_ms,
+                magnitude: delta.magnitude,
+                resolved: delta.resolved,
+            });
             return this;
         }
         if (type === 'turn_boundary') {
-            const frameMs = Number(event.frame_ms);
-            if (Number.isFinite(frameMs) && !this.turnBoundaries.includes(frameMs)) {
-                this.turnBoundaries = [...this.turnBoundaries, frameMs].sort((a, b) => a - b);
+            const tb = event;
+            const frameMs = Number(tb.frame_ms);
+            const commitMs = Number(tb.commit_ms);
+            if (Number.isFinite(frameMs)) {
+                const resolvedCommit = Number.isFinite(commitMs) ? commitMs : frameMs;
+                const exists = this.events.some((item) => item.type === 'turn_boundary' && item.frame_ms === frameMs && item.commit_ms === resolvedCommit);
+                if (!exists) {
+                    this.events.push({ type: 'turn_boundary', frame_ms: frameMs, commit_ms: resolvedCommit });
+                }
+                if (!this.turnBoundaries.includes(frameMs)) {
+                    this.turnBoundaries = [...this.turnBoundaries, frameMs].sort((a, b) => a - b);
+                }
             }
+            return this;
+        }
+        if (type === 'barge_in') {
+            const bi = event;
+            this.events.push({
+                type: 'barge_in',
+                frame_ms: bi.frame_ms,
+                commit_ms: bi.commit_ms,
+                duration_ms: bi.duration_ms,
+                resolved: bi.resolved,
+            });
+            return this;
+        }
+        if (type === 'entity_span') {
+            const es = event;
+            this.events.push({
+                type: 'entity_span',
+                frame_ms: es.frame_ms,
+                commit_ms: es.commit_ms,
+                duration_ms: es.duration_ms,
+                kind: es.kind,
+            });
+            return this;
+        }
+        if (type === 'intonation_phrase') {
+            const ip = event;
+            const terminal = ip.terminal === 'fall' || ip.terminal === 'rise' || ip.terminal === 'level' ? ip.terminal : 'level';
+            this.events.push({
+                type: 'intonation_phrase',
+                frame_ms: ip.frame_ms,
+                commit_ms: ip.commit_ms,
+                duration_ms: ip.duration_ms,
+                terminal,
+                glide_st: ip.glide_st,
+            });
+            return this;
+        }
+        if (type === 'prominence') {
+            const pr = event;
+            this.events.push({
+                type: 'prominence',
+                frame_ms: pr.frame_ms,
+                commit_ms: pr.commit_ms,
+                duration_ms: pr.duration_ms,
+            });
             return this;
         }
         if (type === 'transcript_update') {
@@ -89,19 +154,6 @@ export class Conversation {
         }
         if (type === 'session_end') {
             const end = event;
-            const turns = end.transcript?.turns ?? [];
-            if (turns.length) {
-                this.segments = turns.map((turn) => ({
-                    start_ms: turn.start_ms,
-                    end_ms: turn.end_ms,
-                    speaker_id: normalizeSpeakerId(turn.speaker_id),
-                    text: turn.text || '',
-                    result_id: 'session_end',
-                    provider: 'session_end',
-                    is_final: true,
-                    speech_final: true,
-                }));
-            }
             const timeline = end.prosody_timeline?.length
                 ? end.prosody_timeline
                 : end.transcript?.prosody_timeline;
@@ -123,6 +175,41 @@ export class Conversation {
                     });
                 }
             }
+            const turns = end.transcript?.turns ?? [];
+            if (turns.length) {
+                this.segments = turns.map((turn) => ({
+                    start_ms: turn.start_ms,
+                    end_ms: turn.end_ms,
+                    speaker_id: normalizeSpeakerId(turn.speaker_id),
+                    text: turn.text || '',
+                    result_id: 'session_end',
+                    provider: 'session_end',
+                    is_final: true,
+                    speech_final: true,
+                }));
+                const prosodyFor = (startMs, endMs) => {
+                    let best = null;
+                    let bestOverlap = 0;
+                    for (const step of this.steps) {
+                        const overlap = overlapMs(startMs, endMs, step.timestamp_ms, step.timestamp_ms + 1000);
+                        if (overlap > bestOverlap) {
+                            bestOverlap = overlap;
+                            best = step;
+                        }
+                    }
+                    return best?.acoustic_state ? prosodyFromState(best.acoustic_state, best.acoustic_change) : null;
+                };
+                this.finalizedTurns = turns
+                    .filter((turn) => (turn.text || '').trim().length > 0)
+                    .map((turn) => ({
+                    speaker_id: normalizeSpeakerId(turn.speaker_id),
+                    start_ms: turn.start_ms,
+                    end_ms: turn.end_ms,
+                    text: (turn.text || '').trim(),
+                    final: true,
+                    prosody: prosodyFor(turn.start_ms, Math.max(turn.start_ms + 1, turn.end_ms)),
+                }));
+            }
             return this;
         }
         return this;
@@ -138,7 +225,23 @@ export class Conversation {
         if (this.batch) {
             return this.batch.getTurns().map((turn) => this.batchTurn(turn));
         }
+        if (this.finalizedTurns)
+            return [...this.finalizedTurns];
         return buildTurnsFromSegments(this.segments, this.steps, this.turnBoundaries);
+    }
+    /** Committed conversation events (`turn_boundary`, `barge_in`, `state_delta`, …) in commit order. */
+    getEvents() {
+        if (this.batch)
+            return this.batch.getEvents();
+        return [...this.events];
+    }
+    /** Committed `turn_boundary` events, ordered by onset `frame_ms`. */
+    getTurnBoundaries() {
+        if (this.batch)
+            return this.batch.getTurnBoundaries();
+        return this.events
+            .filter((event) => event.type === 'turn_boundary')
+            .sort((a, b) => a.frame_ms - b.frame_ms || a.commit_ms - b.commit_ms);
     }
     /** One turn by index, or null when out of range. */
     getTurn(index) {

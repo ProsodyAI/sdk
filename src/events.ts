@@ -63,7 +63,70 @@ export function parseProsodyEvent(input: EventInput): ProsodyEvent {
     throw new Error(`Unsupported Prosody event type: ${String(type)}`);
   }
 
+  validateConversationEventFields(type as ProsodyEventType, value);
+
   return value as unknown as ProsodyEvent;
+}
+
+function requireNonNegativeFinite(value: Record<string, unknown>, key: string, eventType: string): void {
+  const field = value[key];
+  if (typeof field !== 'number' || !Number.isFinite(field) || field < 0) {
+    throw new Error(`Prosody ${eventType} event ${key} must be a non-negative finite number`);
+  }
+}
+
+function validateConversationEventFields(type: ProsodyEventType, value: Record<string, unknown>): void {
+  switch (type) {
+    case 'turn_boundary':
+      requireNonNegativeFinite(value, 'frame_ms', type);
+      requireNonNegativeFinite(value, 'commit_ms', type);
+      return;
+    case 'barge_in':
+      requireNonNegativeFinite(value, 'frame_ms', type);
+      requireNonNegativeFinite(value, 'commit_ms', type);
+      requireNonNegativeFinite(value, 'duration_ms', type);
+      if (typeof value.resolved !== 'boolean') {
+        throw new Error('Prosody barge_in event resolved must be a boolean');
+      }
+      return;
+    case 'state_delta':
+      requireNonNegativeFinite(value, 'frame_ms', type);
+      requireNonNegativeFinite(value, 'commit_ms', type);
+      requireNonNegativeFinite(value, 'duration_ms', type);
+      if (typeof value.magnitude !== 'number' || !Number.isFinite(value.magnitude)) {
+        throw new Error('Prosody state_delta event magnitude must be a finite number');
+      }
+      if (typeof value.resolved !== 'boolean') {
+        throw new Error('Prosody state_delta event resolved must be a boolean');
+      }
+      return;
+    case 'entity_span':
+      requireNonNegativeFinite(value, 'frame_ms', type);
+      requireNonNegativeFinite(value, 'commit_ms', type);
+      requireNonNegativeFinite(value, 'duration_ms', type);
+      if (typeof value.kind !== 'string' || value.kind.length === 0) {
+        throw new Error('Prosody entity_span event kind must be a non-empty string');
+      }
+      return;
+    case 'intonation_phrase':
+      requireNonNegativeFinite(value, 'frame_ms', type);
+      requireNonNegativeFinite(value, 'commit_ms', type);
+      requireNonNegativeFinite(value, 'duration_ms', type);
+      if (typeof value.terminal !== 'string' || value.terminal.length === 0) {
+        throw new Error('Prosody intonation_phrase event terminal must be a non-empty string');
+      }
+      if (typeof value.glide_st !== 'number' || !Number.isFinite(value.glide_st)) {
+        throw new Error('Prosody intonation_phrase event glide_st must be a finite number');
+      }
+      return;
+    case 'prominence':
+      requireNonNegativeFinite(value, 'frame_ms', type);
+      requireNonNegativeFinite(value, 'commit_ms', type);
+      requireNonNegativeFinite(value, 'duration_ms', type);
+      return;
+    default:
+      return;
+  }
 }
 
 function decodeEventInput(input: EventInput): unknown {

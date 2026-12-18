@@ -13,6 +13,7 @@ import {
   type AffectVad,
 } from './step.js';
 import type {
+  AnalysisEvent,
   AnalysisResult,
   AnalysisTurn,
   DiarizedSpeaker,
@@ -138,6 +139,18 @@ export class ConversationAnalysis {
         values: delta.values,
       }];
     });
+  }
+
+  /** Committed conversation events (`turn_boundary`, `barge_in`, `state_delta`, …) in commit order. */
+  getEvents(): AnalysisEvent[] {
+    return [...(this.result.events ?? [])];
+  }
+
+  /** Committed `turn_boundary` events, ordered by onset `frame_ms`. */
+  getTurnBoundaries(): Array<Extract<AnalysisEvent, { type: 'turn_boundary' }>> {
+    return (this.result.events ?? [])
+      .filter((event): event is Extract<AnalysisEvent, { type: 'turn_boundary' }> => event.type === 'turn_boundary')
+      .sort((a, b) => a.frame_ms - b.frame_ms || a.commit_ms - b.commit_ms);
   }
 
   /** Committed `state_delta` moments, in commit order. */

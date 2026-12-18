@@ -1,4 +1,4 @@
-import type { AnalysisResult, DiarizedSpeaker, ProsodyEvent } from './types.js';
+import type { AnalysisEvent, AnalysisResult, DiarizedSpeaker, ProsodyEvent } from './types.js';
 import { VoiceFrame, type AffectVad } from './step.js';
 import { type ChangePoint, type MeasurementPoint } from './analysis.js';
 import { type ConversationTurn } from './conversation/turn-model.js';
@@ -19,7 +19,9 @@ export declare class Conversation {
     private segments;
     private steps;
     private deltas;
+    private events;
     private turnBoundaries;
+    private finalizedTurns;
     private batch;
     /** Build a conversation from a batch analysis result. */
     static fromAnalysis(result: AnalysisResult): Conversation;
@@ -29,6 +31,12 @@ export declare class Conversation {
     getTranscript(): string;
     /** Diarized turns with speaker ids and attached prosody. */
     getTurns(): ConversationTurn[];
+    /** Committed conversation events (`turn_boundary`, `barge_in`, `state_delta`, …) in commit order. */
+    getEvents(): AnalysisEvent[];
+    /** Committed `turn_boundary` events, ordered by onset `frame_ms`. */
+    getTurnBoundaries(): Array<Extract<AnalysisEvent, {
+        type: 'turn_boundary';
+    }>>;
     /** One turn by index, or null when out of range. */
     getTurn(index: number): ConversationTurn | null;
     /** Measurement bundle for a turn (`turnIndex`) or the most recent recurrent step. */
