@@ -17,6 +17,10 @@ export type LiveSegment = TranscriptUpdateSegment & {
   is_final?: boolean;
   /** The model committed this segment to its speaker; no later span relabels it. */
   speaker_committed?: boolean;
+  speaker_verdict?: 'verified' | 'held';
+  speaker_verdict_speaker_id?: string;
+  /** Verified source provenance; raw source_speaker_id remains unchanged for interim/final matching. */
+  speaker_verdict_source_speaker_id?: string;
 };
 
 /** One recurrent step's committed readout, anchored on the audio clock. */
@@ -36,6 +40,18 @@ export function normalizeSpeakerId(id: string | undefined | null): string {
 export function isKnownSpeaker(id: string | undefined | null): boolean {
   const normalized = normalizeSpeakerId(id);
   return normalized !== 'unknown' && normalized !== 'caller';
+}
+
+/** Accept only a bounded, earlier partial onset within this RNNT word's call clock. */
+export function validAcousticSupport(
+  startMs: unknown, endMs: unknown, wordStartMs: number, wordEndMs: number,
+): boolean {
+  return typeof startMs === 'number' && Number.isInteger(startMs)
+    && typeof endMs === 'number' && Number.isInteger(endMs)
+    && Number.isFinite(wordStartMs) && Number.isFinite(wordEndMs)
+    && startMs >= 0 && startMs < endMs && endMs <= wordEndMs
+    && endMs - startMs <= 640 && startMs <= wordStartMs
+    && wordStartMs - startMs <= 640;
 }
 
 export function overlapMs(startA: number, endA: number, startB: number, endB: number): number {

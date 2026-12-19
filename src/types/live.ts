@@ -47,6 +47,7 @@ export type ProsodyEventType =
   | 'transcript_update'
   | 'transcript_revision'
   | 'speaker_update'
+  | 'speaker_verdict'
   | 'speaker_profiles'
   | 'identity_resolved'
   | 'state_delta'
@@ -115,7 +116,13 @@ export interface DirectiveEvent extends ProsodyEventEnvelope<'directive'> {
 export interface TranscriptUpdateSegment {
   start_ms: number;
   end_ms: number;
+  /** CTC-proven partial acoustic support, independent of display timestamps. Both fields must be present together. */
+  acoustic_support_start_ms?: number;
+  acoustic_support_end_ms?: number;
   speaker_id: string;
+  /** Pending raw source, when the producer can identify one before membership settles. */
+  source_speaker_id?: string;
+  speaker_authority?: 'unverified';
   text: string;
   /** Causal 50 Hz acoustic IPA for this word when emitted by the model. */
   ipa?: string;
@@ -189,6 +196,15 @@ export interface SpeakerUpdateEvent extends ProsodyEventEnvelope<'speaker_update
   num_speakers: number;
   backend?: string | null;
   is_agent: boolean;
+}
+
+/** Exact source-backed speaker decision for one audio interval. */
+export interface SpeakerVerdictEvent extends ProsodyEventEnvelope<'speaker_verdict'> {
+  start_ms: number;
+  end_ms: number;
+  source_speaker_id: string;
+  speaker_id: string;
+  authority: 'verified' | 'held';
 }
 
 /** Rolling speaker lanes with identity attached; re-emitted as a stored person resolves. */
@@ -316,6 +332,7 @@ export type ProsodyEvent =
   | TranscriptUpdateEvent
   | TranscriptRevisionEvent
   | SpeakerUpdateEvent
+  | SpeakerVerdictEvent
   | SpeakerProfilesEvent
   | IdentityResolvedEvent
   | StateDeltaEvent

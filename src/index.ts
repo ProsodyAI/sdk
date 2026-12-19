@@ -51,6 +51,7 @@ export type {
   TranscriptUpdateEvent,
   TranscriptRevisionEvent,
   SpeakerUpdateEvent,
+  SpeakerVerdictEvent,
   SpeakerProfilesEvent,
   IdentityResolvedEvent,
   RecalledMoment,

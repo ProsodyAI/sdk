@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Conversation } from '../src/conversation.js';
-import { RoomTranscript } from '../src/conversation/room-transcript.js';
+import { RoomTranscript, parseRoomTranscriptInput } from '../src/conversation/room-transcript.js';
 import {
+  applySpeakerUpdateToSegments,
   applyTranscriptRevisionToSegments,
   mergeTranscriptUpdateSegments,
 } from '../src/conversation/transcript-merge.js';
@@ -33,6 +34,163 @@ const revision = {
 };
 
 describe('room transcript event integrity', () => {
+  it('uses a source-bound acoustic onset for a verdict without moving or duplicating its RNNT word', () => {
+    for (const verdictFirst of [false, true]) {
+      const transcript = new RoomTranscript();
+      const interim = { type: 'prosodyai.transcript', speaker_id: 'unknown',
+        speaker_authority: 'unverified', source_speaker_id: a,
+        deltas: [{ text: 'ac', start_ms: 12000, end_ms: 12040, final: false,
+          acoustic_support_start_ms: 11700, acoustic_support_end_ms: 11860 }] };
+      const final = { ...interim, deltas: [{ text: 'act', start_ms: 12000, end_ms: 12080,
+        final: true, acoustic_support_start_ms: 11700, acoustic_support_end_ms: 11860 }] };
+      const first = verdict(a, a, 11680, 11760);
+      const second = verdict(a, a, 11760, 11920);
+      if (verdictFirst) { transcript.observe(first); transcript.observe(second); }
+      transcript.observe(interim);
+      const resultId = transcript.forming()[0]?.result_id;
+      expect(resultId).toBeTruthy();
+      if (!verdictFirst) { transcript.observe(first); transcript.observe(second); }
+      transcript.observe(final);
+      transcript.observe(final);
+      expect(transcript.all().map((segment) => [segment.text, segment.start_ms,
+        segment.end_ms, segment.acoustic_support_start_ms, segment.acoustic_support_end_ms,
+        segment.speaker_id, segment.result_id, segment.is_final]))
+        .toEqual([['act', 12000, 12080, 11700, 11860, a, resultId, true]]);
+    }
+  });
+
+  it('holds acoustic support without continuous unique source coverage', () => {
+    for (const conflict of [
+      verdict(b, b, 11760, 11920),
+      { ...verdict(a, a, 11760, 11920), authority: 'held' },
+    ]) {
+      const transcript = new RoomTranscript();
+      transcript.observe({ type: 'prosodyai.transcript', speaker_id: 'unknown',
+        speaker_authority: 'unverified', source_speaker_id: a,
+        deltas: [{ text: 'act', start_ms: 12000, end_ms: 12080, final: true,
+          acoustic_support_start_ms: 11700, acoustic_support_end_ms: 11860 }] });
+      transcript.observe(verdict(a, a, 11680, 11760));
+      transcript.observe(conflict);
+      expect(transcript.words().map((segment) => segment.speaker_id)).toEqual(['unknown']);
+    }
+  });
+
+  it('retro-binds a source-less supported word only under one fully verified source', () => {
+    const pending = { type: 'prosodyai.transcript', speaker_id: 'unknown',
+      deltas: [{ text: 'act', start_ms: 12000, end_ms: 12080, final: true,
+        acoustic_support_start_ms: 11700, acoustic_support_end_ms: 11860 }] };
+    const complete = new RoomTranscript();
+    complete.observe(pending);
+    complete.observe(verdict(a, a, 11680, 11760));
+    expect(complete.words()[0]?.speaker_id).toBe('unknown');
+    complete.observe(verdict(a, a, 11760, 11920));
+    expect(complete.words().map((segment) => [segment.text, segment.speaker_id,
+      segment.start_ms, segment.end_ms])).toEqual([['act', a, 12000, 12080]]);
+    for (const conflicting of [
+      verdict(b, b, 11760, 11920),
+      { ...verdict(a, a, 11760, 11920), authority: 'held' },
+    ]) {
+      const held = new RoomTranscript();
+      held.observe(pending);
+      held.observe(verdict(a, a, 11680, 11760));
+      held.observe(conflicting);
+      expect(held.words()[0]?.speaker_id).toBe('unknown');
+    }
+    complete.observe(verdict(b, b, 11760, 11920));
+    expect(complete.words()[0]?.speaker_id).toBe('unknown');
+    const tail = new RoomTranscript();
+    tail.observe(pending);
+    tail.observe(verdict(a, a, 11680, 11920));
+    expect(tail.words()[0]?.speaker_id).toBe(a);
+    tail.observe(verdict(b, b, 11920, 12000));
+    expect(tail.words()[0]?.speaker_id).toBe('unknown');
+  });
+
+  it('closes a source-less interim after a verdict without a duplicate final', () => {
+    const transcript = new RoomTranscript();
+    const pending = (text: string, final: boolean) => ({
+      type: 'prosodyai.transcript', speaker_id: 'unknown',
+      deltas: [{ text, start_ms: 12000, end_ms: final ? 12080 : 12040,
+        final, acoustic_support_start_ms: 11700, acoustic_support_end_ms: 11860 }],
+    });
+    transcript.observe(pending('ac', false));
+    transcript.observe(verdict(a, a, 11680, 11920));
+    transcript.observe(pending('act', true));
+    transcript.observe(pending('act', true));
+    expect(transcript.all().map((segment) => [segment.text, segment.speaker_id,
+      segment.is_final])).toEqual([['act', a, true]]);
+  });
+
+  it('settles direct live support only through exact verdicts and keeps one final word', () => {
+    const conversation = new Conversation();
+    const update = (text: string, final: boolean) => ({ type: 'transcript_update',
+      session_id: 'call-1', provider: 'nemotron', streaming: true, result_id: 'act-r1',
+      start_ms: 12000, end_ms: final ? 12080 : 12040, is_final: final,
+      speech_final: false, segments: [{ text, start_ms: 12000,
+        end_ms: final ? 12080 : 12040, speaker_id: 'unknown', provider: 'nemotron',
+        result_id: 'act-r1', is_final: final,
+        acoustic_support_start_ms: 11700, acoustic_support_end_ms: 11860 }],
+    });
+    conversation.apply(update('ac', false));
+    conversation.apply({ type: 'speaker_update', session_id: 'call-1',
+      start_ms: 11680, end_ms: 11920, speaker_id: a, speaker_changed: true,
+      num_speakers: 1, is_agent: false });
+    expect(conversation.getTurns().map((turn) => turn.speaker_id)).toEqual(['unknown']);
+    conversation.apply({ ...verdict(a, a, 11680, 11920), type: 'speaker_verdict' });
+    conversation.apply(update('act', true));
+    conversation.apply(update('act', true));
+    expect(conversation.getTurns().map((turn) => [turn.text, turn.speaker_id,
+      turn.start_ms, turn.end_ms])).toEqual([['act', a, 12000, 12080]]);
+    conversation.apply({ ...verdict(b, b, 11920, 12000), type: 'speaker_verdict' });
+    expect(conversation.getTurns().map((turn) => turn.speaker_id)).toEqual(['unknown']);
+  });
+
+  it('holds a forged direct-live support interval without losing its transcript', () => {
+    const conversation = new Conversation();
+    conversation.apply({ type: 'transcript_update', session_id: 'call-1',
+      provider: 'nemotron', streaming: true, result_id: 'forged',
+      start_ms: 12000, end_ms: 12080, is_final: true, speech_final: false,
+      segments: [{ text: 'act', start_ms: 12000, end_ms: 12080,
+        speaker_id: 'unknown', provider: 'nemotron', result_id: 'forged', is_final: true,
+        acoustic_support_start_ms: 11340, acoustic_support_end_ms: 11400 }],
+    });
+    conversation.apply({ ...verdict(a, a, 11320, 11440), type: 'speaker_verdict' });
+    expect(conversation.getTurns().map((turn) => [turn.text, turn.speaker_id]))
+      .toEqual([['act', 'unknown']]);
+  });
+
+  it('discards one-sided or invalid acoustic support but keeps the raw word', () => {
+    const base = word('unknown', 'act', 12000, 12080, true, a);
+    for (const pair of [
+      { acoustic_support_start_ms: 11700 },
+      { acoustic_support_end_ms: 11860 },
+      { acoustic_support_start_ms: 11860, acoustic_support_end_ms: 11700 },
+      { acoustic_support_start_ms: -1, acoustic_support_end_ms: 11860 },
+      { acoustic_support_start_ms: '11700', acoustic_support_end_ms: 11860 },
+      { acoustic_support_start_ms: 11700.5, acoustic_support_end_ms: 11860 },
+      { acoustic_support_start_ms: 11340, acoustic_support_end_ms: 11400 },
+      { acoustic_support_start_ms: 11700, acoustic_support_end_ms: 12100 },
+    ]) {
+      const parsed = parseRoomTranscriptInput({ ...base, deltas: [{ ...base.deltas[0], ...pair }] });
+      expect(parsed?.type).toBe('prosodyai.transcript');
+      if (parsed?.type === 'prosodyai.transcript') {
+        expect(parsed.deltas[0]?.text).toBe('act');
+        expect(parsed.speaker_authority).toBe('unverified');
+        expect(parsed.deltas[0]?.acoustic_support_start_ms).toBeUndefined();
+        expect(parsed.deltas[0]?.acoustic_support_end_ms).toBeUndefined();
+      }
+    }
+  });
+
+  it('holds an acoustic-supported word against a generic live speaker update', () => {
+    const updated = applySpeakerUpdateToSegments([{ text: 'act', start_ms: 12000, end_ms: 12080,
+      acoustic_support_start_ms: 11700, acoustic_support_end_ms: 11860,
+      speaker_id: 'unknown', provider: 'nemotron', result_id: 'r1', is_final: true }],
+    11680, 11920, a);
+    expect(updated.map((segment) => [segment.speaker_id, segment.start_ms, segment.end_ms,
+      segment.result_id])).toEqual([['unknown', 12000, 12080, 'r1']]);
+  });
+
   it('keeps interleaved caller interims separate through both finals and replays', () => {
     const transcript = new RoomTranscript();
     transcript.observe(word(a, 'same', 800, 880, false));

@@ -1,5 +1,5 @@
 import { applyCommittedSpans, applyTranscriptRevisionToSegments, mergeTranscriptUpdateSegments, } from './transcript-merge.js';
-import { isKnownSpeaker, normalizeSpeakerId } from './turn-model.js';
+import { isKnownSpeaker, normalizeSpeakerId, validAcousticSupport } from './turn-model.js';
 /** The agent is the other party on the call; its words carry this fixed label. */
 export const AGENT_SPEAKER_ID = 'agent';
 /** Caller words the deployment attributed to no speaker carry this label. */
@@ -49,6 +49,7 @@ export function parseRoomTranscriptInput(payload) {
                 || !sourceSpeakerId.trim() || sourceSpeakerId === UNKNOWN_SPEAKER_ID))))
             return null;
         const deltas = [];
+        let sawAcousticSupport = false;
         for (const entry of payload.deltas) {
             if (!isRecord(entry) || typeof entry.text !== 'string')
                 return null;
@@ -56,17 +57,26 @@ export function parseRoomTranscriptInput(payload) {
             const endMs = finiteNumber(entry.end_ms);
             if (startMs === null || endMs === null)
                 return null;
+            const hasAcousticStart = entry.acoustic_support_start_ms !== undefined;
+            const hasAcousticEnd = entry.acoustic_support_end_ms !== undefined;
+            sawAcousticSupport ||= hasAcousticStart || hasAcousticEnd;
+            const acousticStartMs = hasAcousticStart ? finiteNumber(entry.acoustic_support_start_ms) : null;
+            const acousticEndMs = hasAcousticEnd ? finiteNumber(entry.acoustic_support_end_ms) : null;
+            const validSupport = hasAcousticStart && hasAcousticEnd && validAcousticSupport(acousticStartMs, acousticEndMs, startMs, endMs);
             const ipa = optionalString(entry.ipa);
             deltas.push({
                 text: entry.text,
                 start_ms: startMs,
                 end_ms: endMs,
+                ...(validSupport && acousticStartMs !== null && acousticEndMs !== null
+                    ? { acoustic_support_start_ms: acousticStartMs, acoustic_support_end_ms: acousticEndMs } : {}),
                 final: entry.final !== false,
                 ...(ipa ? { ipa } : {}),
             });
         }
         return { type: ROOM_TRANSCRIPT_EVENT, speaker_id: speakerId, deltas,
-            ...(authority === 'unverified' ? { speaker_authority: authority } : {}),
+            ...(authority === 'unverified' || (speakerId === UNKNOWN_SPEAKER_ID && sawAcousticSupport)
+                ? { speaker_authority: 'unverified' } : {}),
             ...(typeof sourceSpeakerId === 'string' && authority === 'unverified'
                 ? { source_speaker_id: sourceSpeakerId } : {}) };
     }
@@ -298,6 +308,9 @@ export class RoomTranscript {
             this.segments = mergeTranscriptUpdateSegments(this.segments, event.deltas.map((delta) => ({
                 start_ms: delta.start_ms,
                 end_ms: delta.end_ms,
+                ...(delta.acoustic_support_start_ms !== undefined && delta.acoustic_support_end_ms !== undefined
+                    ? { acoustic_support_start_ms: delta.acoustic_support_start_ms,
+                        acoustic_support_end_ms: delta.acoustic_support_end_ms } : {}),
                 text: delta.text,
                 speaker_id: event.speaker_id,
                 arrivalSpeakerId: event.speaker_id,
@@ -313,7 +326,9 @@ export class RoomTranscript {
             })), '', true);
             return;
         }
-        const explicitUnverified = event.speaker_authority === 'unverified';
+        const explicitUnverified = event.speaker_authority === 'unverified'
+            || (event.speaker_id === UNKNOWN_SPEAKER_ID
+                && event.deltas.some((delta) => delta.acoustic_support_start_ms !== undefined));
         const attributed = isKnownSpeaker(event.speaker_id) && !explicitUnverified;
         const source = event.source_speaker_id
             ?? (isKnownSpeaker(event.speaker_id) ? normalizeSpeakerId(event.speaker_id) : null);
@@ -348,6 +363,9 @@ export class RoomTranscript {
             const incoming = this.applyVerdicts({
                 start_ms: delta.start_ms,
                 end_ms: delta.end_ms,
+                ...(delta.acoustic_support_start_ms !== undefined && delta.acoustic_support_end_ms !== undefined
+                    ? { acoustic_support_start_ms: delta.acoustic_support_start_ms,
+                        acoustic_support_end_ms: delta.acoustic_support_end_ms } : {}),
                 text: delta.text,
                 speaker_id: arrivalSpeakerId,
                 arrivalSpeakerId,
@@ -445,30 +463,44 @@ export class RoomTranscript {
         this.segments = this.segments.map((segment) => this.applyVerdicts(segment));
     }
     applyVerdicts(segment) {
-        if (!segment.explicitUnverified || segment.sourceSpeakerId === null)
+        if (!segment.explicitUnverified
+            || (segment.sourceSpeakerId === null && segment.acoustic_support_start_ms === undefined))
             return segment;
-        const segmentEnd = Math.max(segment.start_ms + 1, segment.end_ms);
+        const segmentStart = segment.acoustic_support_start_ms ?? segment.start_ms;
+        const segmentEnd = segment.acoustic_support_end_ms ?? Math.max(segment.start_ms + 1, segment.end_ms);
         const overlapping = this.verdicts.filter((verdict) => verdict.start_ms < segmentEnd
-            && verdict.end_ms > segment.start_ms);
+            && verdict.end_ms > segmentStart);
         const verified = overlapping.filter((verdict) => verdict.authority === 'verified'
-            && verdict.source_speaker_id === segment.sourceSpeakerId);
+            && (segment.sourceSpeakerId === null
+                || verdict.source_speaker_id === segment.sourceSpeakerId));
+        const sources = [...new Set(verified.map((verdict) => verdict.source_speaker_id))];
         const targets = [...new Set(verified
                 .map((verdict) => verdict.speaker_id))];
+        const tailConflict = segment.acoustic_support_end_ms !== undefined
+            && this.verdicts.some((verdict) => verdict.start_ms < segment.end_ms
+                && verdict.end_ms > segmentEnd
+                && (verdict.authority !== 'verified' || verdict.source_speaker_id !== sources[0]
+                    || verdict.speaker_id !== targets[0]));
         if (segment.verdictAuthority === 'held' || verified.length !== overlapping.length
-            || targets.length > 1 || (segment.verdictSpeakerId !== null
-            && targets.length > 0 && targets[0] !== segment.verdictSpeakerId)) {
+            || sources.length > 1 || targets.length > 1 || tailConflict
+            || (segment.speaker_verdict_source_speaker_id !== undefined && sources.length > 0
+                && sources[0] !== segment.speaker_verdict_source_speaker_id)
+            || (segment.verdictSpeakerId !== null
+                && targets.length > 0 && targets[0] !== segment.verdictSpeakerId)) {
             return { ...segment, speaker_id: UNKNOWN_SPEAKER_ID, speaker_committed: false,
                 verdictAuthority: 'held', verdictSpeakerId: null };
         }
         const target = targets[0] ?? null;
-        let coveredUntil = segment.start_ms;
+        let coveredUntil = segmentStart;
         for (const verdict of verified.sort((a, b) => a.start_ms - b.start_ms)) {
             if (verdict.start_ms > coveredUntil)
                 break;
             coveredUntil = Math.max(coveredUntil, verdict.end_ms);
         }
         if (target !== null && coveredUntil >= segmentEnd) {
-            return { ...segment, speaker_id: target, speaker_committed: true,
+            return { ...segment, speaker_id: target,
+                speaker_verdict_source_speaker_id: sources[0],
+                speaker_committed: true,
                 verdictAuthority: 'verified', verdictSpeakerId: target };
         }
         return segment.verdictAuthority === 'verified'

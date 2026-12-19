@@ -23,7 +23,7 @@ export interface ProsodyEmbedding {
     energy_mean?: number;
     energy_std?: number;
 }
-export type ProsodyEventType = 'directive' | 'transcript_update' | 'transcript_revision' | 'speaker_update' | 'speaker_profiles' | 'identity_resolved' | 'state_delta' | 'moment_record' | 'turn_boundary' | 'barge_in' | 'entity_span' | 'intonation_phrase' | 'prominence' | 'synthesis_reference_status' | 'synthesis_reference.consent_ack' | 'voice_profile_update_ack' | 'session_end' | 'warning' | 'error';
+export type ProsodyEventType = 'directive' | 'transcript_update' | 'transcript_revision' | 'speaker_update' | 'speaker_verdict' | 'speaker_profiles' | 'identity_resolved' | 'state_delta' | 'moment_record' | 'turn_boundary' | 'barge_in' | 'entity_span' | 'intonation_phrase' | 'prominence' | 'synthesis_reference_status' | 'synthesis_reference.consent_ack' | 'voice_profile_update_ack' | 'session_end' | 'warning' | 'error';
 /** Live analysis event. Optional `generation`/`seq` let clients drop stale packets. */
 export interface ProsodyEventEnvelope<T extends ProsodyEventType> {
     session_id: string;
@@ -73,7 +73,13 @@ export interface DirectiveEvent extends ProsodyEventEnvelope<'directive'> {
 export interface TranscriptUpdateSegment {
     start_ms: number;
     end_ms: number;
+    /** CTC-proven partial acoustic support, independent of display timestamps. Both fields must be present together. */
+    acoustic_support_start_ms?: number;
+    acoustic_support_end_ms?: number;
     speaker_id: string;
+    /** Pending raw source, when the producer can identify one before membership settles. */
+    source_speaker_id?: string;
+    speaker_authority?: 'unverified';
     text: string;
     /** Causal 50 Hz acoustic IPA for this word when emitted by the model. */
     ipa?: string;
@@ -143,6 +149,14 @@ export interface SpeakerUpdateEvent extends ProsodyEventEnvelope<'speaker_update
     num_speakers: number;
     backend?: string | null;
     is_agent: boolean;
+}
+/** Exact source-backed speaker decision for one audio interval. */
+export interface SpeakerVerdictEvent extends ProsodyEventEnvelope<'speaker_verdict'> {
+    start_ms: number;
+    end_ms: number;
+    source_speaker_id: string;
+    speaker_id: string;
+    authority: 'verified' | 'held';
 }
 /** Rolling speaker lanes with identity attached; re-emitted as a stored person resolves. */
 export interface SpeakerProfilesEvent extends ProsodyEventEnvelope<'speaker_profiles'> {
@@ -248,4 +262,4 @@ export interface ServerErrorEvent extends ProsodyEventEnvelope<'error'> {
     code?: string;
     message: string;
 }
-export type ProsodyEvent = DirectiveEvent | TranscriptUpdateEvent | TranscriptRevisionEvent | SpeakerUpdateEvent | SpeakerProfilesEvent | IdentityResolvedEvent | StateDeltaEvent | MomentRecordEvent | TurnBoundaryEvent | BargeInEvent | LiveEntitySpanEvent | LiveIntonationPhraseEvent | LiveProminenceEvent | SynthesisReferenceStatusEvent | SynthesisReferenceConsentAckEvent | VoiceProfileUpdateAckEvent | SessionEndEvent | WarningEvent | ServerErrorEvent;
+export type ProsodyEvent = DirectiveEvent | TranscriptUpdateEvent | TranscriptRevisionEvent | SpeakerUpdateEvent | SpeakerVerdictEvent | SpeakerProfilesEvent | IdentityResolvedEvent | StateDeltaEvent | MomentRecordEvent | TurnBoundaryEvent | BargeInEvent | LiveEntitySpanEvent | LiveIntonationPhraseEvent | LiveProminenceEvent | SynthesisReferenceStatusEvent | SynthesisReferenceConsentAckEvent | VoiceProfileUpdateAckEvent | SessionEndEvent | WarningEvent | ServerErrorEvent;

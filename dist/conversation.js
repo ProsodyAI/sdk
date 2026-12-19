@@ -3,7 +3,7 @@ import { ConversationAnalysis, } from './analysis.js';
 import { isKnownSpeaker, normalizeSpeakerId, overlapMs, } from './conversation/turn-model.js';
 import { measurementFromState, prosodyDeltaFromWire, prosodyFromState, prosodyFromFrame, } from './conversation/prosody.js';
 import { byMagnitude, momentsFromStateDeltas, } from './conversation/moments.js';
-import { applySpeakerUpdateToSegments, applyTranscriptRevisionToSegments, mergeTranscriptUpdateSegments, } from './conversation/transcript-merge.js';
+import { applySpeakerUpdateToSegments, applySpeakerVerdictsToSegments, applyTranscriptRevisionToSegments, mergeTranscriptUpdateSegments, } from './conversation/transcript-merge.js';
 import { buildTurnsFromSegments } from './conversation/turn-builder.js';
 export { prosodyFromState, prosodyFromFrame, } from './conversation/prosody.js';
 export { applyCommittedSpans, applySpeakerUpdateToSegments, applyTranscriptRevisionToSegments, mergeTranscriptUpdateSegments, } from './conversation/transcript-merge.js';
@@ -17,6 +17,7 @@ export { byMagnitude } from './conversation/moments.js';
  */
 export class Conversation {
     segments = [];
+    speakerVerdicts = [];
     steps = [];
     deltas = [];
     events = [];
@@ -125,7 +126,28 @@ export class Conversation {
         }
         if (type === 'transcript_update') {
             const update = event;
-            this.segments = mergeTranscriptUpdateSegments(this.segments, update.segments ?? [], update.result_id ?? '', Boolean(update.is_final), Boolean(update.speech_final));
+            const incoming = applySpeakerVerdictsToSegments(update.segments ?? [], this.speakerVerdicts);
+            this.segments = applySpeakerVerdictsToSegments(mergeTranscriptUpdateSegments(this.segments, incoming, update.result_id ?? '', Boolean(update.is_final), Boolean(update.speech_final)), this.speakerVerdicts);
+            return this;
+        }
+        if (type === 'speaker_verdict') {
+            const verdict = event;
+            if (typeof verdict.session_id !== 'string' || !verdict.session_id.trim()
+                || typeof verdict.source_speaker_id !== 'string' || !verdict.source_speaker_id.trim()
+                || verdict.source_speaker_id === 'unknown'
+                || typeof verdict.speaker_id !== 'string' || !isKnownSpeaker(verdict.speaker_id)
+                || !Number.isInteger(verdict.start_ms) || verdict.start_ms < 0
+                || !Number.isInteger(verdict.end_ms) || verdict.end_ms <= verdict.start_ms
+                || (verdict.authority !== 'verified' && verdict.authority !== 'held'))
+                return this;
+            if (!this.speakerVerdicts.some((prior) => prior.session_id === verdict.session_id
+                && prior.start_ms === verdict.start_ms && prior.end_ms === verdict.end_ms
+                && prior.source_speaker_id === verdict.source_speaker_id
+                && prior.speaker_id === verdict.speaker_id && prior.authority === verdict.authority)) {
+                this.speakerVerdicts.push(verdict);
+                this.speakerVerdicts = this.speakerVerdicts.slice(-512);
+            }
+            this.segments = applySpeakerVerdictsToSegments(this.segments, this.speakerVerdicts);
             return this;
         }
         if (type === 'transcript_revision') {
