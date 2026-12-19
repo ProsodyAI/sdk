@@ -545,13 +545,12 @@ export class RoomTranscript {
     });
     const covered = overlapping.filter((segment) => segment.explicitUnverified);
     const sourceLessSemantic = covered.length > 0
-      && covered.length === overlapping.length
       && covered.every((segment) => segment.sourceSpeakerId === null)
       && this.verifiedSourceLessSemanticRevision(event, overlapping);
-    if (covered.length > 0 && (covered.length !== overlapping.length
+    if (covered.length > 0 && ((covered.length !== overlapping.length && !sourceLessSemantic)
       || (covered[0]?.sourceSpeakerId === null && !sourceLessSemantic)
       || covered.some((segment) => segment.sourceSpeakerId !== covered[0]?.sourceSpeakerId))) return;
-    const sharedSource = covered.length > 0 && covered.length === overlapping.length
+    const sharedSource = covered.length > 0 && !sourceLessSemantic && covered.length === overlapping.length
       && covered[0]!.sourceSpeakerId !== null
       && covered.every((segment) => segment.sourceSpeakerId === covered[0]!.sourceSpeakerId)
       ? covered[0]!.sourceSpeakerId : null;
@@ -609,7 +608,11 @@ export class RoomTranscript {
     if (ordered.length === 0 || ordered[0]!.start_ms !== event.start_ms
       || ordered[ordered.length - 1]!.end_ms !== event.end_ms
       || ordered.some((segment, index) => !segment.is_final
-        || segment.speaker_id !== UNKNOWN_SPEAKER_ID
+        || (segment.speaker_id !== UNKNOWN_SPEAKER_ID
+          && normalizeSpeakerId(segment.speaker_id) !== normalizeSpeakerId(event.speaker_id))
+        || (segment.speaker_id === UNKNOWN_SPEAKER_ID
+          && (!segment.explicitUnverified || segment.sourceSpeakerId !== null))
+        || (segment.speaker_id !== UNKNOWN_SPEAKER_ID && !segment.speaker_committed)
         || segment.verdictAuthority === 'held'
         || (index > 0 && ordered[index - 1]!.end_ms > segment.start_ms))
       || ordered.map((segment) => segment.text.trim()).join(' ') !== event.raw_text.trim()) return false;

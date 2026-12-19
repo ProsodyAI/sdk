@@ -421,6 +421,27 @@ describe('room transcript event integrity', () => {
     expect(transcript.forming()).toEqual([]);
   });
 
+  it('revises a source-less first name followed by a directly attributed same-speaker surname', () => {
+    const transcript = new RoomTranscript();
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 0,
+      speaker_id: a, is_agent: false });
+    transcript.observe({ type: 'prosodyai.transcript', speaker_id: 'unknown',
+      speaker_authority: 'unverified',
+      deltas: [{ text: 'Bred', start_ms: 3680, end_ms: 3840, final: true }] });
+    transcript.observe(word(a, 'Hadcock', 3920, 4400, true));
+    transcript.observe({ type: 'prosodyai.identity_resolved', timestamp_ms: 5760,
+      speaker_id: a, person_id: 'person:a', verified: true });
+    transcript.observe({ ...revision, start_ms: 3680, end_ms: 4400,
+      rung: 4, raw_text: 'Bred Hadcock', support_ids: ['source', 'subject', 'relation'],
+      deltas: [
+        { text: 'Brett', start_ms: 3680, end_ms: 3840, final: true },
+        { text: 'Adcock', start_ms: 3920, end_ms: 4400, final: true },
+      ] });
+    expect(transcript.words().map((segment) => [segment.text, segment.speaker_id,
+      segment.speaker_committed])).toEqual([['Brett', a, true], ['Adcock', a, true]]);
+    expect(transcript.revisions()).toHaveLength(1);
+  });
+
   it('keeps source-less raw words when a semantic revision lacks exact source or person proof', () => {
     const nameRevision = {
       ...revision, start_ms: 3680, end_ms: 4400, result_id: 'semantic-founder-3680',
