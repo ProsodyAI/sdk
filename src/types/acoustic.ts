@@ -44,6 +44,8 @@ export interface AcousticState {
   values?: AcousticStateValues;
   masks?: AcousticStateMasks;
   frames?: AcousticStateFrames | null;
+  /** Length of audio the values were measured over, ending at this reading. */
+  window_ms?: number | null;
   provenance?: AcousticProvenance;
 }
 
