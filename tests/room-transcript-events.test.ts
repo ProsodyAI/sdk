@@ -49,13 +49,57 @@ describe('room transcript event integrity', () => {
       transcript.observe(interim);
       const resultId = transcript.forming()[0]?.result_id;
       expect(resultId).toBeTruthy();
+      transcript.observe(verdictFirst
+        ? { type: 'prosodyai.transcript', speaker_id: a, deltas: final.deltas } : final);
       if (!verdictFirst) { transcript.observe(first); transcript.observe(second); }
-      transcript.observe(final);
-      transcript.observe(final);
+      transcript.observe(verdictFirst
+        ? { type: 'prosodyai.transcript', speaker_id: a, deltas: final.deltas } : final);
       expect(transcript.all().map((segment) => [segment.text, segment.start_ms,
         segment.end_ms, segment.acoustic_support_start_ms, segment.acoustic_support_end_ms,
         segment.speaker_id, segment.result_id, segment.is_final]))
         .toEqual([['act', 12000, 12080, 11700, 11860, a, resultId, true]]);
+    }
+  });
+
+  it('retracts KNW Act interim when the final source verdict is unverified', () => {
+    const caller = new RoomTranscript();
+    const source = '0f7a0b7e-ddeb-550a-91c7-a247cf35b2c7';
+    const verified = verdict(source, source, 12960, 15120);
+    const interim = { type: 'prosodyai.transcript', speaker_id: source,
+      deltas: [{ text: 'act', start_ms: 15280, end_ms: 15360, final: false,
+        acoustic_support_start_ms: 14960, acoustic_support_end_ms: 15100 }] };
+    const final = { type: 'prosodyai.transcript', speaker_id: 'unknown',
+      speaker_authority: 'unverified', source_speaker_id: source,
+      deltas: [{ ...interim.deltas[0], final: true }] };
+    caller.observe(verified);
+    caller.observe(interim);
+    const resultId = caller.forming()[0]?.result_id;
+    expect(caller.forming()[0]?.speaker_id).toBe(source);
+    caller.observe(final);
+    caller.observe(final);
+    caller.observe(verified);
+    expect(caller.all().map((word) => [word.text, word.speaker_id, word.is_final,
+      word.result_id])).toEqual([['act', 'unknown', true, resultId]]);
+    expect(caller.forming()).toEqual([]);
+    caller.observe(verdict(source, source, 14960, 15100));
+    expect(caller.words()[0]?.speaker_id).toBe('unknown', 'a support-only replay cannot clear the suffix hold');
+    caller.observe(verdict(source, source, 14960, 15360));
+    expect(caller.words()[0]?.speaker_id).toBe(source, 'new exact full-word proof may restore attribution');
+    for (const conflicting of [
+      { ...verdict(source, source, 15100, 15360), authority: 'held' },
+      verdict(b, b, 15100, 15360),
+    ]) {
+      for (const beforeFinal of [false, true]) {
+        const held = new RoomTranscript();
+        held.observe(verified);
+        held.observe(interim);
+        if (beforeFinal) held.observe(conflicting);
+        held.observe(final);
+        if (!beforeFinal) held.observe(conflicting);
+        held.observe(verdict(source, source, 14960, 15360));
+        expect(held.words().map((word) => [word.text, word.speaker_id, word.is_final]))
+          .toEqual([['act', 'unknown', true]]);
+      }
     }
   });
 
@@ -115,8 +159,10 @@ describe('room transcript event integrity', () => {
     });
     transcript.observe(pending('ac', false));
     transcript.observe(verdict(a, a, 11680, 11920));
-    transcript.observe(pending('act', true));
-    transcript.observe(pending('act', true));
+    const attributedFinal = { type: 'prosodyai.transcript', speaker_id: a,
+      deltas: pending('act', true).deltas };
+    transcript.observe(attributedFinal);
+    transcript.observe(attributedFinal);
     expect(transcript.all().map((segment) => [segment.text, segment.speaker_id,
       segment.is_final])).toEqual([['act', a, true]]);
   });

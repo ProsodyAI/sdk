@@ -87,7 +87,9 @@ export function mergeTranscriptUpdateSegments(current, incoming, resultId, isFin
                 ambiguousFinals.add(next);
             const overlapping = simultaneous.filter((prior) => !(rawSource(prior) !== null && rawSource(prior) !== rawSource(next))
                 && !(prior.speaker_committed && normalizeSpeakerId(prior.speaker_id)
-                    !== normalizeSpeakerId(next.speaker_id)));
+                    !== normalizeSpeakerId(next.speaker_id)
+                    && !next.explicitUnverified
+                    && next.speaker_authority !== 'unverified'));
             if (!competingSource && overlapping.length === 1)
                 crossed.add(overlapping[0]);
         }

@@ -9,6 +9,7 @@ import {
 type AcousticProvenance = LiveSegment & {
   sourceSpeakerId?: string | null;
   arrivalSpeakerId?: string;
+  explicitUnverified?: boolean;
 };
 
 function stableSource(segment: LiveSegment): string {
@@ -107,7 +108,9 @@ export function mergeTranscriptUpdateSegments(
       const overlapping = simultaneous.filter((prior) =>
         !(rawSource(prior) !== null && rawSource(prior) !== rawSource(next))
         && !(prior.speaker_committed && normalizeSpeakerId(prior.speaker_id)
-          !== normalizeSpeakerId(next.speaker_id)));
+          !== normalizeSpeakerId(next.speaker_id)
+          && !(next as AcousticProvenance).explicitUnverified
+          && next.speaker_authority !== 'unverified'));
       if (!competingSource && overlapping.length === 1) crossed.add(overlapping[0]!);
     }
   }
