@@ -271,7 +271,7 @@ export class RoomTranscript {
     all() {
         return this.projectedSegments()
             .sort((a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms)
-            .map(({ arrivalSpeakerId: _arrivalSpeakerId, sourceSpeakerId: _sourceSpeakerId, explicitUnverified: _explicitUnverified, verdictAuthority: _verdictAuthority, verdictSpeakerId: _verdictSpeakerId, ...segment }) => segment);
+            .map(({ arrivalSpeakerId: _arrivalSpeakerId, sourceSpeakerId: _sourceSpeakerId, explicitUnverified: _explicitUnverified, verdictAuthority: _verdictAuthority, verdictSpeakerId: _verdictSpeakerId, verdictFloor: _verdictFloor, requiresSuffixProof: _requiresSuffixProof, ...segment }) => segment);
     }
     /** The callers' whole words, in session-clock order. */
     words() {
@@ -360,6 +360,10 @@ export class RoomTranscript {
             const arrivalSpeakerId = explicitUnverified ? UNKNOWN_SPEAKER_ID
                 : attributed || normalizeSpeakerId(event.speaker_id) === UNVERIFIED_CALLER_ROLE
                     ? event.speaker_id : UNKNOWN_SPEAKER_ID;
+            const priorInterim = delta.final && explicitUnverified ? this.segments.find((segment) => !segment.is_final && segment.result_id === resultId && segment.start_ms === delta.start_ms) : undefined;
+            const requiresSuffixProof = priorInterim?.speaker_committed === true
+                && isKnownSpeaker(priorInterim.speaker_id)
+                && normalizeSpeakerId(priorInterim.speaker_id) === source;
             const incoming = this.applyVerdicts({
                 start_ms: delta.start_ms,
                 end_ms: delta.end_ms,
@@ -378,6 +382,8 @@ export class RoomTranscript {
                 explicitUnverified,
                 verdictAuthority: null,
                 verdictSpeakerId: null,
+                ...(requiresSuffixProof ? { verdictFloor: this.verdicts.length,
+                    requiresSuffixProof: true } : {}),
             });
             this.segments = mergeTranscriptUpdateSegments(this.segments, [incoming], resultId, delta.final);
         }
@@ -467,8 +473,16 @@ export class RoomTranscript {
             || (segment.sourceSpeakerId === null && segment.acoustic_support_start_ms === undefined))
             return segment;
         const segmentStart = segment.acoustic_support_start_ms ?? segment.start_ms;
-        const segmentEnd = segment.acoustic_support_end_ms ?? Math.max(segment.start_ms + 1, segment.end_ms);
-        const overlapping = this.verdicts.filter((verdict) => verdict.start_ms < segmentEnd
+        const segmentEnd = segment.requiresSuffixProof
+            ? Math.max(segment.start_ms + 1, segment.end_ms)
+            : segment.acoustic_support_end_ms ?? Math.max(segment.start_ms + 1, segment.end_ms);
+        const eligibleVerdicts = this.verdicts.slice(segment.verdictFloor ?? 0);
+        const priorContradiction = segment.verdictFloor !== undefined
+            && this.verdicts.slice(0, segment.verdictFloor).some((verdict) => verdict.start_ms < segmentEnd && verdict.end_ms > segmentStart
+                && (verdict.authority !== 'verified'
+                    || verdict.source_speaker_id !== segment.sourceSpeakerId
+                    || verdict.speaker_id !== segment.sourceSpeakerId));
+        const overlapping = eligibleVerdicts.filter((verdict) => verdict.start_ms < segmentEnd
             && verdict.end_ms > segmentStart);
         const verified = overlapping.filter((verdict) => verdict.authority === 'verified'
             && (segment.sourceSpeakerId === null
@@ -477,11 +491,12 @@ export class RoomTranscript {
         const targets = [...new Set(verified
                 .map((verdict) => verdict.speaker_id))];
         const tailConflict = segment.acoustic_support_end_ms !== undefined
-            && this.verdicts.some((verdict) => verdict.start_ms < segment.end_ms
+            && eligibleVerdicts.some((verdict) => verdict.start_ms < segment.end_ms
                 && verdict.end_ms > segmentEnd
                 && (verdict.authority !== 'verified' || verdict.source_speaker_id !== sources[0]
                     || verdict.speaker_id !== targets[0]));
-        if (segment.verdictAuthority === 'held' || verified.length !== overlapping.length
+        if (segment.verdictAuthority === 'held' || priorContradiction
+            || verified.length !== overlapping.length
             || sources.length > 1 || targets.length > 1 || tailConflict
             || (segment.speaker_verdict_source_speaker_id !== undefined && sources.length > 0
                 && sources[0] !== segment.speaker_verdict_source_speaker_id)
