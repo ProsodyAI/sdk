@@ -155,6 +155,7 @@ export declare class RoomTranscript {
     private isAgent;
     private transcript;
     private transcriptRevision;
+    private verifiedSourceLessSemanticRevision;
     private speakerChange;
     private identityResolved;
     private speakerVerdict;
