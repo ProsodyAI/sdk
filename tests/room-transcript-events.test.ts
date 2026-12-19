@@ -391,6 +391,75 @@ describe('room transcript event integrity', () => {
     expect(transcript.revisions()).toEqual([]);
   });
 
+  it('applies one verified semantic name revision to exact first-turn finals whose source frames arrived late', () => {
+    const transcript = new RoomTranscript();
+    const nameRevision = {
+      ...revision, start_ms: 3680, end_ms: 4400, result_id: 'semantic-founder-3680',
+      rung: 4, raw_text: 'Bred Hadcock', support_ids: ['source', 'subject', 'relation'],
+      deltas: [
+        { text: 'Brett', start_ms: 3680, end_ms: 3840, final: true },
+        { text: 'Adcock', start_ms: 3920, end_ms: 4400, final: true },
+      ],
+    };
+    const sourceLess = (text: string, start_ms: number, end_ms: number) => ({
+      type: 'prosodyai.transcript', speaker_id: 'unknown', speaker_authority: 'unverified',
+      deltas: [{ text, start_ms, end_ms, final: true }],
+    });
+    transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 0,
+      speaker_id: a, is_agent: false });
+    transcript.observe(sourceLess('Bred', 3680, 3840));
+    transcript.observe(sourceLess('Hadcock', 3920, 4400));
+    transcript.observe({ type: 'prosodyai.identity_resolved', timestamp_ms: 5760,
+      speaker_id: a, person_id: 'person:a', verified: true });
+    transcript.observe(nameRevision);
+    transcript.observe(nameRevision);
+    expect(transcript.words().map((segment) => [segment.text, segment.speaker_id,
+      segment.speaker_committed, segment.is_final])).toEqual([
+      ['Brett', a, true, true], ['Adcock', a, true, true],
+    ]);
+    expect(transcript.revisions()).toHaveLength(1);
+    expect(transcript.forming()).toEqual([]);
+  });
+
+  it('keeps source-less raw words when a semantic revision lacks exact source or person proof', () => {
+    const nameRevision = {
+      ...revision, start_ms: 3680, end_ms: 4400, result_id: 'semantic-founder-3680',
+      rung: 4, raw_text: 'Bred Hadcock', support_ids: ['source', 'subject', 'relation'],
+      deltas: [
+        { text: 'Brett', start_ms: 3680, end_ms: 3840, final: true },
+        { text: 'Adcock', start_ms: 3920, end_ms: 4400, final: true },
+      ],
+    };
+    const baseWords = [
+      { type: 'prosodyai.transcript', speaker_id: 'unknown', speaker_authority: 'unverified',
+        deltas: [{ text: 'Bred', start_ms: 3680, end_ms: 3840, final: true }] },
+      { type: 'prosodyai.transcript', speaker_id: 'unknown', speaker_authority: 'unverified',
+        deltas: [{ text: 'Hadcock', start_ms: 3920, end_ms: 4400, final: true }] },
+    ];
+    for (const [name, extra, correction] of [
+      ['no identity', [], nameRevision],
+      ['wrong raw text', [], { ...nameRevision, raw_text: 'Brad Hadcock' }],
+      ['crossing voice', [{ type: 'prosodyai.speaker_change', timestamp_ms: 4000,
+        speaker_id: b, is_agent: false }], nameRevision],
+      ['conflicting verdict', [verdict(b, b, 3920, 4000)], nameRevision],
+      ['held verdict', [{ ...verdict(a, a, 3920, 4000), authority: 'held' }], nameRevision],
+      ['overlapping unknown', [{ type: 'prosodyai.transcript', speaker_id: 'unknown',
+        deltas: [{ text: 'other', start_ms: 4000, end_ms: 4160, final: true }] }], nameRevision],
+    ] as const) {
+      const transcript = new RoomTranscript();
+      transcript.observe({ type: 'prosodyai.speaker_change', timestamp_ms: 0,
+        speaker_id: a, is_agent: false });
+      for (const raw of baseWords) transcript.observe(raw);
+      if (name !== 'no identity') transcript.observe({ type: 'prosodyai.identity_resolved',
+        timestamp_ms: 5760, speaker_id: a, person_id: 'person:a', verified: true });
+      for (const item of extra) transcript.observe(item);
+      transcript.observe(correction);
+      expect(transcript.revisions(), name).toEqual([]);
+      expect(transcript.words().map((segment) => segment.text).sort(), name)
+        .toEqual(name === 'overlapping unknown' ? ['Bred', 'Hadcock', 'other'] : ['Bred', 'Hadcock']);
+    }
+  });
+
   it('does not let a revision of one known speaker consume an overlapping unknown word', () => {
     const transcript = new RoomTranscript();
     transcript.observe(word(a, 'found', 800, 960, true));

@@ -401,8 +401,12 @@ export class RoomTranscript {
             return speaker === revisionSpeaker || !isKnownSpeaker(speaker);
         });
         const covered = overlapping.filter((segment) => segment.explicitUnverified);
+        const sourceLessSemantic = covered.length > 0
+            && covered.length === overlapping.length
+            && covered.every((segment) => segment.sourceSpeakerId === null)
+            && this.verifiedSourceLessSemanticRevision(event, overlapping);
         if (covered.length > 0 && (covered.length !== overlapping.length
-            || covered[0]?.sourceSpeakerId === null
+            || (covered[0]?.sourceSpeakerId === null && !sourceLessSemantic)
             || covered.some((segment) => segment.sourceSpeakerId !== covered[0]?.sourceSpeakerId)))
             return;
         const sharedSource = covered.length > 0 && covered.length === overlapping.length
@@ -417,17 +421,17 @@ export class RoomTranscript {
             start_ms: delta.start_ms,
             end_ms: delta.end_ms,
             text: delta.text,
-            speaker_id: covered.length > 0 ? UNKNOWN_SPEAKER_ID
+            speaker_id: covered.length > 0 && !sourceLessSemantic ? UNKNOWN_SPEAKER_ID
                 : attributed ? event.speaker_id : UNKNOWN_SPEAKER_ID,
-            arrivalSpeakerId: covered.length > 0 ? UNKNOWN_SPEAKER_ID
+            arrivalSpeakerId: covered.length > 0 && !sourceLessSemantic ? UNKNOWN_SPEAKER_ID
                 : attributed ? event.speaker_id : UNKNOWN_SPEAKER_ID,
             ...(delta.ipa ? { ipa: delta.ipa } : {}),
             provider: ROOM_PROVIDER,
             result_id: event.result_id,
             is_final: true,
-            speaker_committed: covered.length === 0 && attributed,
+            speaker_committed: (covered.length === 0 || sourceLessSemantic) && attributed,
             sourceSpeakerId: sharedSource,
-            explicitUnverified: covered.length > 0,
+            explicitUnverified: covered.length > 0 && !sourceLessSemantic,
             verdictAuthority: held ? 'held' : null,
             verdictSpeakerId: null,
         }));
@@ -441,6 +445,41 @@ export class RoomTranscript {
         });
         if (this.revisionLog.length > 256)
             this.revisionLog = this.revisionLog.slice(-256);
+    }
+    verifiedSourceLessSemanticRevision(event, overlapping) {
+        // The worker may settle an early word whose raw final preceded its source
+        // frame. Only its later, source-checked and person-checked semantic event
+        // may promote that exact raw text; ordinary revisions cannot do so.
+        if (event.origin !== 'semantic' || event.rung !== 4 || !event.raw_text
+            || !event.support_ids || event.support_ids.length < 3
+            || !/^[a-f0-9]{64}$/i.test(event.content_sha256)
+            || !this.verified.some((identity) => identity.speaker_id === event.speaker_id
+                && identity.verified && Boolean(identity.person_id?.trim())))
+            return false;
+        const ordered = [...overlapping].sort((left, right) => left.start_ms - right.start_ms);
+        if (ordered.length === 0 || ordered[0].start_ms !== event.start_ms
+            || ordered[ordered.length - 1].end_ms !== event.end_ms
+            || ordered.some((segment, index) => !segment.is_final
+                || segment.speaker_id !== UNKNOWN_SPEAKER_ID
+                || segment.verdictAuthority === 'held'
+                || (index > 0 && ordered[index - 1].end_ms > segment.start_ms))
+            || ordered.map((segment) => segment.text.trim()).join(' ') !== event.raw_text.trim())
+            return false;
+        if (this.segments.some((segment) => !overlapping.includes(segment)
+            && segment.start_ms < event.end_ms && segment.end_ms > event.start_ms
+            && isKnownSpeaker(segment.speaker_id)))
+            return false;
+        if (this.onsets.some((onset) => onset.timestamp_ms > event.start_ms
+            && onset.timestamp_ms < event.end_ms
+            && normalizeSpeakerId(onset.speaker_id) !== normalizeSpeakerId(event.speaker_id)))
+            return false;
+        const verdicts = this.verdicts.filter((verdict) => verdict.start_ms < event.end_ms
+            && verdict.end_ms > event.start_ms);
+        if (new Set(verdicts.map((verdict) => verdict.source_speaker_id)).size > 1
+            || verdicts.some((verdict) => verdict.authority !== 'verified'
+                || normalizeSpeakerId(verdict.speaker_id) !== normalizeSpeakerId(event.speaker_id)))
+            return false;
+        return true;
     }
     speakerChange(event) {
         if (event.is_agent)
