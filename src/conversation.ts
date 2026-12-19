@@ -12,6 +12,7 @@ import type {
   ProsodyEvent,
   SessionEndEvent,
   SpeakerUpdateEvent,
+  SpeakerVerdictEvent,
   StateDeltaEvent,
   TranscriptRevisionEvent,
   TranscriptUpdateEvent,
@@ -46,6 +47,7 @@ import {
 } from './conversation/moments.js';
 import {
   applySpeakerUpdateToSegments,
+  applySpeakerVerdictsToSegments,
   applyTranscriptRevisionToSegments,
   mergeTranscriptUpdateSegments,
 } from './conversation/transcript-merge.js';
@@ -108,6 +110,7 @@ export { byMagnitude, type Moment } from './conversation/moments.js';
  */
 export class Conversation {
   private segments: LiveSegment[] = [];
+  private speakerVerdicts: SpeakerVerdictEvent[] = [];
   private steps: StepAnchor[] = [];
   private deltas: StateDeltaEvent[] = [];
   private events: AnalysisEvent[] = [];
@@ -221,13 +224,33 @@ export class Conversation {
     }
     if (type === 'transcript_update') {
       const update = event as TranscriptUpdateEvent;
-      this.segments = mergeTranscriptUpdateSegments(
+      const incoming = applySpeakerVerdictsToSegments(update.segments ?? [], this.speakerVerdicts);
+      this.segments = applySpeakerVerdictsToSegments(mergeTranscriptUpdateSegments(
         this.segments,
-        update.segments ?? [],
+        incoming,
         update.result_id ?? '',
         Boolean(update.is_final),
         Boolean(update.speech_final),
-      );
+      ), this.speakerVerdicts);
+      return this;
+    }
+    if (type === 'speaker_verdict') {
+      const verdict = event as SpeakerVerdictEvent;
+      if (typeof verdict.session_id !== 'string' || !verdict.session_id.trim()
+        || typeof verdict.source_speaker_id !== 'string' || !verdict.source_speaker_id.trim()
+        || verdict.source_speaker_id === 'unknown'
+        || typeof verdict.speaker_id !== 'string' || !isKnownSpeaker(verdict.speaker_id)
+        || !Number.isInteger(verdict.start_ms) || verdict.start_ms < 0
+        || !Number.isInteger(verdict.end_ms) || verdict.end_ms <= verdict.start_ms
+        || (verdict.authority !== 'verified' && verdict.authority !== 'held')) return this;
+      if (!this.speakerVerdicts.some((prior) => prior.session_id === verdict.session_id
+        && prior.start_ms === verdict.start_ms && prior.end_ms === verdict.end_ms
+        && prior.source_speaker_id === verdict.source_speaker_id
+        && prior.speaker_id === verdict.speaker_id && prior.authority === verdict.authority)) {
+        this.speakerVerdicts.push(verdict);
+        this.speakerVerdicts = this.speakerVerdicts.slice(-512);
+      }
+      this.segments = applySpeakerVerdictsToSegments(this.segments, this.speakerVerdicts);
       return this;
     }
     if (type === 'transcript_revision') {

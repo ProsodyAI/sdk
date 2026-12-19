@@ -1,4 +1,4 @@
-import type { TranscriptUpdateSegment } from '../types.js';
+import type { SpeakerVerdictEvent, TranscriptUpdateSegment } from '../types.js';
 import { type LiveSegment } from './turn-model.js';
 /**
  * Merge one transcript update by result ID, raw source, and acoustic span.
@@ -20,6 +20,8 @@ export declare function applyTranscriptRevisionToSegments(current: LiveSegment[]
  * crossing a turn boundary stays unresolved until exact evidence settles it.
  */
 export declare function applySpeakerUpdateToSegments(segments: LiveSegment[], startMs: number, endMs: number, speakerId: string): LiveSegment[];
+/** Apply only continuous, unique raw-source verdict coverage to pending words. */
+export declare function applySpeakerVerdictsToSegments(segments: LiveSegment[], verdicts: readonly SpeakerVerdictEvent[]): LiveSegment[];
 /** A committed speaker span on the session clock. */
 export type CommittedSpan = {
     startMs: number;

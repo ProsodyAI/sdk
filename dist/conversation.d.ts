@@ -17,6 +17,7 @@ export { byMagnitude, type Moment } from './conversation/moments.js';
  */
 export declare class Conversation {
     private segments;
+    private speakerVerdicts;
     private steps;
     private deltas;
     private events;

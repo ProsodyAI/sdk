@@ -1,7 +1,8 @@
-import type { TranscriptUpdateSegment } from '../types.js';
+import type { SpeakerVerdictEvent, TranscriptUpdateSegment } from '../types.js';
 import {
   isKnownSpeaker,
   normalizeSpeakerId,
+  validAcousticSupport,
   type LiveSegment,
 } from './turn-model.js';
 
@@ -13,11 +14,12 @@ type AcousticProvenance = LiveSegment & {
 function stableSource(segment: LiveSegment): string {
   const withSource = segment as AcousticProvenance;
   return withSource.sourceSpeakerId
+    ?? segment.source_speaker_id
     ?? normalizeSpeakerId(withSource.arrivalSpeakerId ?? segment.speaker_id);
 }
 
 function rawSource(segment: LiveSegment): string | null {
-  return (segment as AcousticProvenance).sourceSpeakerId ?? null;
+  return (segment as AcousticProvenance).sourceSpeakerId ?? segment.source_speaker_id ?? null;
 }
 
 function matchingSource(segment: LiveSegment): string {
@@ -201,10 +203,77 @@ export function applySpeakerUpdateToSegments(
   let changed = false;
   const next = segments.map((segment) => {
     if (segment.speaker_committed) return segment;
+    if (segment.speaker_authority === 'unverified') return segment;
+    // A partial CTC support interval needs an exact source verdict. The generic
+    // speaker update has no raw-source identity and cannot settle this word.
+    if (segment.acoustic_support_start_ms !== undefined) return segment;
     const segEnd = Math.max(segment.start_ms + 1, segment.end_ms);
     if (segment.start_ms < startMs || segEnd > spanEnd) return segment;
     changed = true;
     return { ...segment, speaker_id: resolved, speaker_committed: true };
+  });
+  return changed ? next : segments;
+}
+
+/** Apply only continuous, unique raw-source verdict coverage to pending words. */
+export function applySpeakerVerdictsToSegments(
+  segments: LiveSegment[],
+  verdicts: readonly SpeakerVerdictEvent[],
+): LiveSegment[] {
+  let changed = false;
+  const next = segments.map((segment) => {
+    const hasAcousticStart = segment.acoustic_support_start_ms !== undefined;
+    const hasAcousticEnd = segment.acoustic_support_end_ms !== undefined;
+    if (hasAcousticStart !== hasAcousticEnd) return segment;
+    const supportStart = segment.acoustic_support_start_ms;
+    const supportEnd = segment.acoustic_support_end_ms;
+    if (hasAcousticStart && !validAcousticSupport(
+      supportStart, supportEnd, segment.start_ms, segment.end_ms)) return segment;
+    const pending = segment.speaker_authority === 'unverified'
+      || (normalizeSpeakerId(segment.speaker_id) === 'unknown' && hasAcousticStart);
+    if (!pending || (!segment.source_speaker_id && !hasAcousticStart)) return segment;
+    const startMs = supportStart ?? segment.start_ms;
+    const endMs = supportEnd ?? Math.max(segment.start_ms + 1, segment.end_ms);
+    const overlapping = verdicts.filter((verdict) => verdict.start_ms < endMs
+      && verdict.end_ms > startMs);
+    const verified = overlapping.filter((verdict) => verdict.authority === 'verified'
+      && (!segment.source_speaker_id || verdict.source_speaker_id === segment.source_speaker_id));
+    const sources = [...new Set(verified.map((verdict) => verdict.source_speaker_id))];
+    const targets = [...new Set(verified.map((verdict) => verdict.speaker_id))];
+    const tailConflict = supportEnd !== undefined && verdicts.some((verdict) =>
+      verdict.start_ms < segment.end_ms && verdict.end_ms > endMs
+      && (verdict.authority !== 'verified' || verdict.source_speaker_id !== sources[0]
+        || verdict.speaker_id !== targets[0]));
+    if (segment.speaker_verdict === 'held' || verified.length !== overlapping.length
+      || sources.length > 1 || targets.length > 1 || tailConflict
+      || (segment.speaker_verdict_source_speaker_id !== undefined && sources.length > 0
+        && sources[0] !== segment.speaker_verdict_source_speaker_id)
+      || (segment.speaker_verdict_speaker_id !== undefined && targets.length > 0
+        && targets[0] !== segment.speaker_verdict_speaker_id)) {
+      if (segment.speaker_verdict === 'held' && segment.speaker_id === 'unknown') return segment;
+      changed = true;
+      return { ...segment, speaker_id: 'unknown', speaker_committed: false,
+        speaker_verdict: 'held' as const, speaker_verdict_speaker_id: undefined };
+    }
+    let coveredUntil = startMs;
+    for (const verdict of verified.sort((a, b) => a.start_ms - b.start_ms)) {
+      if (verdict.start_ms > coveredUntil) break;
+      coveredUntil = Math.max(coveredUntil, verdict.end_ms);
+    }
+    const target = targets[0];
+    if (target !== undefined && coveredUntil >= endMs) {
+      if (segment.speaker_verdict === 'verified' && segment.speaker_id === target) return segment;
+      changed = true;
+      return { ...segment, speaker_id: target, speaker_verdict_source_speaker_id: sources[0],
+        speaker_authority: 'unverified' as const, speaker_committed: true,
+        speaker_verdict: 'verified' as const, speaker_verdict_speaker_id: target };
+    }
+    if (segment.speaker_verdict === 'verified') {
+      changed = true;
+      return { ...segment, speaker_id: 'unknown', speaker_committed: false,
+        speaker_verdict: undefined, speaker_verdict_speaker_id: undefined };
+    }
+    return segment;
   });
   return changed ? next : segments;
 }
