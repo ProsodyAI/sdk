@@ -20,9 +20,9 @@ export function appendTranscriptPiece(existing: string, incoming: string): strin
 
 /** Build speaker-owned turns and attach overlapping vocal measurements.
  *
- * Committed ``turn_boundary`` edges and committed speaker changes both cut
- * turns, while each turn's ``[start_ms, end_ms]`` stays anchored to its
- * actual spoken segments.
+ * Committed ``turn_boundary`` and ``barge_in`` edges and committed speaker
+ * changes both cut turns, while each turn's ``[start_ms, end_ms]`` stays
+ * anchored to its actual spoken segments.
  */
 export function buildTurnsFromSegments(
   segments: LiveSegment[],

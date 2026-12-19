@@ -81,6 +81,7 @@ export class Conversation {
         }
         if (type === 'barge_in') {
             const bi = event;
+            const frameMs = Number(bi.frame_ms);
             this.events.push({
                 type: 'barge_in',
                 frame_ms: bi.frame_ms,
@@ -88,6 +89,9 @@ export class Conversation {
                 duration_ms: bi.duration_ms,
                 resolved: bi.resolved,
             });
+            if (Number.isFinite(frameMs) && !this.turnBoundaries.includes(frameMs)) {
+                this.turnBoundaries = [...this.turnBoundaries, frameMs].sort((a, b) => a - b);
+            }
             return this;
         }
         if (type === 'entity_span') {
