@@ -265,6 +265,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/{account_id}/calls/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List call logs for an account on a UTC date */
+        get: operations["list_tenant_call_logs_v1_accounts__account_id__calls_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts/{account}": {
         parameters: {
             query?: never;
@@ -829,6 +846,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/baseten/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Baseten Sync Status
+         * @description Inspect background provider -> Postgres sync loop status and last reconciliation report.
+         */
+        get: operations["get_baseten_sync_status_v1_admin_baseten_sync_get"];
+        put?: never;
+        /**
+         * Trigger Baseten Sync
+         * @description Run an immediate full provider -> Postgres reconciliation.
+         */
+        post: operations["trigger_baseten_sync_v1_admin_baseten_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/call-tokens": {
         parameters: {
             query?: never;
@@ -906,6 +947,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/calls/logs/{call_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Call Log Audio
+         * @description Return the original recording; clients seek using recorded event offsets.
+         */
+        get: operations["get_call_log_audio_v1_admin_calls_logs__call_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/calls/logs/{call_id}/events": {
         parameters: {
             query?: never;
@@ -915,9 +976,29 @@ export interface paths {
         };
         /**
          * Get Call Log Events
-         * @description Return filtered, cursor-paginated raw call-log events for one call.
+         * @description Return filtered, cursor-paginated sound bytes / call-log events with full provenance.
          */
         get: operations["get_call_log_events_v1_admin_calls_logs__call_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/calls/logs/{call_id}/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Call Log Event
+         * @description Fetch one sound byte / call-log event by its canonical UUID with full provenance.
+         */
+        get: operations["get_call_log_event_v1_admin_calls_logs__call_id__events__event_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1281,7 +1362,7 @@ export interface paths {
         };
         /**
          * Get Dynamodb Status
-         * @description AWS DynamoDB table metadata, status, item counts, and capacity metrics.
+         * @description Durable table metadata, status, item counts, and capacity metrics.
          */
         get: operations["get_dynamodb_status_v1_admin_infra_aws_dynamodb_get"];
         put?: never;
@@ -1301,7 +1382,7 @@ export interface paths {
         };
         /**
          * Get Msk Status
-         * @description AWS MSK (Managed Streaming for Apache Kafka) cluster, broker, and topic status.
+         * @description Streaming event bus cluster, broker, and topic status.
          */
         get: operations["get_msk_status_v1_admin_infra_aws_msk_get"];
         put?: never;
@@ -1321,7 +1402,7 @@ export interface paths {
         };
         /**
          * List Logs
-         * @description Recent log lines for ECS gateway, OTel, or EKS workloads from CloudWatch Logs.
+         * @description Recent log lines for gateway, OTel, or cluster workloads from CloudWatch Logs.
          */
         get: operations["list_logs_v1_admin_infra_logs_get"];
         put?: never;
@@ -1341,7 +1422,7 @@ export interface paths {
         };
         /**
          * Get Infra Overview
-         * @description Live multi-cloud platform status across ECS, EKS, S3, Pinecone, DynamoDB, Redis, Postgres, Baseten, OTel, Integrations, and Rust kernels.
+         * @description Live platform status across compute, storage, data stores, inference fleet, OTel, and runtime.
          */
         get: operations["get_infra_overview_v1_admin_infra_overview_get"];
         put?: never;
@@ -1367,6 +1448,26 @@ export interface paths {
          * @description Pre-mint a Prosody `ComputeJob` (UUIDv7) before external provider submission.
          */
         post: operations["create_compute_job_v1_admin_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/jobs/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Compute Jobs From Provider
+         * @description Reconcile Postgres ComputeJob/TrainingRun/Model/Adapter records with live Baseten state.
+         */
+        post: operations["sync_compute_jobs_from_provider_v1_admin_jobs_sync_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1475,7 +1576,7 @@ export interface paths {
         };
         /**
          * List Chain Audit Logs
-         * @description Audit log entries for one composed Chain (promotions, autoscaling edits, deploys).
+         * @description Audit log entries for one composed Chain.
          */
         get: operations["list_chain_audit_logs_v1_admin_model_chains__chain_id__audit_logs_get"];
         put?: never;
@@ -1655,7 +1756,7 @@ export interface paths {
         };
         /**
          * Deployment Config View
-         * @description Full inspectable runtime, mounted weights, env vars, secrets, and Truss YAML for one deployment.
+         * @description Full inspectable runtime, mounted weights, env vars, secrets, and raw YAML for one deployment.
          */
         get: operations["deployment_config_view_v1_admin_model_config_get"];
         put?: never;
@@ -1701,7 +1802,7 @@ export interface paths {
         put?: never;
         /**
          * Publish Deployment
-         * @description Build and publish a deployment remotely from Git or UUID `StorageObject`s.
+         * @description Build and publish a deployment remotely from Git or UUID ``StorageObject``s.
          */
         post: operations["publish_deployment_v1_admin_model_deployments_publish_post"];
         delete?: never;
@@ -2144,7 +2245,7 @@ export interface paths {
         };
         /**
          * List Post Training Sessions
-         * @description List managed post-training (Loops) sessions across the organization.
+         * @description List managed post-training sessions across the organization.
          */
         get: operations["list_post_training_sessions_v1_admin_post_training_sessions_get"];
         put?: never;
@@ -2665,7 +2766,7 @@ export interface paths {
         };
         /**
          * Get Training Capacity
-         * @description Training GPU capacity and active allocations from prosody_inference.
+         * @description Training GPU capacity and active allocations from inference.
          */
         get: operations["get_training_capacity_v1_admin_training_runs_capacity_get"];
         put?: never;
@@ -2747,7 +2848,7 @@ export interface paths {
         };
         /**
          * Get Live Training Jobs
-         * @description Live + recent training jobs delegated to ``prosody_inference.TrainingManager``.
+         * @description Live + recent training jobs delegated to ``inference.TrainingManager``.
          */
         get: operations["get_live_training_jobs_v1_admin_training_runs_live_get"];
         put?: never;
@@ -2767,7 +2868,7 @@ export interface paths {
         };
         /**
          * Stream Live Training Jobs
-         * @description Thin SSE adapter over ``prosody_inference.TrainingManager.stream_live_jobs``.
+         * @description Thin SSE adapter over ``inference.TrainingManager.stream_live_jobs``.
          */
         get: operations["stream_live_training_jobs_v1_admin_training_runs_live_stream_get"];
         put?: never;
@@ -2847,7 +2948,7 @@ export interface paths {
         };
         /**
          * Get Live Training Logs
-         * @description Chronological tail of one training job's logs via ``prosody_inference.TrainingManager``.
+         * @description Chronological tail of one training job's logs via ``inference.TrainingManager``.
          */
         get: operations["get_live_training_logs_v1_admin_training_runs_live__project_id___job_id__logs_get"];
         put?: never;
@@ -2867,7 +2968,7 @@ export interface paths {
         };
         /**
          * Stream Live Training Logs
-         * @description Thin SSE adapter over ``prosody_inference.TrainingManager.stream_job_logs``.
+         * @description Thin SSE adapter over ``inference.TrainingManager.stream_job_logs``.
          */
         get: operations["stream_live_training_logs_v1_admin_training_runs_live__project_id___job_id__logs_stream_get"];
         put?: never;
@@ -3615,8 +3716,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List packaged vertical bundles (`banking`, `legal`) */
-        get: operations["list_vertical_bundles_v1_bundles_get"];
+        /** List available abstract vertical workflow bundles */
+        get: operations["list_bundles_v1_bundles_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3632,8 +3733,76 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Inspect a vertical bundle specification */
-        get: operations["get_vertical_bundle_v1_bundles__bundle_id__get"];
+        /** Inspect an abstract vertical workflow bundle by UUIDv5 or slug */
+        get: operations["get_bundle_v1_bundles__bundle_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calls/{call_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the original call recording */
+        get: operations["get_tenant_call_audio_v1_calls__call_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calls/{call_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List sound bytes and call-log events with full provenance */
+        get: operations["list_tenant_call_events_v1_calls__call_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calls/{call_id}/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch one sound byte / call-log event by its canonical UUID */
+        get: operations["get_tenant_call_event_v1_calls__call_id__events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calls/{call_id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get call log diagnostics, artifacts, and model/deployment provenance */
+        get: operations["get_tenant_call_log_v1_calls__call_id__logs_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4138,7 +4307,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{org_id}/bundles/{bundle_id}/apply": {
+    "/v1/organizations/{org_id}/bundles/{bundle_id}/instantiate": {
         parameters: {
             query?: never;
             header?: never;
@@ -4147,8 +4316,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Materialize a Bank or Lawyer bundle onto a new or existing org agent */
-        post: operations["apply_vertical_bundle_v1_organizations__org_id__bundles__bundle_id__apply_post"];
+        /** Bind org adapters into an abstract workflow bundle and materialize an executable agent */
+        post: operations["instantiate_bundle_v1_organizations__org_id__bundles__bundle_id__instantiate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4269,6 +4438,90 @@ export interface paths {
          * @description Authenticate a tenant and mint one room-scoped, microphone-only token.
          */
         post: operations["create_realtime_session_v1_realtime_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/realtime/sip-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a dual-room inbound SIP caller session with LiveKit data/RPC companion
+         * @description Dial a tenant agent over real LiveKit SIP and return Caller + Companion room tokens.
+         */
+        post: operations["create_realtime_sip_session_v1_realtime_sip_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/realtime/sip-sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Hang up a dual-room SIP caller session (deletes Caller Room and Agent Room)
+         * @description Tear down both LiveKit rooms for a SIP session so livekit-sip sends SIP BYE cleanly.
+         */
+        delete: operations["end_realtime_sip_session_v1_realtime_sip_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/realtime/sip-sessions/{session_id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Signal companion RPC tools ready and dispatch the answering agent into Agent Room
+         * @description Idempotently release the deferred agent dispatch once the companion joined Agent Room.
+         */
+        post: operations["ready_realtime_sip_session_v1_realtime_sip_sessions__session_id__ready_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/realtime/warm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read live readiness of realtime GPU deployments without waking them
+         * @description Return current replica readiness for listening (and SemPlex when selected).
+         */
+        get: operations["get_realtime_warm_status_v1_realtime_warm_get"];
+        put?: never;
+        /**
+         * Wake scale-to-zero realtime GPU deployments ahead of a call
+         * @description Trigger debounced provider wake calls and report live readiness.
+         */
+        post: operations["warm_realtime_deployments_v1_realtime_warm_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4570,6 +4823,83 @@ export interface paths {
         get: operations["get_speech_catalog_v1_speech_catalog_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/storage/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List stored recordings with tenant-scoped call metadata
+         * @description List this organization's stored audio recordings and voice calls, newest first, enriched with tenant-resolved agent identity, voice stack, room presence, two-level transcript verification, tool calls, and state changes.
+         */
+        get: operations["list_stored_recordings_v1_storage_recordings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/storage/recordings/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream real-time tenant storage updates (SSE)
+         * @description Server-Sent Events feed backed by Postgres LISTEN/NOTIFY scoped to the authenticated organization.
+         */
+        get: operations["stream_recording_events_v1_storage_recordings_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/storage/recordings/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect one stored recording with two-level transcript, tool calls, and state changes */
+        get: operations["get_stored_recording_v1_storage_recordings__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/storage/recordings/{session_id}/transcribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transcribe the actual stored recording audio
+         * @description Produces the ground-truth WAV-clock `actual_turns` transcript by running each audio channel (`ch0` caller, `ch1` agent) concurrently through speech recognition and verifying model-intended turns against audible speech. Runs asynchronously by default and pushes completion over `/v1/storage/recordings/events` (SSE) to avoid gateway timeouts on multi-minute stereo recordings; pass `?wait=true` to wait synchronously.
+         */
+        post: operations["transcribe_stored_recording_route_v1_storage_recordings__session_id__transcribe_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4978,6 +5308,35 @@ export interface components {
             /** Parent Category Id */
             parent_category_id?: string | null;
         };
+        /** AbstractWorkflowBundleSpec */
+        AbstractWorkflowBundleSpec: {
+            acoustic_policy: components["schemas"]["AcousticCapturePolicySpec"];
+            /** Adapter Templates */
+            adapter_templates: components["schemas"]["AdapterIntentTemplateSpec"][];
+            /** Display Name */
+            display_name: string;
+            eval_suite_template: components["schemas"]["EvalSuiteTemplateSpec"];
+            /** Id */
+            id: string;
+            /** Initial Stage Id */
+            initial_stage_id: string;
+            /** Initial Stage Slug */
+            initial_stage_slug: string;
+            /** Invariants */
+            invariants: components["schemas"]["ComplianceInvariantSpec"][];
+            /** Ports */
+            ports: components["schemas"]["WorkflowPortSpec"][];
+            schema_overlay: components["schemas"]["SchemaOverlaySpec"];
+            /** Slug */
+            slug: string;
+            specialist_policy: components["schemas"]["SpecialistPolicySpec"];
+            /** Stages */
+            stages: components["schemas"]["WorkflowStageSpec"][];
+            /** Summary */
+            summary: string;
+            /** Version */
+            version: string;
+        };
         /** Account */
         Account: {
             /**
@@ -5012,6 +5371,20 @@ export interface components {
             organizationId: string;
             /** Updatedat */
             updatedAt?: string | null;
+        };
+        /** AcousticCapturePolicySpec */
+        AcousticCapturePolicySpec: {
+            /** Ctc Entropy Threshold */
+            ctc_entropy_threshold: number;
+            /** @default none */
+            digit_grouping: components["schemas"]["DigitGroupingStyleWire"];
+            /** Min Peak Phone Prob */
+            min_peak_phone_prob: number;
+            /**
+             * Vault Dtmf
+             * @default false
+             */
+            vault_dtmf: boolean;
         };
         /**
          * AcousticEvalReport
@@ -5448,6 +5821,31 @@ export interface components {
          * @enum {string}
          */
         AdapterHttpMethod: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+        /**
+         * AdapterIntentTemplateSpec
+         * @description Structured intent specification for `/v1/adapters/provision` — zero hand-typed URLs.
+         */
+        AdapterIntentTemplateSpec: {
+            /** Goal */
+            goal: string;
+            /**
+             * Official Reference Domains
+             * @default []
+             */
+            official_reference_domains: string[];
+            /** Port Id */
+            port_id: string;
+            /** Port Slug */
+            port_slug: string;
+            /** Read Only Only */
+            read_only_only: boolean;
+            /** @default mcp_bridge */
+            recommended_kind: components["schemas"]["AdapterTransportKindWire"];
+            /** Target Key */
+            target_key: string;
+            /** Target Name */
+            target_name: string;
+        };
         /**
          * AdapterInvokeRequest
          * @description Runtime tool execution request matching `packages/agents/src/agent/tools.ts`.
@@ -5993,6 +6391,11 @@ export interface components {
              */
             timeout_ms: number;
         };
+        /**
+         * AdapterTransportKindWire
+         * @enum {string}
+         */
+        AdapterTransportKindWire: "mcp_bridge" | "http_api";
         /** AdapterVerification */
         AdapterVerification: {
             /** Fusion Max Rel Error */
@@ -6640,47 +7043,6 @@ export interface components {
             arg: components["schemas"]["SemTerm-Output"];
             fun: components["schemas"]["SemTerm-Output"];
         };
-        /** ApplyVerticalBundleRequest */
-        ApplyVerticalBundleRequest: {
-            /** Account Id */
-            account_id: string;
-            /** Agent Id */
-            agent_id?: string | null;
-            /** Agent Name */
-            agent_name?: string | null;
-            /** Display Name */
-            display_name?: string | null;
-            /** Expected Version */
-            expected_version?: number | null;
-            /** Extra Variables */
-            extra_variables?: {
-                [key: string]: string;
-            };
-            /** Institution Name */
-            institution_name?: string | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-        };
-        /** ApplyVerticalBundleResponse */
-        ApplyVerticalBundleResponse: {
-            /** Account Id */
-            account_id: string;
-            acoustic_policy: components["schemas"]["BundleAcousticPolicy"];
-            /** Adapter Templates */
-            adapter_templates: components["schemas"]["BundleAdapterTemplate"][];
-            agent: components["schemas"]["Agent"];
-            bundle_id: components["schemas"]["VerticalBundleId"];
-            /** Created */
-            created: boolean;
-            /** Deontic Rules */
-            deontic_rules: components["schemas"]["BundleDeonticRuleSpec"][];
-            eval_suite_template: components["schemas"]["BundleEvalSuiteTemplate"];
-            /** Organization Id */
-            organization_id: string;
-        };
         /** Argument */
         Argument: {
             /**
@@ -6862,6 +7224,61 @@ export interface components {
             storage_path: string;
         };
         /**
+         * AudioSpan
+         * @description Exact time and frame window inside a call recording.
+         */
+        AudioSpan: {
+            /** End Ms */
+            end_ms: number;
+            /** Frame */
+            frame?: number | null;
+            /** Start Ms */
+            start_ms: number;
+        };
+        /**
+         * AudioTranscriptVerification
+         * @description Comparison between ground-truth audio transcription and model-intended turns.
+         */
+        AudioTranscriptVerification: {
+            /**
+             * Actual Agent Word Count
+             * @default 0
+             */
+            actual_agent_word_count: number;
+            /**
+             * Actual Caller Word Count
+             * @default 0
+             */
+            actual_caller_word_count: number;
+            /** Error */
+            error?: string | null;
+            /**
+             * Intended Agent Word Count
+             * @default 0
+             */
+            intended_agent_word_count: number;
+            /**
+             * Intended Caller Word Count
+             * @default 0
+             */
+            intended_caller_word_count: number;
+            /**
+             * Silent Intended Turns
+             * @default 0
+             */
+            silent_intended_turns: number;
+            /** @default not_applicable */
+            status: components["schemas"]["AudioTranscriptionStatus"];
+            /** Transcribed At */
+            transcribed_at?: string | null;
+        };
+        /**
+         * AudioTranscriptionStatus
+         * @description Lifecycle status of post-recording audio transcription.
+         * @enum {string}
+         */
+        AudioTranscriptionStatus: "pending" | "completed" | "failed" | "not_applicable";
+        /**
          * AutoscalingPatch
          * @description Partial autoscaling update; unset fields preserve existing deployment/environment settings.
          */
@@ -7011,6 +7428,151 @@ export interface components {
              * @default 0
              */
             total_models: number;
+        };
+        /** BasetenSyncReport */
+        BasetenSyncReport: {
+            /**
+             * Adapters Updated
+             * @default 0
+             */
+            adapters_updated: number;
+            /**
+             * Baseten Loops Runs
+             * @default 0
+             */
+            baseten_loops_runs: number;
+            /**
+             * Baseten Models
+             * @default 0
+             */
+            baseten_models: number;
+            /**
+             * Baseten Projects
+             * @default 0
+             */
+            baseten_projects: number;
+            /**
+             * Baseten Training Jobs
+             * @default 0
+             */
+            baseten_training_jobs: number;
+            /**
+             * Completed At
+             * Format: date-time
+             */
+            completed_at: string;
+            /**
+             * Compute Jobs Inserted
+             * @default 0
+             */
+            compute_jobs_inserted: number;
+            /**
+             * Compute Jobs Pruned
+             * @default 0
+             */
+            compute_jobs_pruned: number;
+            /**
+             * Compute Jobs Reconciled Deleted
+             * @default 0
+             */
+            compute_jobs_reconciled_deleted: number;
+            /**
+             * Compute Jobs Updated
+             * @default 0
+             */
+            compute_jobs_updated: number;
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /**
+             * Duplicates Merged
+             * @default 0
+             */
+            duplicates_merged: number;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Errors */
+            errors?: string[];
+            /**
+             * Evals Promoted
+             * @default 0
+             */
+            evals_promoted: number;
+            /**
+             * Evals Resynced
+             * @default 0
+             */
+            evals_resynced: number;
+            /**
+             * Loops Jobs Synced
+             * @default 0
+             */
+            loops_jobs_synced: number;
+            /**
+             * Models Updated
+             * @default 0
+             */
+            models_updated: number;
+            /** Newly Completed Job Ids */
+            newly_completed_job_ids?: string[];
+            /** Ok */
+            ok: boolean;
+            /** Production Deployments */
+            production_deployments?: {
+                [key: string]: string;
+            };
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Training Runs Synced
+             * @default 0
+             */
+            training_runs_synced: number;
+        };
+        /** BasetenSyncRequest */
+        BasetenSyncRequest: {
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /**
+             * Include Deployments
+             * @default true
+             */
+            include_deployments: boolean;
+            /**
+             * Include Loops
+             * @default true
+             */
+            include_loops: boolean;
+            /**
+             * Prune Deleted
+             * @default true
+             */
+            prune_deleted: boolean;
+            /**
+             * Resync Evals
+             * @default true
+             */
+            resync_evals: boolean;
+        };
+        /** BasetenSyncStatus */
+        BasetenSyncStatus: {
+            /** Background Running */
+            background_running: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Idle Interval Seconds */
+            idle_interval_seconds: number;
+            /** Interval Seconds */
+            interval_seconds: number;
+            last_report?: components["schemas"]["BasetenSyncReport"] | null;
         };
         /** BasicType */
         BasicType: {
@@ -7755,41 +8317,6 @@ export interface components {
             ready?: string | null;
             status: components["schemas"]["BundleStatus"];
         };
-        /** BundleAcousticPolicy */
-        BundleAcousticPolicy: {
-            digit_grouping: components["schemas"]["DigitGroupingStyle"];
-            /** Entropy Threshold */
-            entropy_threshold: number;
-            /** Min Peak Prob */
-            min_peak_prob: number;
-            /** Readback Guidance */
-            readback_guidance: string;
-            /** Vault Dtmf */
-            vault_dtmf: boolean;
-        };
-        /**
-         * BundleAdapterTemplate
-         * @description Intent-only sandbox adapter template (zero hand-typed URLs).
-         */
-        BundleAdapterTemplate: {
-            default_auth_scheme: components["schemas"]["AdapterAuthScheme"];
-            /** Goal */
-            goal: string;
-            kind: components["schemas"]["AdapterKind"];
-            /** Read Only Only */
-            read_only_only: boolean;
-            requires_identity: components["schemas"]["IdentityRequirement"];
-            sensitivity: components["schemas"]["AdapterSensitivity"];
-            /**
-             * Suggested Tools
-             * @default []
-             */
-            suggested_tools: string[];
-            /** Target Name */
-            target_name: string;
-            /** Template Key */
-            template_key: string;
-        };
         /** BundleBuild */
         BundleBuild: {
             /** Created */
@@ -7822,73 +8349,6 @@ export interface components {
             /** Ready */
             ready?: string | null;
         };
-        /**
-         * BundleDeonticModality
-         * @enum {string}
-         */
-        BundleDeonticModality: "obligation" | "prohibition" | "permission";
-        /** BundleDeonticRuleSpec */
-        BundleDeonticRuleSpec: {
-            /** Description */
-            description: string;
-            /** Id */
-            id: string;
-            modality: components["schemas"]["BundleDeonticModality"];
-            strength: components["schemas"]["BundleRuleStrength"];
-            /** Target */
-            target: string;
-            /** Tool */
-            tool?: string | null;
-        };
-        /** BundleEvalCriterionSpec */
-        BundleEvalCriterionSpec: {
-            /** @default yes_no */
-            answer_kind: components["schemas"]["JudgeAnswerKind"];
-            /**
-             * Auto Fail
-             * @default false
-             */
-            auto_fail: boolean;
-            /** Before Tool Name */
-            before_tool_name?: string | null;
-            /** Description */
-            description: string;
-            /** Id */
-            id: string;
-            kind: components["schemas"]["EvalCriterionKind"];
-            /** Label */
-            label: string;
-            /** Points */
-            points: number;
-            prosody_check?: components["schemas"]["ProsodyCheck"] | null;
-            /** Question */
-            question?: string | null;
-            rule_check?: components["schemas"]["SessionRuleCheck"] | null;
-            semantic_check?: components["schemas"]["SemanticKernelCheck"] | null;
-            /** Threshold */
-            threshold?: number | null;
-            /** Tool Name */
-            tool_name?: string | null;
-        };
-        /** BundleEvalSuiteTemplate */
-        BundleEvalSuiteTemplate: {
-            /**
-             * Criteria
-             * @default []
-             */
-            criteria: components["schemas"]["BundleEvalCriterionSpec"][];
-            /** Description */
-            description: string;
-            /** Name */
-            name: string;
-            /**
-             * Pass Threshold Pct
-             * @default 100
-             */
-            pass_threshold_pct: number;
-            /** Suite Key */
-            suite_key: string;
-        };
         /** BundleHeader */
         BundleHeader: {
             /** Account */
@@ -7907,36 +8367,6 @@ export interface components {
             organization: string;
             status: components["schemas"]["BundleStatus"];
         };
-        /** BundlePolicyStateSpec */
-        BundlePolicyStateSpec: {
-            /**
-             * Delegation Forbidden
-             * @default false
-             */
-            delegation_forbidden: boolean;
-            /** Goal */
-            goal: string;
-            /** Name */
-            name: string;
-            /** On */
-            on?: {
-                [key: string]: string;
-            };
-            /**
-             * Recommended Tools
-             * @default []
-             */
-            recommended_tools: string[];
-            /** When */
-            when?: {
-                [key: string]: string;
-            };
-        };
-        /**
-         * BundleRuleStrength
-         * @enum {string}
-         */
-        BundleRuleStrength: "strict" | "defeasible";
         /**
          * BundleStatus
          * @enum {string}
@@ -7977,20 +8407,79 @@ export interface components {
             total_bytes: number;
             transitions?: components["schemas"]["StorageObject-Output"] | null;
         };
+        /** CallLogEventDetailResponse */
+        CallLogEventDetailResponse: {
+            /**
+             * After
+             * @default []
+             */
+            after: components["schemas"]["CallLogEventRow"][];
+            /**
+             * Before
+             * @default []
+             */
+            before: components["schemas"]["CallLogEventRow"][];
+            event: components["schemas"]["CallLogEventRow"];
+            identity: components["schemas"]["CallLogIdentity"];
+            provenance: components["schemas"]["CallProvenance"];
+        };
         /** CallLogEventRow */
         CallLogEventRow: {
+            /** Account Id */
+            account_id: string;
+            /** Agent Id */
+            agent_id?: string | null;
             /** At Ms */
             at_ms: number;
             /** Body */
             body?: {
                 [key: string]: unknown;
             };
+            /** Call Id */
+            call_id: string;
+            /** Caller Id */
+            caller_id?: string | null;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** End Ms */
+            end_ms?: number | null;
+            /** Entity Kind */
+            entity_kind?: string | null;
+            /** Final */
+            final?: boolean | null;
+            /** Frame */
+            frame?: number | null;
+            /**
+             * Id
+             * @description Producer event ID when recorded; otherwise only an archive lookup key.
+             */
+            id: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Ipa */
+            ipa?: string | null;
             /** Kind */
             kind: string;
+            origin: components["schemas"]["SoundByteOrigin"];
             /** Part */
             part: string;
+            /** Person Id */
+            person_id?: string | null;
+            /** Processed At */
+            processed_at?: string | null;
+            /** @default unknown */
+            processed_at_source: components["schemas"]["ProcessedAtSource"];
             /** Seq */
             seq: number;
+            span?: components["schemas"]["AudioSpan"] | null;
+            /** Speaker Id */
+            speaker_id?: string | null;
+            /** Start Ms */
+            start_ms?: number | null;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Text */
+            text?: string | null;
         };
         /** CallLogEventsResponse */
         CallLogEventsResponse: {
@@ -8002,6 +8491,7 @@ export interface components {
             identity: components["schemas"]["CallLogIdentity"];
             /** Next Cursor */
             next_cursor?: number | null;
+            provenance?: components["schemas"]["CallProvenance"] | null;
             /**
              * Total Matched
              * @default 0
@@ -8024,7 +8514,7 @@ export interface components {
          * @description Exact ``prosodyai-call-log/1`` entry kinds (aligned to ``slot.proto`` & ``calls/log.ts``).
          * @enum {string}
          */
-        CallLogKind: "caller.words" | "agent.text" | "directive.firing" | "directive.read" | "tool.gate" | "tool.call" | "tool.result" | "thought" | "thought.done" | "slot.admitted" | "slot.bundle" | "slot.dropped" | "slot.degraded" | "slot.usage" | "listening.event" | "semantic.correction";
+        CallLogKind: "caller.words" | "agent.text" | "directive.firing" | "directive.read" | "tool.gate" | "tool.call" | "tool.result" | "thought" | "thought.done" | "slot.admitted" | "slot.bundle" | "slot.dropped" | "slot.degraded" | "slot.usage" | "slot.prosody" | "slot.turn_boundary" | "slot.barge_in" | "speech.activity" | "response.interrupted" | "slot.backchannel" | "listening.event" | "listening.prosody" | "listening.closed" | "semantic.correction";
         /** CallLogListItem */
         CallLogListItem: {
             artifacts: components["schemas"]["CallLogArtifacts"];
@@ -8070,6 +8560,7 @@ export interface components {
             artifacts: components["schemas"]["CallLogArtifacts"];
             identity: components["schemas"]["CallLogIdentity"];
             metrics: components["schemas"]["CallLogMetrics"];
+            provenance?: components["schemas"]["CallProvenance"] | null;
             /** Samples */
             samples?: {
                 [key: string]: {
@@ -8084,6 +8575,153 @@ export interface components {
             ended_at?: string | null;
             /** Started At */
             started_at?: string | null;
+        };
+        /**
+         * CallProvenance
+         * @description Complete immutable provenance for one call across tenant, caller, and models.
+         */
+        CallProvenance: {
+            /** Account Id */
+            account_id: string;
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Agent Version */
+            agent_version?: string | null;
+            /** Call Id */
+            call_id: string;
+            /**
+             * Callers
+             * @default []
+             */
+            callers: components["schemas"]["CallerAttribution"][];
+            /** Channel */
+            channel?: string | null;
+            /** Direction */
+            direction?: string | null;
+            /** Ended At */
+            ended_at?: string | null;
+            /** From Number */
+            from_number?: string | null;
+            /** Listening */
+            listening?: (components["schemas"]["ResolvedDeployment"] | components["schemas"]["UnresolvedDeployment"]) | null;
+            /** Reasoner */
+            reasoner?: (components["schemas"]["ResolvedDeployment"] | components["schemas"]["UnresolvedDeployment"]) | null;
+            /** Room Sid */
+            room_sid?: string | null;
+            /** Speech */
+            speech?: (components["schemas"]["ResolvedDeployment"] | components["schemas"]["UnresolvedDeployment"]) | null;
+            /** Speech Backend */
+            speech_backend?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** Tenant Id */
+            tenant_id: string;
+            /** To Number */
+            to_number?: string | null;
+            /** Trace Id */
+            trace_id?: string | null;
+            /** Transcript Source */
+            transcript_source?: string | null;
+        };
+        /**
+         * CallRoomPresence
+         * @description Ground-truth room presence and audio-channel verification for a call.
+         */
+        CallRoomPresence: {
+            /**
+             * Agent Audible Seconds
+             * @default 0
+             */
+            agent_audible_seconds: number;
+            /**
+             * Agent Audio Frames Published
+             * @default 0
+             */
+            agent_audio_frames_published: number;
+            /**
+             * Agent Audio Track Published
+             * @default false
+             */
+            agent_audio_track_published: boolean;
+            /**
+             * Agent Joined
+             * @default false
+             */
+            agent_joined: boolean;
+            /** Agent Joined At */
+            agent_joined_at?: string | null;
+            /** Agent Joined Offset Ms */
+            agent_joined_offset_ms?: number | null;
+            /** Agent Participant Identity */
+            agent_participant_identity?: string | null;
+            /**
+             * Caller Audible Seconds
+             * @default 0
+             */
+            caller_audible_seconds: number;
+            /**
+             * Caller Audio Frames Received
+             * @default 0
+             */
+            caller_audio_frames_received: number;
+            /**
+             * Caller Joined
+             * @default false
+             */
+            caller_joined: boolean;
+            /** Caller Joined At */
+            caller_joined_at?: string | null;
+            /**
+             * Listening Connected
+             * @default false
+             */
+            listening_connected: boolean;
+            /**
+             * Speech Backend Connected
+             * @default false
+             */
+            speech_backend_connected: boolean;
+            /** @default unknown */
+            status: components["schemas"]["RoomPresenceStatus"];
+        };
+        /**
+         * CallSpeakerRecord
+         * @description One resolved speaker participating in the recording (never a 0-turn ghost or raw UUID label).
+         */
+        CallSpeakerRecord: {
+            /** Display Name */
+            display_name: string;
+            /** F0 Median Hz */
+            f0_median_hz?: number | null;
+            /** Person Id */
+            person_id?: string | null;
+            /** Resumed */
+            resumed?: boolean | null;
+            /** Rms Dbfs */
+            rms_dbfs?: number | null;
+            role: components["schemas"]["SpeakerRole"];
+            /** Speaker Id */
+            speaker_id: string;
+            /**
+             * Speaking Seconds
+             * @default 0
+             */
+            speaking_seconds: number;
+            /**
+             * Speaking Share Pct
+             * @default 0
+             */
+            speaking_share_pct: number;
+            /**
+             * Turn Count
+             * @default 0
+             */
+            turn_count: number;
+            /**
+             * Word Count
+             * @default 0
+             */
+            word_count: number;
         };
         /** CallStageLatency */
         CallStageLatency: {
@@ -8103,6 +8741,133 @@ export interface components {
             p99_ms: number;
             /** Stage */
             stage: string;
+        };
+        /**
+         * CallStateChangeRecord
+         * @description One recorded state transition during a call, with unique ID and exact timestamp.
+         */
+        CallStateChangeRecord: {
+            /** @default system */
+            actor: components["schemas"]["StateChangeActor"];
+            /** Event Id */
+            event_id: string;
+            /** From State */
+            from_state?: string | null;
+            kind: components["schemas"]["StateChangeKind"];
+            /**
+             * Offset Ms
+             * @description Milliseconds since call start
+             */
+            offset_ms: number;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Timestamp
+             * @description ISO-8601 UTC timestamp
+             */
+            timestamp: string;
+            /** To State */
+            to_state: string;
+        };
+        /**
+         * CallToolCallRecord
+         * @description One recorded tool invocation during a call, with canonical call ID and timing.
+         */
+        CallToolCallRecord: {
+            /** Arguments */
+            arguments?: {
+                [key: string]: unknown;
+            } | null;
+            /** Completed At */
+            completed_at?: string | null;
+            /** Delegation Id */
+            delegation_id?: string | null;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** Error */
+            error?: string | null;
+            /** Result Preview */
+            result_preview?: string | null;
+            /**
+             * Started At
+             * @description ISO-8601 UTC timestamp
+             */
+            started_at: string;
+            /** Started Offset Ms */
+            started_offset_ms: number;
+            status: components["schemas"]["ToolCallStatus"];
+            /** Tool Call Id */
+            tool_call_id: string;
+            /** Tool Name */
+            tool_name: string;
+        };
+        /**
+         * CallTurnRecord
+         * @description One coalesced speaker-attributed transcript turn with seekable timestamps.
+         */
+        CallTurnRecord: {
+            /** Audio Verified */
+            audio_verified?: boolean | null;
+            /** Channel Index */
+            channel_index?: number | null;
+            /** Display Name */
+            display_name: string;
+            /** End Ms */
+            end_ms: number;
+            /** F0 Median Hz */
+            f0_median_hz?: number | null;
+            /** Ipa */
+            ipa?: string | null;
+            /** Person Id */
+            person_id?: string | null;
+            /**
+             * Prominent
+             * @default false
+             */
+            prominent: boolean;
+            /** Rms Dbfs */
+            rms_dbfs?: number | null;
+            role: components["schemas"]["SpeakerRole"];
+            /** Speaker Id */
+            speaker_id: string;
+            /** Start Ms */
+            start_ms: number;
+            /** Text */
+            text: string;
+            /**
+             * Timestamp
+             * @description ISO-8601 UTC timestamp
+             */
+            timestamp?: string | null;
+            /** @default intended_model */
+            transcript_level: components["schemas"]["TranscriptLevel"];
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * Word Count
+             * @default 0
+             */
+            word_count: number;
+        };
+        /**
+         * CallerAttribution
+         * @description Verified or observed caller/speaker lineage attached to a call.
+         */
+        CallerAttribution: {
+            /** Caller Id */
+            caller_id?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Participant Identity */
+            participant_identity?: string | null;
+            /** Person Id */
+            person_id?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Speaker Id */
+            speaker_id?: string | null;
         };
         /** CallerLine */
         CallerLine: {
@@ -8280,7 +9045,7 @@ export interface components {
         };
         /**
          * ChainletApiCapabilities
-         * @description Real provider management capabilities available for a Baseten Chainlet.
+         * @description Provider management capabilities available for a Chainlet.
          */
         ChainletApiCapabilities: {
             /**
@@ -8813,6 +9578,21 @@ export interface components {
             /** Tree */
             tree: string;
         };
+        /** CodecBindingSpec */
+        CodecBindingSpec: {
+            /** Attribute Name */
+            attribute_name: string;
+            /** Codec Id */
+            codec_id: string;
+            /** Field Aliases */
+            field_aliases: string[];
+            /**
+             * Scan Unqualified
+             * @default false
+             */
+            scan_unqualified: boolean;
+            vault_policy: components["schemas"]["VaultPolicyWire"];
+        };
         /** CollisionSummary */
         CollisionSummary: {
             /** N Spans */
@@ -8912,6 +9692,15 @@ export interface components {
              * @default
              */
             task: string;
+        };
+        /** ComplianceInvariantSpec */
+        ComplianceInvariantSpec: {
+            /** Code */
+            code: string;
+            /** Id */
+            id: string;
+            /** Summary */
+            summary: string;
         };
         /** ComponentSelection */
         ComponentSelection: {
@@ -9682,6 +10471,17 @@ export interface components {
              */
             updated_at?: string;
         };
+        /** ContextualRoleSpec */
+        ContextualRoleSpec: {
+            /** Display Name */
+            display_name: string;
+            /** Id */
+            id: string;
+            /** Participates As */
+            participates_as: string;
+            /** Slug */
+            slug: string;
+        };
         /**
          * CopyFinding
          * @description One thing wrong (or worth changing) in shipped copy.
@@ -10245,6 +11045,40 @@ export interface components {
              */
             payment_intent_id?: string | null;
         };
+        /**
+         * DeonticModalityWire
+         * @enum {string}
+         */
+        DeonticModalityWire: "obligation" | "prohibition" | "permission" | "constitutive";
+        /**
+         * DeonticRuleSpec
+         * @description 1:1 wire mirror of Rust `prosody_semantics::deontic::DeonticRuleInput`.
+         */
+        DeonticRuleSpec: {
+            /**
+             * Disabled By
+             * @default []
+             */
+            disabled_by: string[];
+            modality: components["schemas"]["DeonticModalityWire"];
+            /**
+             * Premises
+             * @default []
+             */
+            premises: string[];
+            /**
+             * Require Witness
+             * @default false
+             */
+            require_witness: boolean;
+            /** Rule */
+            rule: string;
+            strength: components["schemas"]["RuleStrengthWire"];
+            /** Target */
+            target: string;
+            /** Tool */
+            tool?: string | null;
+        };
         /** DeployPostTrainingCheckpointRequest */
         DeployPostTrainingCheckpointRequest: {
             /** Modelname */
@@ -10300,13 +11134,14 @@ export interface components {
             /** @default UNKNOWN */
             status: components["schemas"]["DeploymentStatus"];
         };
+        /**
+         * DeploymentActionKind
+         * @enum {string}
+         */
+        DeploymentActionKind: "activate" | "deactivate" | "retry" | "promote" | "delete" | "wake";
         /** DeploymentActionRequest */
         DeploymentActionRequest: {
-            /**
-             * Action
-             * @enum {string}
-             */
-            action: "activate" | "deactivate" | "retry" | "promote" | "delete" | "wake";
+            action: components["schemas"]["DeploymentActionKind"];
             /** Deploymentid */
             deploymentId: string;
             /** Environment */
@@ -10336,7 +11171,7 @@ export interface components {
         };
         /**
          * DeploymentConfigResponse
-         * @description Inspectable runtime, mounted weights, env vars, secrets, and Truss YAML for one deployment.
+         * @description Inspectable runtime, mounted weights, env vars, secrets, and raw config for one deployment.
          */
         DeploymentConfigResponse: {
             /** Base Image */
@@ -10480,7 +11315,7 @@ export interface components {
         DeploymentStatus: "ACTIVE" | "SCALED_TO_ZERO" | "BUILDING" | "DEPLOYING" | "UPDATING" | "WAKING_UP" | "INACTIVE" | "FAILED" | "UNKNOWN";
         /**
          * DeploymentWeights
-         * @description The checkpoint, engine code SHA, BDN mounts, or adapter pin this deployment serves.
+         * @description The checkpoint, engine code SHA, volume mounts, or adapter pin this deployment serves.
          */
         DeploymentWeights: {
             /** Adapter Injection */
@@ -10658,10 +11493,10 @@ export interface components {
             turns: components["schemas"]["LaneSpan"][];
         };
         /**
-         * DigitGroupingStyle
+         * DigitGroupingStyleWire
          * @enum {string}
          */
-        DigitGroupingStyle: "none" | "3-3-3" | "4-4" | "3-3-4";
+        DigitGroupingStyleWire: "none" | "3-3-3" | "4-4" | "3-3-4";
         /** Directive */
         "Directive-Input": {
             always?: components["schemas"]["Always"] | null;
@@ -11086,11 +11921,8 @@ export interface components {
             action: components["schemas"]["EnvironmentLifecycleAction"];
             /** Environment */
             environment: string;
-            /**
-             * Model
-             * @default prosody
-             */
-            model: string;
+            /** Model */
+            model?: string | null;
         };
         /** EnvironmentLifecycleResponse */
         EnvironmentLifecycleResponse: {
@@ -11333,6 +12165,23 @@ export interface components {
          * @enum {string}
          */
         EvalCriterionKind: "semantic_kernel" | "prosody" | "rule" | "judge";
+        /** EvalCriterionSpec */
+        EvalCriterionSpec: {
+            /**
+             * Auto Fail
+             * @default true
+             */
+            auto_fail: boolean;
+            /** Code */
+            code: string;
+            deontic_modality?: components["schemas"]["DeonticModalityWire"] | null;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Points */
+            points: number;
+        };
         /** EvalGroupList */
         EvalGroupList: {
             /** Groups */
@@ -11420,7 +12269,7 @@ export interface components {
              * Metrics
              * @default []
              */
-            metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+            metrics: components["schemas"]["inference__models__evals__MetricRow"][];
             /** Name */
             name: string;
             /**
@@ -11665,6 +12514,22 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** EvalSuiteTemplateSpec */
+        EvalSuiteTemplateSpec: {
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["EvalCriterionSpec"][];
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Pass Threshold Pct */
+            pass_threshold_pct: number;
+        };
         /** EvalSummary */
         "EvalSummary-Input": {
             /** Agent Id */
@@ -11796,7 +12661,7 @@ export interface components {
              * Metrics
              * @default []
              */
-            metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+            metrics: components["schemas"]["inference__models__evals__MetricRow"][];
             model?: components["schemas"]["ModelRef"] | null;
             /** Model Id */
             model_id?: string | null;
@@ -12215,6 +13080,16 @@ export interface components {
          */
         FleetService: "listening" | "semplex" | "reasoner";
         /**
+         * FleetWarmStatus
+         * @description Aggregate readiness response for a set of fleet services.
+         */
+        FleetWarmStatus: {
+            /** Ready */
+            ready: boolean;
+            /** Services */
+            services: components["schemas"]["ServiceWarmState"][];
+        };
+        /**
          * Floor
          * @enum {string}
          */
@@ -12442,7 +13317,7 @@ export interface components {
              * Target Metrics
              * @default []
              */
-            target_metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+            target_metrics: components["schemas"]["inference__models__evals__MetricRow"][];
         };
         /** GptLiveSelection */
         GptLiveSelection: {
@@ -12884,6 +13759,75 @@ export interface components {
              * @default 0
              */
             vcpus: number;
+        };
+        /**
+         * InstantiateBundleRequest
+         * @description Bind an organization's concrete adapters & parameters into an abstract workflow bundle.
+         *
+         *     Strictly forbids raw URLs or undeclared fields (`extra="forbid"`).
+         */
+        InstantiateBundleRequest: {
+            /** Account Id */
+            account_id: string;
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Ctc Entropy Threshold */
+            ctc_entropy_threshold?: number | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Expected Version */
+            expected_version?: number | null;
+            /** Extra Variables */
+            extra_variables?: {
+                [key: string]: string;
+            };
+            /** Jurisdiction */
+            jurisdiction?: string | null;
+            /**
+             * Language
+             * @default en
+             */
+            language: string;
+            /** Min Peak Phone Prob */
+            min_peak_phone_prob?: number | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Port Bindings
+             * @default []
+             */
+            port_bindings: components["schemas"]["PortBindingInput"][];
+            /**
+             * Reasoning Model
+             * @default slot:qwen3.8
+             */
+            reasoning_model: string;
+            /** Vault Dtmf */
+            vault_dtmf?: boolean | null;
+        };
+        /** InstantiatedBundleResponse */
+        InstantiatedBundleResponse: {
+            /** Account Id */
+            account_id: string;
+            acoustic_policy: components["schemas"]["AcousticCapturePolicySpec"];
+            /** Adapter Templates */
+            adapter_templates: components["schemas"]["AdapterIntentTemplateSpec"][];
+            agent: components["schemas"]["Agent"];
+            /** Bundle Id */
+            bundle_id: string;
+            /** Bundle Slug */
+            bundle_slug: string;
+            /** Created */
+            created: boolean;
+            /** Deontic Rules */
+            deontic_rules: components["schemas"]["DeonticRuleSpec"][];
+            eval_suite_template: components["schemas"]["EvalSuiteTemplateSpec"];
+            /** Ltl Monitors */
+            ltl_monitors: components["schemas"]["LtlMonitorSpec"][];
+            /** Organization Id */
+            organization_id: string;
+            policy: components["schemas"]["Policy"];
+            schema_overlay: components["schemas"]["SchemaOverlaySpec"];
         };
         /** IntegrationStatus */
         IntegrationStatus: {
@@ -13810,6 +14754,11 @@ export interface components {
              */
             nextPageToken: string;
         };
+        /** ListBundlesResponse */
+        ListBundlesResponse: {
+            /** Bundles */
+            bundles: components["schemas"]["AbstractWorkflowBundleSpec"][];
+        };
         /** ListDirectivesResponse */
         ListDirectivesResponse: {
             /**
@@ -13900,11 +14849,6 @@ export interface components {
              * @default []
              */
             transitions: components["schemas"]["Transition"][];
-        };
-        /** ListVerticalBundlesResponse */
-        ListVerticalBundlesResponse: {
-            /** Bundles */
-            bundles: components["schemas"]["VerticalBundleSpec"][];
         };
         /** Listening */
         Listening: {
@@ -14149,6 +15093,25 @@ export interface components {
             val?: number[];
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * LtlMonitorSpec
+         * @description 1:1 wire mirror of Rust `prosody_semantics::monitor::Monitor`.
+         */
+        LtlMonitorSpec: {
+            /** Directive */
+            directive: string;
+            /** Formula Kind */
+            formula_kind: string;
+            /** Target */
+            target: string;
+            /** Tool */
+            tool: string;
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
         };
         /** MechanismVsFallback */
         MechanismVsFallback: {
@@ -14483,12 +15446,8 @@ export interface components {
         MountedWeightEntry: {
             /** Allow Patterns */
             allow_patterns?: string[];
-            /**
-             * Auth Method
-             * @default public
-             * @enum {string}
-             */
-            auth_method: "public" | "custom_secret" | "aws_oidc" | "training_checkpoint" | "bdn" | "env";
+            /** @default public */
+            auth_method: components["schemas"]["WeightAuthMethod"];
             /** Auth Secret Name */
             auth_secret_name?: string | null;
             /** Aws Oidc Region */
@@ -15377,6 +16336,20 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /**
+         * PortBindingInput
+         * @description Concrete org binding connecting a typed abstract `WorkflowPort` to a minted adapter UUID.
+         */
+        PortBindingInput: {
+            /** Adapter Id */
+            adapter_id: string;
+            /** Connector Id */
+            connector_id?: string | null;
+            /** Port Id */
+            port_id: string;
+            /** Tool Name */
+            tool_name: string;
+        };
         /** PostTrainingCheckpointsResponse */
         PostTrainingCheckpointsResponse: {
             /** Checkpoints */
@@ -15395,6 +16368,11 @@ export interface components {
             /** Session Id */
             session_id?: string | null;
         };
+        /**
+         * PostTrainingMethod
+         * @enum {string}
+         */
+        PostTrainingMethod: "sft" | "dpo" | "rl" | "gdpo";
         /** PostTrainingPlacement */
         PostTrainingPlacement: {
             availability_model?: components["schemas"]["AvailabilityModel"] | null;
@@ -15416,6 +16394,11 @@ export interface components {
             /** Sampler Num Replicas */
             sampler_num_replicas?: number | null;
         };
+        /**
+         * PostTrainingPlacementKind
+         * @enum {string}
+         */
+        PostTrainingPlacementKind: "serverless" | "dedicated";
         /** PostTrainingSession */
         PostTrainingSession: {
             availability_model?: components["schemas"]["AvailabilityModel"] | null;
@@ -15507,6 +16490,16 @@ export interface components {
              * Format: date-time
              */
             updated_at?: string;
+        };
+        /** PostTrainingSessionActionResponse */
+        PostTrainingSessionActionResponse: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /** Run Id */
+            run_id: string;
         };
         /** PostTrainingSessionListResponse */
         PostTrainingSessionListResponse: {
@@ -15749,6 +16742,12 @@ export interface components {
          * @enum {string}
          */
         ProbeVerdict: "pass" | "fail" | "error";
+        /**
+         * ProcessedAtSource
+         * @description How a sound byte's ``processed_at`` UTC timestamp was established.
+         * @enum {string}
+         */
+        ProcessedAtSource: "recorded" | "derived_from_call_clock" | "unknown";
         /** ProdType */
         "ProdType-Input": {
             left: components["schemas"]["SemType-Input"];
@@ -15959,11 +16958,8 @@ export interface components {
              * @default production
              */
             environment: string;
-            /**
-             * Model
-             * @default prosody
-             */
-            model: string;
+            /** Model */
+            model?: string | null;
         };
         /** PromotionSettingsUpdate */
         PromotionSettingsUpdate: {
@@ -16095,6 +17091,12 @@ export interface components {
             /** Valence */
             valence?: number | null;
         };
+        /**
+         * ProvenanceEvidenceKind
+         * @description Authoritative source that proved which deployment served a call.
+         * @enum {string}
+         */
+        ProvenanceEvidenceKind: "call_log_manifest" | "telemetry_trace" | "inference_run" | "serving_logs" | "deployment_timeline";
         /** ProviderBinding */
         ProviderBinding: {
             /** Console Url */
@@ -16124,7 +17126,7 @@ export interface components {
         };
         /**
          * PublishDeploymentRequest
-         * @description Publish a deployment remotely from Git or a `StorageObject` UUID (zero local paths).
+         * @description Publish a deployment remotely from Git or a ``StorageObject`` UUID.
          */
         PublishDeploymentRequest: {
             /** Archiveobjectid */
@@ -16147,11 +17149,8 @@ export interface components {
                 [key: string]: string;
             };
             git?: components["schemas"]["GitSource"] | null;
-            /**
-             * Model
-             * @default prosody
-             */
-            model: string;
+            /** Model */
+            model?: string | null;
             /** Modelid */
             modelId?: string | null;
             /** Packages */
@@ -16625,6 +17624,125 @@ export interface components {
             /** Session Id */
             session_id: string;
         };
+        /**
+         * RealtimeSipSessionCreateRequest
+         * @description Dial a tenant-bound agent over LiveKit SIP with a no-audio data/RPC companion.
+         */
+        RealtimeSipSessionCreateRequest: {
+            /** @description Tenant agent to call over SIP. Gateway resolves its bound E.164 from `control.phone_number` when `to_number` is omitted. */
+            agent?: components["schemas"]["RealtimeCallAgent"] | null;
+            /**
+             * From Number
+             * @description Optional caller ID in E.164 form for the outbound SIP INVITE. Omitted: defaults to the resolved outbound trunk's configured number.
+             */
+            from_number?: string | null;
+            /**
+             * Max Call Seconds
+             * @description Maximum SIP call duration in seconds.
+             * @default 1800
+             */
+            max_call_seconds: number;
+            /**
+             * Outbound Trunk Id
+             * @description Optional explicit LiveKit SIP outbound trunk ID.
+             */
+            outbound_trunk_id?: string | null;
+            /**
+             * Outbound Trunk Name
+             * @description Optional LiveKit SIP outbound trunk name resolved dynamically.
+             */
+            outbound_trunk_name?: string | null;
+            /**
+             * Participant Name
+             * @description Optional display name for the SIP caller participant.
+             */
+            participant_name?: string | null;
+            /**
+             * Ringing Timeout Seconds
+             * @description Maximum seconds to wait for SIP answer and inbound Agent Room correlation.
+             * @default 30
+             */
+            ringing_timeout_seconds: number;
+            /**
+             * Speech Backend
+             * @description Optional speech backend override applied to the inbound SIP call.
+             */
+            speech_backend?: components["schemas"]["GptLiveSelection"] | components["schemas"]["PhonicSelection"] | components["schemas"]["SemPlexSelection"] | components["schemas"]["SpeechBackendSelection"] | null;
+            /**
+             * To Number
+             * @description Optional E.164 DID assigned to this organization in `control.phone_number`. Resolved from `agent` when omitted.
+             */
+            to_number?: string | null;
+            /**
+             * Wait For Companion
+             * @description When true, hold agent dispatch in the correlated Agent Room until the caller joins with `companion_token`, registers room RPC tools, and calls `/ready`.
+             * @default true
+             */
+            wait_for_companion: boolean;
+        };
+        /**
+         * RealtimeSipSessionCreateResponse
+         * @description Dual-room credentials: SIP audio Caller Room + no-audio data/RPC Agent Room companion.
+         */
+        RealtimeSipSessionCreateResponse: {
+            /** Agent Room */
+            agent_room: string;
+            /** Caller Identity */
+            caller_identity: string;
+            /** Caller Room */
+            caller_room: string;
+            /** Caller Token */
+            caller_token: string;
+            /** Companion Identity */
+            companion_identity: string;
+            /** Companion Token */
+            companion_token: string;
+            /** Control Topic */
+            control_topic: string;
+            /** Correlation Id */
+            correlation_id: string;
+            /** Dialed Number */
+            dialed_number: string;
+            /** Event Topic */
+            event_topic: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** From Number */
+            from_number: string;
+            /** Outbound Trunk Id */
+            outbound_trunk_id: string;
+            /** Server Url */
+            server_url: string;
+            /** Session Id */
+            session_id: string;
+            /** Sip Call Id */
+            sip_call_id: string;
+            /** Wait For Companion */
+            wait_for_companion: boolean;
+        };
+        /**
+         * RealtimeSipSessionReadyResponse
+         * @description Confirmation that the answering agent was dispatched into the correlated Agent Room.
+         */
+        RealtimeSipSessionReadyResponse: {
+            /** Agent Room */
+            agent_room: string;
+            /** Dispatch Id */
+            dispatch_id?: string | null;
+            /** Dispatched */
+            dispatched: boolean;
+            /** Session Id */
+            session_id: string;
+        };
+        /** RealtimeWarmRequest */
+        RealtimeWarmRequest: {
+            /** Services */
+            services?: components["schemas"]["FleetService"][] | null;
+            speech_backend?: components["schemas"]["SpeechBackendId"] | null;
+        };
         /** ReasoningConfig */
         ReasoningConfig: {
             /** Baseurl */
@@ -16746,6 +17864,92 @@ export interface components {
              * @default simulate-sdk
              */
             source: string;
+        };
+        /**
+         * RecordingAgentRef
+         * @description Tenant-scoped agent identity resolved from Postgres `control.agent` / `control.account`.
+         */
+        RecordingAgentRef: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Account Name */
+            account_name?: string | null;
+            /**
+             * Agent Id
+             * @description Canonical agent ID within the tenant
+             */
+            agent_id: string;
+            /**
+             * Agent Name
+             * @description Human-readable agent display name
+             */
+            agent_name: string;
+            /** Agent Version */
+            agent_version?: number | null;
+        };
+        /**
+         * RecordingAudioSpec
+         * @description Measured media container and waveform energy properties.
+         */
+        RecordingAudioSpec: {
+            /** Agent Rms Dbfs */
+            agent_rms_dbfs?: number | null;
+            /** Audio Duration Seconds */
+            audio_duration_seconds?: number | null;
+            /** Caller Rms Dbfs */
+            caller_rms_dbfs?: number | null;
+            /** Channels */
+            channels?: number | null;
+            /** File Size Bytes */
+            file_size_bytes?: number | null;
+            /** Format */
+            format?: string | null;
+            /** Is Silent */
+            is_silent?: boolean | null;
+            /** Peak Dbfs */
+            peak_dbfs?: number | null;
+            /** Rms Dbfs */
+            rms_dbfs?: number | null;
+            /** Sample Rate Hz */
+            sample_rate_hz?: number | null;
+        };
+        /**
+         * RecordingChannel
+         * @description Customer-facing channel through which the conversation or audio arrived.
+         * @enum {string}
+         */
+        RecordingChannel: "web" | "sip" | "phone" | "api" | "upload";
+        /**
+         * RecordingDirection
+         * @description Call direction when the recording belongs to a voice call.
+         * @enum {string}
+         */
+        RecordingDirection: "inbound" | "outbound";
+        /**
+         * RecordingKind
+         * @description Canonical category of a stored recording.
+         * @enum {string}
+         */
+        RecordingKind: "call_recording" | "voice_stream" | "audio_upload";
+        /**
+         * RecordingStatus
+         * @description Lifecycle status of a stored recording.
+         * @enum {string}
+         */
+        RecordingStatus: "live" | "completed" | "archived";
+        /**
+         * RecordingVoiceStack
+         * @description Speech backend, voice, and reasoning model provenance for a call.
+         */
+        RecordingVoiceStack: {
+            /** Reasoning Model */
+            reasoning_model?: string | null;
+            /** Speech Backend */
+            speech_backend?: string | null;
+            /** Speech Model */
+            speech_model?: string | null;
+            /** Voice */
+            voice?: string | null;
         };
         /**
          * RedactionMode
@@ -16932,6 +18136,51 @@ export interface components {
              */
             issue: string;
         };
+        /**
+         * ResolvedDeployment
+         * @description A proven model + deployment that served a call or sound byte.
+         */
+        ResolvedDeployment: {
+            /** Code Sha */
+            code_sha?: string | null;
+            /** Deployed At */
+            deployed_at?: string | null;
+            /** Deployment Id */
+            deployment_id: string;
+            /** Environment */
+            environment?: string | null;
+            evidence: components["schemas"]["ProvenanceEvidenceKind"];
+            /** Model Id */
+            model_id?: string | null;
+            /** Model Name */
+            model_name?: string | null;
+            /**
+             * Mounted Weights
+             * @default []
+             */
+            mounted_weights: string[];
+            /** Provider */
+            provider?: string | null;
+            /** Replica */
+            replica?: string | null;
+            service: components["schemas"]["ServiceRole"];
+            /** Source Origin */
+            source_origin?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "resolved";
+        };
+        /** RigidKindSpec */
+        RigidKindSpec: {
+            /** Display Name */
+            display_name: string;
+            /** Id */
+            id: string;
+            /** Slug */
+            slug: string;
+        };
         /** Role */
         Role: {
             /**
@@ -16961,6 +18210,12 @@ export interface components {
             /** Stabilization Time Seconds */
             stabilization_time_seconds?: number | null;
         };
+        /**
+         * RoomPresenceStatus
+         * @description Ground-truth room & audio presence verdict for a voice call recording.
+         * @enum {string}
+         */
+        RoomPresenceStatus: "verified" | "agent_silent" | "agent_never_joined" | "caller_silent" | "no_audible_audio" | "unknown";
         /**
          * RootCauseTarget
          * @enum {string}
@@ -17042,6 +18297,11 @@ export interface components {
              */
             when: components["schemas"]["Condition-Output"][];
         };
+        /**
+         * RuleStrengthWire
+         * @enum {string}
+         */
+        RuleStrengthWire: "strict" | "defeasible" | "defeater";
         /**
          * RunCheckpoints
          * @description Checkpoints collected from a run's training job, with sync_status and canonical UUIDs.
@@ -17211,7 +18471,7 @@ export interface components {
         };
         /**
          * RunJobStatus
-         * @description One execution stage's live phase, backed by ``prosody_inference`` `RunStatus`.
+         * @description One execution stage's live phase, backed by ``inference`` `RunStatus`.
          */
         RunJobStatus: {
             /** Console Url */
@@ -17303,7 +18563,7 @@ export interface components {
         };
         /**
          * RunOutcome
-         * @description Canonical lifecycle/gate outcome for a training run (1:1 with `@prosodyai/inference`).
+         * @description Canonical lifecycle/gate outcome for a training run (1:1 with `inference`).
          * @enum {string}
          */
         RunOutcome: "RUNNING" | "QUEUED" | "PENDING" | "PASSED" | "FAILED" | "COMPLETED" | "STOPPED" | "HOLDING";
@@ -17632,6 +18892,27 @@ export interface components {
             /** Text */
             text: string;
             when: components["schemas"]["Situation-Output"];
+        };
+        /**
+         * SchemaOverlaySpec
+         * @description Open `R_v` schema overlay registered into Rust `prosody_semantics::registry::Registry`.
+         */
+        SchemaOverlaySpec: {
+            /**
+             * Codec Bindings
+             * @default []
+             */
+            codec_bindings: components["schemas"]["CodecBindingSpec"][];
+            /**
+             * Kinds
+             * @default []
+             */
+            kinds: components["schemas"]["RigidKindSpec"][];
+            /**
+             * Roles
+             * @default []
+             */
+            roles: components["schemas"]["ContextualRoleSpec"][];
         };
         /**
          * SchemaRegistryEntryRecord
@@ -18052,7 +19333,7 @@ export interface components {
         SemioticClass: "SEMIOTIC_CLASS_CARDINAL" | "SEMIOTIC_CLASS_DECIMAL" | "SEMIOTIC_CLASS_MONEY" | "SEMIOTIC_CLASS_DATE" | "SEMIOTIC_CLASS_TIME" | "SEMIOTIC_CLASS_TELEPHONE";
         /**
          * ServedChain
-         * @description One composed Baseten Chain with its active production deployment and canonical Chainlets.
+         * @description One composed Chain with its active production deployment and canonical Chainlets.
          */
         ServedChain: {
             /** Chainlets */
@@ -18089,11 +19370,8 @@ export interface components {
             production_deployment_id?: string | null;
             /** Production Status */
             production_status?: string | null;
-            /**
-             * Provider Name
-             * @default baseten
-             */
-            provider_name: string;
+            /** Provider Name */
+            provider_name?: string;
             /**
              * Route Header
              * @default x-prosody-role
@@ -18111,7 +19389,7 @@ export interface components {
         };
         /**
          * ServedChainlet
-         * @description One live Chainlet inside a composed Baseten Chain deployment with canonical fleet metadata.
+         * @description One live Chainlet inside a composed Chain deployment with canonical fleet metadata.
          */
         ServedChainlet: {
             /**
@@ -18206,7 +19484,7 @@ export interface components {
         };
         /**
          * ServedModel
-         * @description One served fleet or full-duplex speech model with canonical deployments and telemetry bindings.
+         * @description One served fleet or full-duplex speech model with canonical deployments and telemetry.
          */
         ServedModel: {
             /** Components */
@@ -18236,15 +19514,45 @@ export interface components {
          */
         ServiceHealthStatus: "ACTIVE" | "DEGRADED" | "SCALED_TO_ZERO" | "UNAVAILABLE" | "UNCONFIGURED" | "LOCAL_STANDBY";
         /**
+         * ServiceRole
+         * @description Logical inference/control role that produced an artifact or sound byte.
+         * @enum {string}
+         */
+        ServiceRole: "speech" | "listening" | "reasoner" | "orchestrator";
+        /**
          * ServiceTier
          * @enum {string}
          */
         ServiceTier: "priority" | "default" | "auto";
         /**
+         * ServiceWarmState
+         * @description Live warm-up / replica readiness snapshot for one fleet service.
+         */
+        ServiceWarmState: {
+            /**
+             * Active Replicas
+             * @default 0
+             */
+            active_replicas: number;
+            /** Environment */
+            environment?: string | null;
+            /** Model Id */
+            model_id?: string | null;
+            /** Ready */
+            ready: boolean;
+            service: components["schemas"]["FleetService"];
+            status: components["schemas"]["DeploymentStatus"];
+            /**
+             * Wake Requested
+             * @default false
+             */
+            wake_requested: boolean;
+        };
+        /**
          * ServingComponent
          * @enum {string}
          */
-        ServingComponent: "mimi" | "prosody_ssm" | "generative_clone" | "nemotron" | "sortformer" | "phonetics" | "semplex" | "reasoning" | "encoder" | "know_adapter" | "prosody_bridge" | "neural_hamt" | "semantic_ssm" | "semantics" | "gateway";
+        ServingComponent: "mimi" | "prosody_ssm" | "generative_clone" | "nemotron" | "sortformer" | "phonetics" | "whisper" | "semplex" | "reasoning" | "encoder" | "know_adapter" | "prosody_bridge" | "neural_hamt" | "semantic_ssm" | "semantics" | "gateway";
         /**
          * ServingComponentState
          * @description One component this deployment runs, and the weights it loads.
@@ -18365,10 +19673,20 @@ export interface components {
             /** @description MIME content type of the stored audio object */
             content_type: components["schemas"]["AudioContentType"];
             /**
+             * Download Url
+             * @description Short-lived presigned download URL with Content-Disposition attachment
+             */
+            download_url?: string | null;
+            /**
              * Expires In
              * @description Number of seconds until the presigned URL expires
              */
             expires_in: number;
+            /**
+             * Filename
+             * @description Suggested download filename for the stored audio recording
+             */
+            filename?: string | null;
             /**
              * Url
              * @description Short-lived presigned read URL for the audio recording
@@ -19109,6 +20427,12 @@ export interface components {
             session: string;
         };
         /**
+         * SoundByteOrigin
+         * @description Normalized producer category for a call-log sound byte or event.
+         * @enum {string}
+         */
+        SoundByteOrigin: "caller" | "agent" | "director" | "system" | "listening" | "transcript";
+        /**
          * Source
          * @enum {string}
          */
@@ -19209,6 +20533,12 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * SpeakerRole
+         * @description Participant role in the conversation.
+         * @enum {string}
+         */
+        SpeakerRole: "agent" | "caller" | "participant";
         /**
          * SpeakerRow
          * @description One stored person: identity key, label, and the evidence behind both.
@@ -19339,10 +20669,23 @@ export interface components {
             [key: string]: unknown;
         };
         /**
-         * SpecialistDomainId
+         * SpecialistDomainWire
          * @enum {string}
          */
-        SpecialistDomainId: "finance" | "law";
+        SpecialistDomainWire: "law" | "finance" | "healthcare";
+        /** SpecialistPolicySpec */
+        SpecialistPolicySpec: {
+            /**
+             * Domains
+             * @default []
+             */
+            domains: components["schemas"]["SpecialistDomainWire"][];
+            /**
+             * Official Domains
+             * @default []
+             */
+            official_domains: string[];
+        };
         /** SpeechBackendCallStats */
         SpeechBackendCallStats: {
             /** Call Count */
@@ -19718,34 +21061,33 @@ export interface components {
             ipa_deltas: number;
             repetition_loop?: components["schemas"]["SpeechRepetitionLoop"];
         };
+        /** StageTransitionSpec */
+        StageTransitionSpec: {
+            /** Event Id */
+            event_id: string;
+            /** Event Slug */
+            event_slug: string;
+            /** Model Raised Condition */
+            model_raised_condition?: string | null;
+            /** Target Stage Id */
+            target_stage_id: string;
+            /** Target Stage Slug */
+            target_stage_slug: string;
+        };
         /** StartPostTrainingRequest */
         StartPostTrainingRequest: {
             /** Basemodel */
             baseModel: string;
-            /**
-             * Method
-             * @default rl
-             * @enum {string}
-             */
-            method: "sft" | "dpo" | "rl" | "gdpo";
+            /** @default rl */
+            method: components["schemas"]["PostTrainingMethod"];
             /** Name */
             name: string;
-            /**
-             * Orgid
-             * @default prosodyai
-             */
-            orgId: string;
-            /**
-             * Placement
-             * @default serverless
-             * @enum {string}
-             */
-            placement: "serverless" | "dedicated";
-            /**
-             * Projectid
-             * @default loops
-             */
-            projectId: string;
+            /** Orgid */
+            orgId?: string | null;
+            /** @default serverless */
+            placement: components["schemas"]["PostTrainingPlacementKind"];
+            /** Projectid */
+            projectId?: string | null;
             /** Provider */
             provider?: string | null;
         };
@@ -19829,6 +21171,18 @@ export interface components {
              */
             utterances: components["schemas"]["Utterance"][];
         };
+        /**
+         * StateChangeActor
+         * @description Subsystem or participant that initiated a state transition.
+         * @enum {string}
+         */
+        StateChangeActor: "policy" | "director" | "caller" | "agent" | "system";
+        /**
+         * StateChangeKind
+         * @description Closed family of recorded call state transitions.
+         * @enum {string}
+         */
+        StateChangeKind: "policy_state" | "floor_change" | "identity_resolved" | "barge_in" | "slot_session" | "voice_shift" | "call_lifecycle";
         /** StateHeader */
         StateHeader: {
             /**
@@ -19896,7 +21250,7 @@ export interface components {
         StorageNamespace: "datasets" | "models" | "org_data";
         /**
          * StorageObject
-         * @description Canonical Prosody storage handle owning its UUID.
+         * @description Canonical vendorless storage object handle owning its deterministic UUID.
          */
         "StorageObject-Input": {
             /**
@@ -19932,7 +21286,7 @@ export interface components {
         };
         /**
          * StorageObject
-         * @description Canonical Prosody storage handle owning its UUID.
+         * @description Canonical vendorless storage object handle owning its deterministic UUID.
          */
         "StorageObject-Output": {
             /**
@@ -19963,6 +21317,148 @@ export interface components {
             tenant_id?: string | null;
             /** Uri */
             uri?: string | null;
+        };
+        /**
+         * StoredRecordingDetail
+         * @description Full tenant-scoped recording inspection payload with two-level turns, tool calls, and state changes.
+         */
+        StoredRecordingDetail: {
+            /** Actual Turns */
+            actual_turns?: components["schemas"]["CallTurnRecord"][];
+            /** Download Filename */
+            download_filename?: string | null;
+            /** Download Url */
+            download_url?: string | null;
+            /** Intended Turns */
+            intended_turns?: components["schemas"]["CallTurnRecord"][];
+            /** Play Url */
+            play_url?: string | null;
+            /** Raw Text */
+            raw_text?: string | null;
+            recording: components["schemas"]["StoredRecordingSummary"];
+            /** State Changes */
+            state_changes?: components["schemas"]["CallStateChangeRecord"][];
+            /** Tool Calls */
+            tool_calls?: components["schemas"]["CallToolCallRecord"][];
+            /** Turns */
+            turns?: components["schemas"]["CallTurnRecord"][];
+        };
+        /**
+         * StoredRecordingListResponse
+         * @description Tenant-scoped list of stored recordings plus resolved tenant agents.
+         */
+        StoredRecordingListResponse: {
+            /** Agents */
+            agents?: components["schemas"]["RecordingAgentRef"][];
+            /** Recordings */
+            recordings?: components["schemas"]["StoredRecordingSummary"][];
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
+        /**
+         * StoredRecordingSummary
+         * @description Tenant-scoped summary of one stored recording or call with full structured metadata.
+         */
+        StoredRecordingSummary: {
+            agent?: components["schemas"]["RecordingAgentRef"] | null;
+            /**
+             * Analyzed
+             * @default false
+             */
+            analyzed: boolean;
+            audio_spec?: components["schemas"]["RecordingAudioSpec"] | null;
+            audio_verification?: components["schemas"]["AudioTranscriptVerification"] | null;
+            /**
+             * Barge In Count
+             * @default 0
+             */
+            barge_in_count: number;
+            channel: components["schemas"]["RecordingChannel"];
+            /** Cost Cents */
+            cost_cents?: number | null;
+            direction?: components["schemas"]["RecordingDirection"] | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** End Reason */
+            end_reason?: string | null;
+            /** Ended At */
+            ended_at?: string | null;
+            /** File Name */
+            file_name?: string | null;
+            /** From Number */
+            from_number?: string | null;
+            /**
+             * Has Audio
+             * @default false
+             */
+            has_audio: boolean;
+            /**
+             * Has Transcript
+             * @default false
+             */
+            has_transcript: boolean;
+            /** Organization Id */
+            organization_id: string;
+            /** Outcome */
+            outcome?: string | null;
+            /** Recording Id */
+            recording_id: string;
+            recording_kind: components["schemas"]["RecordingKind"];
+            /**
+             * Recording Offset Ms
+             * @default 0
+             */
+            recording_offset_ms: number;
+            room_presence?: components["schemas"]["CallRoomPresence"] | null;
+            /** Session Duration Seconds */
+            session_duration_seconds?: number | null;
+            /** Session Id */
+            session_id: string;
+            /** Speakers */
+            speakers?: components["schemas"]["CallSpeakerRecord"][];
+            /**
+             * Started At
+             * @description ISO-8601 UTC timestamp
+             */
+            started_at: string;
+            /**
+             * State Change Count
+             * @default 0
+             */
+            state_change_count: number;
+            /** States Visited */
+            states_visited?: string[];
+            /** @default completed */
+            status: components["schemas"]["RecordingStatus"];
+            /** Storage Object Id */
+            storage_object_id?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+            /** To Number */
+            to_number?: string | null;
+            /**
+             * Tool Call Count
+             * @default 0
+             */
+            tool_call_count: number;
+            /** Tools Used */
+            tools_used?: string[];
+            /**
+             * Turn Count
+             * @default 0
+             */
+            turn_count: number;
+            voice_stack?: components["schemas"]["RecordingVoiceStack"] | null;
+            /**
+             * Word Count
+             * @default 0
+             */
+            word_count: number;
         };
         /**
          * StoredSessionEntry
@@ -20421,6 +21917,12 @@ export interface components {
             roles: string[];
         };
         /**
+         * ToolCallStatus
+         * @description Execution outcome for one tool invocation.
+         * @enum {string}
+         */
+        ToolCallStatus: "started" | "succeeded" | "failed" | "denied" | "timed_out";
+        /**
          * ToolEffect
          * @enum {string}
          */
@@ -20655,7 +22157,7 @@ export interface components {
              * Target Metrics
              * @default []
              */
-            target_metrics: components["schemas"]["prosody_inference__models__evals__MetricRow"][];
+            target_metrics: components["schemas"]["inference__models__evals__MetricRow"][];
             /**
              * Updated At
              * Format: date-time
@@ -20754,6 +22256,12 @@ export interface components {
             /** Probes */
             probes?: components["schemas"]["ProbeDecl"][];
         };
+        /**
+         * TranscriptLevel
+         * @description Distinguishes ground-truth spoken audio transcription from model-intended output.
+         * @enum {string}
+         */
+        TranscriptLevel: "actual_audio" | "intended_model";
         /** TranscriptRequest */
         TranscriptRequest: {
             /**
@@ -20779,11 +22287,8 @@ export interface components {
              * @default colocated_streaming_asr
              */
             model: string;
-            /**
-             * Provider
-             * @default prosodyai
-             */
-            provider: string;
+            /** Provider */
+            provider?: string;
             /** Warning */
             warning?: string | null;
             /** Word Count */
@@ -20866,6 +22371,42 @@ export interface components {
             /** Stage */
             stage: string;
         };
+        /**
+         * UnresolvedDeployment
+         * @description Explicit unresolved deployment — carries ``deployment_id = None`` and a reason.
+         */
+        UnresolvedDeployment: {
+            /** Code Sha */
+            code_sha?: string | null;
+            /** Deployment Id */
+            deployment_id?: null;
+            /** Model Id */
+            model_id?: string | null;
+            /** Model Name */
+            model_name?: string | null;
+            /**
+             * Mounted Weights
+             * @default []
+             */
+            mounted_weights: string[];
+            /** Provider */
+            provider?: string | null;
+            reason: components["schemas"]["UnresolvedReason"];
+            service: components["schemas"]["ServiceRole"];
+            /** Source Origin */
+            source_origin?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "unresolved";
+        };
+        /**
+         * UnresolvedReason
+         * @description Why a historical call's exact deployment could not be proven.
+         * @enum {string}
+         */
+        UnresolvedReason: "no_evidence" | "historical_deployment_pruned" | "provider_unavailable" | "external_backend";
         /** UpdateAgentRequest */
         UpdateAgentRequest: {
             /**
@@ -20946,11 +22487,8 @@ export interface components {
             clearRequestBackpressure: boolean;
             /** Environment */
             environment: string;
-            /**
-             * Model
-             * @default prosody
-             */
-            model: string;
+            /** Model */
+            model?: string | null;
             promotionSettings?: components["schemas"]["PromotionSettingsUpdate"] | null;
             requestBackpressurePolicy?: components["schemas"]["BackpressurePolicy"] | null;
         };
@@ -21205,36 +22743,15 @@ export interface components {
             ty: components["schemas"]["SemType-Output"];
         };
         /**
+         * VaultPolicyWire
+         * @enum {string}
+         */
+        VaultPolicyWire: "plaintext_allowed" | "vault_required" | "confirmed_readback_on_write";
+        /**
          * Verdict
          * @enum {string}
          */
         Verdict: "VERDICT_ALLOW" | "VERDICT_HOLD" | "VERDICT_REJECT";
-        /**
-         * VerticalBundleId
-         * @enum {string}
-         */
-        VerticalBundleId: "banking" | "legal";
-        /** VerticalBundleSpec */
-        VerticalBundleSpec: {
-            acoustic_policy: components["schemas"]["BundleAcousticPolicy"];
-            /** Adapter Templates */
-            adapter_templates: components["schemas"]["BundleAdapterTemplate"][];
-            /** Deontic Rules */
-            deontic_rules: components["schemas"]["BundleDeonticRuleSpec"][];
-            /** Display Name */
-            display_name: string;
-            eval_suite_template: components["schemas"]["BundleEvalSuiteTemplate"];
-            id: components["schemas"]["VerticalBundleId"];
-            /** Official Domains */
-            official_domains: string[];
-            /** Policy Initial State */
-            policy_initial_state: string;
-            /** Policy States */
-            policy_states: components["schemas"]["BundlePolicyStateSpec"][];
-            specialist_domain: components["schemas"]["SpecialistDomainId"];
-            /** Summary */
-            summary: string;
-        };
         /** VoiceAsset */
         VoiceAsset: {
             /** Account Id */
@@ -21592,6 +23109,11 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * WeightAuthMethod
+         * @enum {string}
+         */
+        WeightAuthMethod: "public" | "custom_secret" | "aws_oidc" | "training_checkpoint" | "bdn" | "env";
         /** WeightAuthSpec */
         WeightAuthSpec: {
             /** Aws Assume Role Arn */
@@ -21614,9 +23136,71 @@ export interface components {
             /** Secret Name */
             secret_name?: string | null;
         };
+        /** WorkflowPortSpec */
+        WorkflowPortSpec: {
+            adapter_intent_template: components["schemas"]["AdapterIntentTemplateSpec"];
+            /** Display Name */
+            display_name: string;
+            effect: components["schemas"]["ToolEffect"];
+            /** Id */
+            id: string;
+            identity_requirement: components["schemas"]["IdentityRequirement"];
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /**
+             * Requires Step Up Approval
+             * @default false
+             */
+            requires_step_up_approval: boolean;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary: string;
+        };
+        /** WorkflowStageSpec */
+        WorkflowStageSpec: {
+            /** Archetype */
+            archetype: string;
+            /**
+             * Delegation Forbidden
+             * @default false
+             */
+            delegation_forbidden: boolean;
+            /** Display Name */
+            display_name: string;
+            /** Id */
+            id: string;
+            /**
+             * Reads Rows
+             * @default []
+             */
+            reads_rows: string[];
+            /**
+             * Required Port Ids
+             * @default []
+             */
+            required_port_ids: string[];
+            /** Slug */
+            slug: string;
+            /**
+             * Transitions
+             * @default []
+             */
+            transitions: components["schemas"]["StageTransitionSpec"][];
+            /** Voice Goal */
+            voice_goal: string;
+            /**
+             * Writes Rows
+             * @default []
+             */
+            writes_rows: string[];
+        };
         /**
          * WorkloadService
-         * @description Log surfaces the operator console can tail across ECS, OTel, and EKS workloads.
+         * @description Log surfaces the operator console can tail across gateway, OTel, and cluster workloads.
          * @enum {string}
          */
         WorkloadService: "prosody-api" | "otel" | "agent-server" | "livekit" | "sip" | "egress" | "training-agents" | "eks-cluster";
@@ -21663,7 +23247,7 @@ export interface components {
             [key: string]: unknown;
         };
         /** MetricRow */
-        prosody_inference__models__evals__MetricRow: {
+        inference__models__evals__MetricRow: {
             /** Higher Is Better */
             higher_is_better?: boolean | null;
             /** Key */
@@ -22488,6 +24072,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_tenant_call_logs_v1_accounts__account_id__calls_logs_get: {
+        parameters: {
+            query: {
+                /** @description UTC date YYYY-MM-DD */
+                date: string;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -24217,6 +25837,74 @@ export interface operations {
             };
         };
     };
+    get_baseten_sync_status_v1_admin_baseten_sync_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BasetenSyncStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trigger_baseten_sync_v1_admin_baseten_sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BasetenSyncRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BasetenSyncReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     mint_admin_call_token_v1_admin_call_tokens_post: {
         parameters: {
             query?: never;
@@ -24370,6 +26058,46 @@ export interface operations {
             };
         };
     };
+    get_call_log_audio_v1_admin_calls_logs__call_id__audio_get: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+                account_id?: string | null;
+                date?: string | null;
+                download?: boolean;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_call_log_events_v1_admin_calls_logs__call_id__events_get: {
         parameters: {
             query?: {
@@ -24377,6 +26105,9 @@ export interface operations {
                 account_id?: string | null;
                 date?: string | null;
                 kinds?: components["schemas"]["CallLogKind"][] | null;
+                origins?: components["schemas"]["SoundByteOrigin"][] | null;
+                speaker_id?: string | null;
+                search?: string | null;
                 after_ms?: number | null;
                 before_ms?: number | null;
                 cursor?: number;
@@ -24400,6 +26131,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CallLogEventsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_call_log_event_v1_admin_calls_logs__call_id__events__event_id__get: {
+        parameters: {
+            query?: {
+                organization_id?: string | null;
+                account_id?: string | null;
+                date?: string | null;
+                context_window?: number;
+            };
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                call_id: string;
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogEventDetailResponse"];
                 };
             };
             /** @description Validation Error */
@@ -25376,6 +27147,38 @@ export interface operations {
             };
         };
     };
+    sync_compute_jobs_from_provider_v1_admin_jobs_sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_compute_job_v1_admin_jobs__job_id__get: {
         parameters: {
             query?: never;
@@ -26137,7 +27940,7 @@ export interface operations {
     model_environments_v1_admin_model_environments_get: {
         parameters: {
             query?: {
-                model?: string;
+                model?: string | null;
             };
             header?: {
                 "X-Admin-Key"?: string | null;
@@ -27039,9 +28842,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["PostTrainingSessionActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -27109,9 +28910,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["PostTrainingSessionActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -29866,7 +31665,7 @@ export interface operations {
             };
         };
     };
-    list_vertical_bundles_v1_bundles_get: {
+    list_bundles_v1_bundles_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -29881,7 +31680,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ListVerticalBundlesResponse"];
+                    "application/json": components["schemas"]["ListBundlesResponse"];
                 };
             };
             /** @description The request was refused. */
@@ -29904,7 +31703,7 @@ export interface operations {
             };
         };
     };
-    get_vertical_bundle_v1_bundles__bundle_id__get: {
+    get_bundle_v1_bundles__bundle_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -29921,7 +31720,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VerticalBundleSpec"];
+                    "application/json": components["schemas"]["AbstractWorkflowBundleSpec"];
                 };
             };
             /** @description The request was refused. */
@@ -29940,6 +31739,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_tenant_call_audio_v1_calls__call_id__audio_get: {
+        parameters: {
+            query?: {
+                account_id?: string | null;
+                date?: string | null;
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tenant_call_events_v1_calls__call_id__events_get: {
+        parameters: {
+            query?: {
+                account_id?: string | null;
+                date?: string | null;
+                kinds?: components["schemas"]["CallLogKind"][] | null;
+                origins?: components["schemas"]["SoundByteOrigin"][] | null;
+                speaker_id?: string | null;
+                search?: string | null;
+                after_ms?: number | null;
+                before_ms?: number | null;
+                cursor?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogEventsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_call_event_v1_calls__call_id__events__event_id__get: {
+        parameters: {
+            query?: {
+                account_id?: string | null;
+                date?: string | null;
+                context_window?: number;
+            };
+            header?: never;
+            path: {
+                call_id: string;
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogEventDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_call_log_v1_calls__call_id__logs_get: {
+        parameters: {
+            query?: {
+                account_id?: string | null;
+                date?: string | null;
+                include_lines?: boolean;
+                include_thoughts?: boolean;
+                include_samples?: boolean;
+                max_samples_per_kind?: number;
+            };
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLogSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -31335,7 +33286,7 @@ export interface operations {
             };
         };
     };
-    apply_vertical_bundle_v1_organizations__org_id__bundles__bundle_id__apply_post: {
+    instantiate_bundle_v1_organizations__org_id__bundles__bundle_id__instantiate_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -31347,7 +33298,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ApplyVerticalBundleRequest"];
+                "application/json": components["schemas"]["InstantiateBundleRequest"];
             };
         };
         responses: {
@@ -31357,7 +33308,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApplyVerticalBundleResponse"];
+                    "application/json": components["schemas"]["InstantiatedBundleResponse"];
                 };
             };
             /** @description The request was refused. */
@@ -31690,6 +33641,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RealtimeSessionCreateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_realtime_sip_session_v1_realtime_sip_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RealtimeSipSessionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RealtimeSipSessionCreateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_realtime_sip_session_v1_realtime_sip_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ready_realtime_sip_session_v1_realtime_sip_sessions__session_id__ready_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RealtimeSipSessionReadyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_realtime_warm_status_v1_realtime_warm_get: {
+        parameters: {
+            query?: {
+                speech_backend?: components["schemas"]["SpeechBackendId"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetWarmStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    warm_realtime_deployments_v1_realtime_warm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RealtimeWarmRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetWarmStatus"];
                 };
             };
             /** @description Validation Error */
@@ -32110,6 +34218,8 @@ export interface operations {
             query?: {
                 /** @description Presigned URL lifetime in seconds */
                 expires_in?: number;
+                /** @description When true, set Content-Disposition: attachment on the returned url */
+                download?: boolean;
             };
             header?: never;
             path: {
@@ -32487,6 +34597,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_stored_recordings_v1_storage_recordings_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Filter by canonical tenant agent ID */
+                agent_id?: string | null;
+                /** @description Filter by recording channel or kind */
+                channel?: string | null;
+                /** @description Search title, agent, speakers, IDs, or tools */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredRecordingListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_recording_events_v1_storage_recordings_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_stored_recording_v1_storage_recordings__session_id__get: {
+        parameters: {
+            query?: {
+                expires_in?: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredRecordingDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transcribe_stored_recording_route_v1_storage_recordings__session_id__transcribe_post: {
+        parameters: {
+            query?: {
+                /** @description Wait synchronously for transcription to finish instead of streaming completion via SSE */
+                wait?: boolean;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredRecordingDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

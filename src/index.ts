@@ -272,6 +272,17 @@ export {
   type StreamHealthResponse,
   type SynthesisReferenceConsentResponse,
 } from './client.js';
+export {
+  CallsClient,
+  type CallAudioQuery,
+  type CallEventQuery,
+  type CallLogEventDetail,
+  type CallLogEventRow,
+  type CallLogEvents,
+  type CallLogList,
+  type CallLogSummary,
+  type CallLookup,
+} from './calls.js';
 export type { AudioInput } from './forms.js';
 export {
   LiveSession,
