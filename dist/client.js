@@ -3,6 +3,7 @@ import { Conversation } from './conversation.js';
 import { resolveConfig } from './config.js';
 import { callDelete, callDeleteVoid, callForm, callJSON, callPatch, callPostVoid, callPut, callQuery, endpoints, } from './endpoints.js';
 import { AdaptersClient } from './adapters.js';
+import { CallsClient } from './calls.js';
 import { ControlClient } from './control.js';
 import { SimulationClient } from './simulate/client.js';
 import { audioFormData, isAudioUrl } from './forms.js';
@@ -37,6 +38,7 @@ export class ProsodyClient {
     /** Stored sessions, audio metadata, transcripts, and post-call analysis (`/v1/sessions/*`). */
     sessions;
     adapters;
+    calls;
     control;
     /** First-class ProsodySSM simulation observer, grader, and control-plane simulation decks/runs. */
     simulations;
@@ -46,6 +48,7 @@ export class ProsodyClient {
         this.baseUrl = resolved.baseUrl;
         this.opts = resolved;
         this.adapters = new AdaptersClient(resolved);
+        this.calls = new CallsClient(resolved);
         this.control = new ControlClient(resolved);
         this.simulations = new SimulationClient({
             apiKey: this.apiKey,

@@ -6,6 +6,7 @@ export { parseAnalysisResult, ConversationAnalysis, voiceFrames, measurementSeri
 export { VoiceFrame, } from './step.js';
 export { Conversation, prosodyFromState, prosodyFromFrame, mergeTranscriptUpdateSegments, buildTurnsFromSegments, byMagnitude, } from './conversation.js';
 export { ProsodyClient, } from './client.js';
+export { CallsClient, } from './calls.js';
 export { LiveSession, } from './live-session.js';
 export { transcriptionFromConversation, Speaker, } from './transcription.js';
 export { applyCommittedSpans, applySpeakerUpdateToSegments, applyTranscriptRevisionToSegments, } from './conversation.js';
