@@ -1,4 +1,4 @@
-import type { AnalysisEvent, StateDeltaEvent } from '../types.js';
+import type { AnalysisEvent, StateDeltaEvent } from '../types/index.js';
 
 /** One committed `state_delta` event, attributed to a lane. */
 export interface Moment {

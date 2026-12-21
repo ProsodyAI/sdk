@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Conversation } from '../src/conversation.js';
+import { Conversation } from '../src/conversation/index.js';
 import { RoomTranscript, parseRoomTranscriptInput } from '../src/conversation/room-transcript.js';
 import {
   applySpeakerUpdateToSegments,

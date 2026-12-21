@@ -1,4 +1,4 @@
-import type { SpeakerVerdictEvent, TranscriptUpdateSegment } from '../types.js';
+import type { SpeakerVerdictEvent, TranscriptUpdateSegment } from '../types/index.js';
 import {
   isKnownSpeaker,
   normalizeSpeakerId,

@@ -71,9 +71,9 @@ export type {
   WarningEvent,
   ServerErrorEvent,
   ProsodyEvent,
-} from './types.js';
+} from './types/index.js';
 
-export type { ProsodyClientConfig, RetryConfig } from './config.js';
+export type { ProsodyClientConfig, RetryConfig } from './client/config.js';
 
 export {
   AdapterJobId,
@@ -123,7 +123,7 @@ export {
   type AdapterDeleteResponse,
   type AdapterInvokeRequest,
   type AdapterWebhookAck,
-} from './adapters.js';
+} from './client/adapters.js';
 export {
   ControlClient,
   type Precondition,
@@ -171,7 +171,7 @@ export {
   type SimulationAcousticReadouts,
   type SimulationTurn,
   type SimulationVerdict,
-} from './control.js';
+} from './client/control.js';
 export {
   endpoints,
   callControl,
@@ -183,7 +183,7 @@ export {
   type ControlBody,
   type ControlPath,
   type ControlQuery,
-} from './endpoints.js';
+} from './client/endpoints.js';
 export type { paths as ControlPaths, components as ControlComponents } from './types/control.js';
 
 export {
@@ -194,7 +194,7 @@ export {
   ValidationError,
   TimeoutError,
   ConnectionError,
-} from './errors.js';
+} from './client/errors.js';
 
 export {
   parseAnalysisResult,
@@ -203,11 +203,11 @@ export {
   type ChangePoint,
   voiceFrames,
   measurementSeries,
-} from './analysis.js';
+} from './analysis/analysis.js';
 export {
   VoiceFrame,
   type AffectVad,
-} from './step.js';
+} from './analysis/step.js';
 export {
   Conversation,
   prosodyFromState,
@@ -222,7 +222,7 @@ export {
   type ProsodyChange,
   type ProsodyDelta,
   type ProsodyState,
-} from './conversation.js';
+} from './conversation/index.js';
 export {
   ProsodyClient,
   type RealtimeSessionCreateRequest,
@@ -271,7 +271,7 @@ export {
   type ActiveStreamSessionsResponse,
   type StreamHealthResponse,
   type SynthesisReferenceConsentResponse,
-} from './client.js';
+} from './client/client.js';
 export {
   CallsClient,
   type CallAudioQuery,
@@ -282,13 +282,13 @@ export {
   type CallLogList,
   type CallLogSummary,
   type CallLookup,
-} from './calls.js';
-export type { AudioInput } from './forms.js';
+} from './client/calls.js';
+export type { AudioInput } from './client/forms.js';
 export {
   LiveSession,
   type LiveSessionOptions,
   type LiveSessionStartOptions,
-} from './live-session.js';
+} from './realtime/live-session.js';
 export {
   transcriptionFromConversation,
   Speaker,
@@ -297,13 +297,13 @@ export {
   type Transcription,
   type VoiceProfile,
   type VoiceStat,
-} from './transcription.js';
+} from './analysis/transcription.js';
 export {
   applyCommittedSpans,
   applySpeakerUpdateToSegments,
   applyTranscriptRevisionToSegments,
   type CommittedSpan,
-} from './conversation.js';
+} from './conversation/index.js';
 export {
   AGENT_SPEAKER_ID,
   ROOM_IDENTITY_RESOLVED_EVENT,
@@ -317,7 +317,7 @@ export {
   type RoomTranscriptDelta,
   type RoomTranscriptEvent,
   type RoomTranscriptInput,
-} from './conversation.js';
+} from './conversation/index.js';
 export {
   ROOM_TOOLS_METHOD,
   ROOM_TOOL_METHOD_PREFIX,
@@ -334,8 +334,8 @@ export {
   type RoomToolHandler,
   type RoomToolManifest,
   type RoomToolReply,
-} from './conversation.js';
-export { isProsodyEventType, parseProsodyEvent } from './events.js';
+} from './conversation/index.js';
+export { isProsodyEventType, parseProsodyEvent } from './realtime/events.js';
 export {
   ProsodyRealtimeStream,
   realtimeWsUrl,
@@ -343,8 +343,8 @@ export {
   type ProsodyRealtimeConfig,
   type ProsodyRealtimeHandlers,
   type RealtimeEncoding,
-} from './realtime.js';
-export { createWavBuffer } from './wav.js';
+} from './realtime/realtime.js';
+export { createWavBuffer } from './analysis/wav.js';
 export {
   SemanticToolDispatcher,
   defineSemanticTool,
@@ -371,7 +371,7 @@ export {
   type ExecutedSemanticTool,
   type SemanticDispatchReport,
   type SemanticDispatchOptions,
-} from './semantics.js';
+} from './realtime/semantics.js';
 
 export type {
   IpaTranscription,
@@ -434,4 +434,4 @@ export {
   type WordMetrics,
 } from './simulate/index.js';
 
-export { ProsodyClient as default } from './client.js';
+export { ProsodyClient as default } from './client/client.js';

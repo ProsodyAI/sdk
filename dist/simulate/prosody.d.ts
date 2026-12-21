@@ -1,6 +1,6 @@
-import type { SimulationProsodyReadouts } from '../control.js';
-import { type ListeningCapability, type RealtimeEncoding } from '../realtime.js';
-import type { AnalysisResult, ProsodyEvent } from '../types.js';
+import type { SimulationProsodyReadouts } from '../client/control.js';
+import { type ListeningCapability, type RealtimeEncoding } from '../realtime/realtime.js';
+import type { AnalysisResult, ProsodyEvent } from '../types/index.js';
 import { type RecordedTurn, type WordLagStats } from './grade.js';
 export interface ProsodyIdentityReadouts {
     readonly speakers: readonly string[];

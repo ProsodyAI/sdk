@@ -6,10 +6,10 @@ import type {
   SimulationDeck,
   SimulationRun,
   SimulationRunList,
-} from '../control.js';
-import type { ControlQuery, endpoints } from '../endpoints.js';
-import type { AudioInput } from '../forms.js';
-import type { AnalysisOptions, AnalysisResult } from '../types.js';
+} from '../client/control.js';
+import type { ControlQuery, endpoints } from '../client/endpoints.js';
+import type { AudioInput } from '../client/forms.js';
+import type { AnalysisOptions, AnalysisResult } from '../types/index.js';
 import {
   ProsodyReadoutGrader,
   ProsodySsmObserver,
