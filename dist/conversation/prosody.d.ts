@@ -1,5 +1,5 @@
-import type { VoiceFrame } from '../step.js';
-import type { AcousticChange, AcousticState } from '../types.js';
+import type { VoiceFrame } from '../analysis/step.js';
+import type { AcousticChange, AcousticState } from '../types/index.js';
 /** Intonation: the F0 contour of one frame. */
 export interface IntonationState {
     /** Median F0, Hz. Null when the frame was unvoiced. */

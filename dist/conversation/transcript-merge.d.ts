@@ -1,4 +1,4 @@
-import type { SpeakerVerdictEvent, TranscriptUpdateSegment } from '../types.js';
+import type { SpeakerVerdictEvent, TranscriptUpdateSegment } from '../types/index.js';
 import { type LiveSegment } from './turn-model.js';
 /**
  * Merge one transcript update by result ID, raw source, and acoustic span.

@@ -1,7 +1,7 @@
-import type { ControlClient, CreateSimulationRunRequest, RecordSimulationRunBody, RecordSimulationSampleBody, SimulationDeck, SimulationRun, SimulationRunList } from '../control.js';
-import type { ControlQuery, endpoints } from '../endpoints.js';
-import type { AudioInput } from '../forms.js';
-import type { AnalysisOptions, AnalysisResult } from '../types.js';
+import type { ControlClient, CreateSimulationRunRequest, RecordSimulationRunBody, RecordSimulationSampleBody, SimulationDeck, SimulationRun, SimulationRunList } from '../client/control.js';
+import type { ControlQuery, endpoints } from '../client/endpoints.js';
+import type { AudioInput } from '../client/forms.js';
+import type { AnalysisOptions, AnalysisResult } from '../types/index.js';
 import { ProsodySsmObserver, type ProsodyExpectation, type ProsodyObserverOptions, type ProsodySsmReadouts } from './prosody.js';
 export interface WaitForSimulationRunOptions {
     readonly pollIntervalMs?: number;

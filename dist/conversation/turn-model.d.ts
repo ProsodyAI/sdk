@@ -1,5 +1,5 @@
-import type { AcousticChange, AcousticState, TranscriptUpdateSegment } from '../types.js';
-import type { AffectVad } from '../step.js';
+import type { AcousticChange, AcousticState, TranscriptUpdateSegment } from '../types/index.js';
+import type { AffectVad } from '../analysis/step.js';
 import type { Prosody } from './prosody.js';
 /** One diarized transcript turn with the covering acoustic measurement. */
 export interface ConversationTurn {

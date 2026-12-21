@@ -1,4 +1,4 @@
-import { ProsodyRealtimeStream, } from '../realtime.js';
+import { ProsodyRealtimeStream, } from '../realtime/realtime.js';
 import { percentile } from './grade.js';
 const BUCKET_MS = 1_000;
 const MAX_IPA_PREVIEW_CHARS = 180;

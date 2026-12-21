@@ -1,15 +1,15 @@
-import type { SimulationProsodyReadouts } from '../control.js';
+import type { SimulationProsodyReadouts } from '../client/control.js';
 import {
   ProsodyRealtimeStream,
   type ListeningCapability,
   type RealtimeEncoding,
-} from '../realtime.js';
+} from '../realtime/realtime.js';
 import type {
   AnalysisResult,
   DirectiveEvent,
   ProsodyEvent,
   TranscriptUpdateEvent,
-} from '../types.js';
+} from '../types/index.js';
 import { percentile, type RecordedTurn, type WordLagStats } from './grade.js';
 
 const BUCKET_MS = 1_000;
